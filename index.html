@@ -55,7 +55,7 @@ const CONFIG = {
     burnShrinkEveryDays: 5, burnShrinkSeconds: 0.5,             // 每5天：鍋綠->焦、炸鍋焦掉各縮短0.5秒
     potBurnMin: 11, fryBurnMin: 2.5,
     peakStartDay: 15, peakDuration: 30, peakSpawn: [1.2, 2.2], peakAtRatio: 0.45, // 午餐尖峰
-    targetDay1: 60, targetPerDay: 12,                           // 每日目標金額，沒達到重玩這一天
+    targetDay1: 90, targetPerDay: 20,                           // 每日目標金額，沒達到重玩這一天
     // 每杯幾種料（年糕必有）：第1天2–3種、第10天起4–5種、第20天起6種以上
     orderKinds: [ {day:1,min:2,max:2}, {day:3,min:2,max:3}, {day:5,min:3,max:4}, {day:10,min:4,max:5},
                   {day:15,min:5,max:6}, {day:20,min:6,max:7} ],
@@ -99,37 +99,37 @@ const CONFIG = {
   },
 
   stationPrice: {},   // 設備（起司/泡麵鍋/水煮蛋/冰箱/泡菜）照天數自動出現，不用買
-  slotPrice: { 3:300, 4:600 },   // 檯面成品杯位：一開始 2 格，第 3、4 格用金幣一格一格解鎖
+  slotPrice: { 3:600, 4:1200 },   // 檯面成品杯位：一開始 2 格，第 3、4 格用金幣一格一格解鎖
   unlocks: {                                  // 第幾天解鎖
     drink: 3, kimchi: 4, spice: 5, customOrder: 5, cheese: 7, delivery: 8, noodle: 10, // spice=第5天辣度
     egg: 12, grandma: 15, thief: 20, influencer: 25, judge: 30
   },
 
   upgrades: {
-    bigPot:      { name:'大湯鍋',     icon:'🍲', desc:'年糕鍋一鍋煮 10 份', price:240 },
-    doubleFryer: { name:'雙槽炸鍋',   icon:'🍳', desc:'一次炸 8 顆餃子',   price:360, unlockDay:3 },
-    fastFryer:   { name:'快速炸鍋',   icon:'🔥', desc:'餃子 2.5 秒炸好',   price:450, unlockDay:5 },
-    bigTray:     { name:'加大料盤',   icon:'🧺', desc:'料盤裝 8 份',       price:300 },
-    autoRefill:  { name:'自動補料箱', icon:'📦', desc:'魚板辣醬自動補',    price:600, unlockDay:8 },
-    autoCollect: { name:'自動收錢',   icon:'🧲', desc:'硬幣自己飛進金幣',  price:540, unlockDay:5 },
-    tipJar:      { name:'小費罐',     icon:'🫙', desc:'小費 +20%',         price:270 },
-    radio:       { name:'收音機',     icon:'📻', desc:'客人耐心慢 25%',    price:390, unlockDay:3 },
-    neon:        { name:'招牌霓虹燈', icon:'🌈', desc:'客人更頻繁、最多 3 位', price:750, unlockDay:8 },
-    secondPot:   { name:'第二口滾水鍋', icon:'🍜', desc:'泡麵一次煮 2 份', price:480, unlockDay:10 },
-    bigOven:     { name:'小烤箱加大', icon:'🧀', desc:'起司一次烤 3 片',   price:420, unlockDay:7 },
-    apron:       { name:'阿姚圍裙',   icon:'👗', desc:'完美連擊每杯 +$8',  price:660, unlockDay:8 },
-    luckyCat:    { name:'招財貓',     icon:'🐱', desc:'每天開店送 $30',    price:900, unlockDay:12 },
-    bigKimchiJar:{ name:'大泡菜甕',   icon:'🏺', desc:'泡菜一次夾 10 份',  price:360, unlockDay:4 },
+    bigPot:      { name:'大湯鍋',     icon:'🍲', desc:'年糕鍋一鍋煮 10 份', price:480 },
+    doubleFryer: { name:'雙槽炸鍋',   icon:'🍳', desc:'一次炸 8 顆餃子',   price:720, unlockDay:3 },
+    fastFryer:   { name:'快速炸鍋',   icon:'🔥', desc:'餃子 2.5 秒炸好',   price:900, unlockDay:5 },
+    bigTray:     { name:'加大料盤',   icon:'🧺', desc:'料盤裝 8 份',       price:600 },
+    autoRefill:  { name:'自動補料箱', icon:'📦', desc:'魚板辣醬自動補',    price:1200, unlockDay:8 },
+    autoCollect: { name:'自動收錢',   icon:'🧲', desc:'硬幣自己飛進金幣',  price:1080, unlockDay:5 },
+    tipJar:      { name:'小費罐',     icon:'🫙', desc:'小費 +20%',         price:540 },
+    radio:       { name:'收音機',     icon:'📻', desc:'客人耐心慢 25%',    price:780, unlockDay:3 },
+    neon:        { name:'招牌霓虹燈', icon:'🌈', desc:'客人更頻繁、最多 3 位', price:1500, unlockDay:8 },
+    secondPot:   { name:'第二口滾水鍋', icon:'🍜', desc:'泡麵一次煮 2 份', price:960, unlockDay:10 },
+    bigOven:     { name:'小烤箱加大', icon:'🧀', desc:'起司一次烤 3 片',   price:840, unlockDay:7 },
+    apron:       { name:'阿姚圍裙',   icon:'👗', desc:'完美連擊每杯 +$8',  price:1320, unlockDay:8 },
+    luckyCat:    { name:'招財貓',     icon:'🐱', desc:'每天開店送 $30',    price:1800, unlockDay:12 },
+    bigKimchiJar:{ name:'大泡菜甕',   icon:'🏺', desc:'泡菜一次夾 10 份',  price:720, unlockDay:4 },
     // —— 高級材料：圖變精緻、每杯賣更貴（一階一階買）——
-    premTteok1:  { name:'手工年糕',   icon:'🍡', desc:'年糕升級，每杯 +$3',        price:270 },
-    premTteok2:  { name:'黃金年糕',   icon:'🌟', desc:'年糕再升級，每杯再 +$3',    price:660, unlockDay:8, requires:'premTteok1' },
-    premFish1:   { name:'手作魚板',   icon:'🍥', desc:'魚板升級，加魚板每杯 +$2',  price:240 },
-    premFish2:   { name:'鮮蝦魚板',   icon:'🦐', desc:'魚板再升級，每杯再 +$2',    price:570, unlockDay:5, requires:'premFish1' },
-    premSauce1:  { name:'特調辣醬',   icon:'🌶️', desc:'辣醬升級，加醬每杯 +$2',   price:240 },
-    premSauce2:  { name:'秘傳辣醬',   icon:'🔥', desc:'辣醬再升級，每杯再 +$2',    price:570, unlockDay:5, requires:'premSauce1' },
+    premTteok1:  { name:'手工年糕',   icon:'🍡', desc:'年糕升級，每杯 +$3',        price:540 },
+    premTteok2:  { name:'黃金年糕',   icon:'🌟', desc:'年糕再升級，每杯再 +$3',    price:1320, unlockDay:8, requires:'premTteok1' },
+    premFish1:   { name:'手作魚板',   icon:'🍥', desc:'魚板升級，加魚板每杯 +$2',  price:480 },
+    premFish2:   { name:'鮮蝦魚板',   icon:'🦐', desc:'魚板再升級，每杯再 +$2',    price:1140, unlockDay:5, requires:'premFish1' },
+    premSauce1:  { name:'特調辣醬',   icon:'🌶️', desc:'辣醬升級，加醬每杯 +$2',   price:480 },
+    premSauce2:  { name:'秘傳辣醬',   icon:'🔥', desc:'辣醬再升級，每杯再 +$2',    price:1140, unlockDay:5, requires:'premSauce1' },
     // —— 設備升級：越高級煮越快 ——
-    fastPot1:    { name:'銅鍋',       icon:'🥘', desc:'年糕煮到剛好快 25%',        price:360, unlockDay:3 },
-    fastPot2:    { name:'黃金鍋',     icon:'👑', desc:'年糕煮到剛好再快 25%',      price:840, unlockDay:12, requires:'fastPot1' }
+    fastPot1:    { name:'銅鍋',       icon:'🥘', desc:'年糕煮到剛好快 25%',        price:720, unlockDay:3 },
+    fastPot2:    { name:'黃金鍋',     icon:'👑', desc:'年糕煮到剛好再快 25%',      price:1680, unlockDay:12, requires:'fastPot1' }
   },
   kimchiJarCap: 5, kimchiJarCapUpgraded: 10, kimchiExtraTip: 6,
   goalReward: 30,
