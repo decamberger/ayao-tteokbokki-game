@@ -1803,14 +1803,14 @@ function diffForDay(day){
   return {
     spawnMin: d.spawnDay1[0] + (d.spawnDay20[0]-d.spawnDay1[0])*t,
     spawnMax: d.spawnDay1[1] + (d.spawnDay20[1]-d.spawnDay1[1])*t,
-    patience: (Math.max(d.patienceMin, d.patienceDay1 + d.patiencePerDay*(day-1)) + easy*3) * (isHardDay(day) ? 0.6 : 1),
+    patience: (Math.max(d.patienceMin, d.patienceDay1 + d.patiencePerDay*(day-1)) + easy*3) * (isHardDay(day) ? 0.75 : 1),
     potBurnAt: potBurnAt + easy*3,
     potYellowAt: Math.max(CONFIG.potGreenAt+1.5, potBurnAt-4) + easy*1.5,
     fryBurnAfter: Math.max(d.fryBurnMin, CONFIG.burnAfterSeconds - shrink) + easy*2,
     target: Math.round((d.targetDay1 + d.targetPerDay*(day-1)) * (day<=3 ? 0.6 : 1))
   };
 }
-const isHardDay = d => d>=5 && d%5===0;   // 困難關卡：第 5、10、15、20、25、30 天，客人耐心 ×0.6
+const isHardDay = d => d>=5 && d%5===0;   // 困難關卡：第 5、10、15、20、25、30 天，客人耐心 ×0.75
 const curDiff = () => diffForDay(G ? G.day : 1);
 const potYellowAt = () => curDiff().potYellowAt;
 const potBurnAt = () => curDiff().potBurnAt;
@@ -2277,7 +2277,7 @@ function renderFryer(){
   if(st!=='idle'){
     for(let k=0;k<Math.min(G.fryer.batch,8);k++){
       const pos = [[6,4],[38,2],[70,5],[22,20],[54,18],[84,20],[10,34],[44,34]][k];
-      const icon = st==='frying' && G.fryer.t < fryTime()*0.45 ? rawDumplingSVG() : foodSVG(3, st==='burnt');
+      const icon = st==='frying' ? rawDumplingSVG() : foodSVG(3, st==='burnt');
       html += `<div class="food" style="left:${pos[0]}px;top:${pos[1]}px;animation-delay:${k*0.09}s">${icon}</div>`;
     }
   }
@@ -2821,7 +2821,7 @@ function actBasket(){
 function actFryer(){
   const st = G.fryer.state;
   if(st==='idle'){ shakeEl($('#basket')); floatText($('#basket'),'把生餃子拖進炸鍋','#E8432E',21); SFX.error(); return; }
-  if(st==='frying'){ shakeEl($('#fryer')); return; }
+  if(st==='frying'){ shakeEl($('#fryer')); floatText($('#fryer'),'還沒炸好，等綠條滿 '+Math.ceil(fryTime()-G.fryer.t)+' 秒','#E8432E',19); SFX.error(); return; }
   const batch = G.fryer.batch;
   if(st==='ready' && G.burntInTray>0){      // 料盤裡還有焦餃子：自動倒掉再放新的
     G.trays[3] = 0; G.burntInTray = 0; SFX.plop(); burst($('#tray3'), ['💨'], 5);
