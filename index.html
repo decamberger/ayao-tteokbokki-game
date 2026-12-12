@@ -2115,7 +2115,7 @@ function ayaoReact(kind){
 
 /* ---------------- derived values ---------------- */
 const hasUp = id => !!save.upgrades[id];
-const trayCap = () => hasUp('bigTray') ? CONFIG.trayCapUpgraded : CONFIG.trayCap;
+const trayCap = () => Math.max(hasUp('bigTray') ? CONFIG.trayCapUpgraded : CONFIG.trayCap, hasUp('doubleFryer') ? CONFIG.fryBatchUpgraded : CONFIG.fryBatch);   // 料盤至少裝得下一整鍋炸餃子
 const finishedCap = () => asmCap();
 const asmCap = () => 2 + (hasUp('slot3')?1:0) + (hasUp('slot4')?1:0);
 const tierLv = n => hasUp(n+'2') ? 2 : hasUp(n+'1') ? 1 : 0;
