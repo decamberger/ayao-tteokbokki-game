@@ -934,6 +934,22 @@ body.no-cheese .tray .pile{left:8px;right:8px}
 body.no-prep #cupStack{left:150px!important}
 body.no-prep #assembly{left:262px!important}
 body.no-prep #lidStack{left:402px!important}
+
+/* v5: 刪除不需要的按鈕、加大邊距 */
+#musicBtn,#sfxBtn,#pauseFullscreen,#titleFullscreen{display:none!important}
+#titleAch{width:144px!important}
+.menu-btn{padding:6px 0!important;font-size:23px!important}
+.title-side .rest-chars{transform:scale(.82);transform-origin:50% 100%;margin-bottom:-14px}
+.menu-panel{padding:22px 60px 24px!important}
+.menu-btns{gap:9px!important}
+#titleOverlay{padding:26px 22px!important}
+.title-side{padding:0 6px}
+#goalBanner{padding:9px 26px!important}
+#calendar{left:14px!important;top:4px!important;width:62px!important;height:50px!important;margin:0!important}
+#calendar .cal-sub{display:none}
+#calendar .cal-top{font-size:12px;padding:2px 0}
+#calendar .cal-day{font-size:16px;line-height:1.2}
+#clockBox{left:338px!important;top:2px!important;width:56px!important;height:60px!important;margin:0!important}
 </style>
 
 </head>
@@ -1082,10 +1098,9 @@ body.no-prep #lidStack{left:402px!important}
         <div class="menu-btns">
           <button class="menu-btn" id="titleStart">開始營業</button>
           <button class="menu-btn alt" id="titleContinue">繼續</button>
-          <button class="menu-btn alt" id="titleSettings">設定</button>
           <div style="display:flex;gap:11px">
-            <button class="menu-btn alt" id="titleAch" style="width:144px;font-size:20px;padding:5px 0">🏆 成就</button>
-            <button class="menu-btn alt" id="titleFullscreen" style="width:144px;font-size:20px;padding:5px 0">⛶ 全螢幕</button>
+            <button class="menu-btn alt" id="titleSettings" style="width:144px;font-size:21px;letter-spacing:2px">設定</button>
+            <button class="menu-btn alt" id="titleAch" style="width:144px;font-size:21px;letter-spacing:2px">🏆 成就</button>
           </div>
         </div>
       </div>
@@ -4247,8 +4262,8 @@ function wireUI(){
   });
   $('#restartDayBtn').addEventListener('click', ()=>{ SFX.click(); startDay(G.day); });
   $('#pauseMenuBtn').addEventListener('click', ()=>{ SFX.click(); G.paused=false; showTitle(); });
-  $('#pauseFullscreen').addEventListener('click', toggleFullscreen);
-  $('#titleFullscreen').addEventListener('click', toggleFullscreen);
+  
+  
   $('#musicBtn').addEventListener('click', ()=>{
     save.musicMuted = !save.musicMuted; persist(); renderHUD();
     if(save.musicMuted) music.pause(); else startMusic();
