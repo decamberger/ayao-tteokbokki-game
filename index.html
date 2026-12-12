@@ -1019,6 +1019,15 @@ body.need-refill #ayao{filter:drop-shadow(0 0 10px #FFD23C) drop-shadow(0 0 3px 
 body.need-refill #ayao .ayao-tag{font-size:17px;padding:3px 12px;background:#E8432E}
 body.need-refill #ayao::before{content:"👆 點我補料";position:absolute;left:50%;top:6px;transform:translateX(-50%);z-index:6;background:#FFD23C;color:var(--brown);border:3px solid var(--brown);border-radius:14px;padding:1px 10px;font-size:15px;white-space:nowrap}
 body:has(#tutPill.show) #goalBanner{display:none!important}
+
+/* v10: 點餐泡泡像 Cooking Fever：只留大圖示 */
+.bubble .cup-head{font-size:0!important}
+.bubble .mini{width:38px!important;height:38px!important}
+.bubble .cup-group{width:auto!important;min-width:0!important;padding:5px 7px!important}
+.bubble .mini-row{gap:4px!important;flex-wrap:nowrap!important}
+.customer.bubble-right.arrived .bubble,.customer.bubble-left.arrived .bubble{transform:scale(1)!important}
+.customer.bubble-right .bubble{top:-2px!important}
+.customer.bubble-right.arrived .bubble:has(.cup-group + .cup-group){transform:scale(.86)!important}
 </style>
 
 </head>
@@ -3076,7 +3085,7 @@ function makeOrder(special, regular, opts){
     if(opts.forceCups) cups = opts.forceCups;                   // 情侶 / 媽媽帶小孩一組點 2 杯
     else if(regular==='octopus') cups = (rcfg && rcfg.cups) || 2;   // 章魚一次點 2 杯
     else if(special && SPECIAL_INFO[special]) cups = SPECIAL_INFO[special].cups;
-    else if(!opts.tutorial && Math.random() < Math.min(0.65, CONFIG.twoCupChance + day*0.012)) cups = 2;
+    else if(!opts.tutorial && day>=3 && Math.random() < Math.min(0.65, CONFIG.twoCupChance + day*0.012)) cups = 2;
     cupsList = [];
     for(let i=0;i<cups;i++) cupsList.push(makeCupTarget(regular, opts.tutorial));
   }
