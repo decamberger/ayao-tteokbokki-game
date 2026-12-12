@@ -2822,6 +2822,10 @@ function actFryer(){
   if(st==='idle'){ shakeEl($('#basket')); floatText($('#basket'),'把生餃子拖進炸鍋','#E8432E',21); SFX.error(); return; }
   if(st==='frying'){ shakeEl($('#fryer')); return; }
   const batch = G.fryer.batch;
+  if(st==='ready' && G.burntInTray>0){      // 料盤裡還有焦餃子：自動倒掉再放新的
+    G.trays[3] = 0; G.burntInTray = 0; SFX.plop(); burst($('#tray3'), ['💨'], 5);
+    floatText($('#tray3'),'焦餃子自動倒掉','#2E2A55',19);
+  }
   if(G.trays[3] + batch > trayCap() && G.burntInTray===0 && st==='ready'){
     shakeEl($('#tray3')); floatText($('#tray3'),'料盤滿了','#E8432E',21); SFX.error(); return;
   }
