@@ -50,7 +50,7 @@ const CONFIG = {
   // 難度逐天提高：所有逐天曲線都放這裡
   difficulty: {
     spawnDay1: [5, 8], spawnDay20: [3, 5], spawnRampDays: 19, // 客人間隔：第1天8–12秒 -> 第20天3–5秒
-    patienceDay1: 24, patiencePerDay: -0.7, patienceMin: 14,      // 耐心每天少1秒，最低25秒
+    patienceDay1: 30, patiencePerDay: 0, patienceMin: 14,      // 耐心每天少1秒，最低25秒
     burnShrinkEveryDays: 5, burnShrinkSeconds: 0.5,             // 每5天：鍋綠->焦、炸鍋焦掉各縮短0.5秒
     potBurnMin: 11, fryBurnMin: 2.5,
     peakStartDay: 15, peakDuration: 30, peakSpawn: [1.2, 2.2], peakAtRatio: 0.45, // 午餐尖峰
@@ -1803,7 +1803,7 @@ function diffForDay(day){
   return {
     spawnMin: d.spawnDay1[0] + (d.spawnDay20[0]-d.spawnDay1[0])*t,
     spawnMax: d.spawnDay1[1] + (d.spawnDay20[1]-d.spawnDay1[1])*t,
-    patience: Math.max(d.patienceMin, d.patienceDay1 + d.patiencePerDay*(day-1)) + easy*6,
+    patience: Math.max(d.patienceMin, d.patienceDay1 + d.patiencePerDay*(day-1)) + easy*3,
     potBurnAt: potBurnAt + easy*3,
     potYellowAt: Math.max(CONFIG.potGreenAt+1.5, potBurnAt-4) + easy*1.5,
     fryBurnAfter: Math.max(d.fryBurnMin, CONFIG.burnAfterSeconds - shrink) + easy*2,
@@ -2826,8 +2826,17 @@ function actFryer(){
     G.trays[3] = 0; G.burntInTray = 0; SFX.plop(); burst($('#tray3'), ['💨'], 5);
     floatText($('#tray3'),'焦餃子自動倒掉','#2E2A55',19);
   }
-  if(G.trays[3] + batch > trayCap() && G.burntInTray===0 && st==='ready'){
-    shakeEl($('#tray3')); floatText($('#tray3'),'料盤滿了','#E8432E',21); SFX.error(); return;
+  if(st==='ready' && G.trays[3] >= trayCap()){
+    shakeEl($('#tray3')); floatText($('#tray3'),'料盤滿了，先出餐','#E8432E',21); SFX.error(); return;
+  }
+  if(st==='ready' && G.trays[3] + batch > trayCap()){
+    // 放得下多少先放多少，剩下的留在炸鍋裡
+    const room = trayCap() - G.trays[3];
+    G.trays[3] += room; G.fryer.batch = batch - room;
+    steamPuffs($('#fryer'), false, 3); SFX.collectFry();
+    flyIcon($('#fryer'), $('#tray3'), foodSVG(3,false), 460);
+    floatText($('#fryer'),'盤子放滿了，剩 '+G.fryer.batch+' 顆','#2E2A55',19);
+    renderFryer(); renderTrays(); tutEvent('fryCollect'); return;
   }
   if(st==='burnt'){
     G.burntInTray += batch; G.burntToday++;
