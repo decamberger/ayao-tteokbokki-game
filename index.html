@@ -2465,7 +2465,7 @@ function renderPot(){
     phase==='white' ? '煮中…翻炒' :
     phase==='green' ? '❤ 剛好！起鍋' :
     phase==='yellow' ? '偏硬 · 快起鍋' :
-    '燒焦！刷鍋×3';
+    '燒焦！點一下丟掉';
   $$('#scorchPips i').forEach((pip,i)=>pip.classList.toggle('on', i < p.scorch));
   // 煮的時間條：慢慢爬 → 綠色(剛好) → 黃 → 紅 → 燒焦
   (function(){
@@ -2503,7 +2503,7 @@ function renderPot(){
   if(p.state==='empty'){ key='empty'; icon=rawBagSVG(); text='下年糕'; glowEl=$('#rawBag'); }
   else if(p.state==='raw'){ key='raw'; icon=sauceBucketSVG(); text='加辣醬！'; glowEl=$('#sauceBucket'); urgentAction=true; }
   else if(p.state==='burnt'){ key='burnt'+p.scrub; icon='<span class="prompt-emoji">🧹</span>';
-    text='刷鍋 '+(p.scrub+1)+'/3'; glowEl=pot; urgentAction=true; }
+    text='點一下丟掉'; glowEl=pot; urgentAction=true; }
   else if(phase==='green'){ key='green'; icon=ladleSVG(); text='起鍋！'; glowEl=$('#ladleBtn'); urgentAction=true; }
   else if(phase==='yellow'){ key='yellow'; icon=ladleSVG(); text='快起鍋！'; glowEl=$('#ladleBtn'); urgentAction=true; }
   else if(p.prompt){ key='stir'; icon=spatulaSVG(); text='翻炒！'; glowEl=pot; urgentAction=true; }
@@ -2621,7 +2621,7 @@ function actStir(){
     shakeEl($('#spatulaHang')); SFX.error();
     floatText($('#pot'),
       p.state==='empty' ? '鍋是空的，先下年糕' :
-      p.state==='raw' ? '先加辣醬再翻炒' : '燒焦了，先刷鍋', '#E8432E', 20);
+      p.state==='raw' ? '先加辣醬再翻炒' : '燒焦了，點鍋丟掉', '#E8432E', 20);
     return;
   }
   const wasPrompt = p.prompt;
@@ -2683,8 +2683,8 @@ function actPot(){
     p.scrub++;
     SFX.scrub(); shakeEl($('#pot'));
     burst($('#pot'), ['🫧','💦'], 7);
-    if(p.scrub >= 3){
-      floatText($('#pot'), '刷乾淨了！重新煮', '#3E9B4F', 23);
+    if(p.scrub >= 1){
+      floatText($('#pot'), '焦年糕丟掉了！重新煮', '#3E9B4F', 23);
       burst($('#pot'), ['✦'], 8);
       const resetTut = G.tutorial && G.tutorial.step <= 5;
       resetPot();
@@ -2839,10 +2839,14 @@ function actFryer(){
     floatText($('#fryer'),'盤子放滿了，剩 '+G.fryer.batch+' 顆','#2E2A55',19);
     renderFryer(); renderTrays(); tutEvent('fryCollect'); return;
   }
-  if(st==='burnt'){
-    G.burntInTray += batch; G.burntToday++;
-    floatText($('#tray3'),'焦餃子！點🗑倒掉','#E8432E',22);
-    steamPuffs($('#fryer'), true, 4); SFX.error(); vibrate(60);
+  if(st==='burnt'){                         // 燒焦的直接在炸鍋丟掉，不進料盤
+    G.fryer = { state:'idle', t:0, batch:0 };
+    steamPuffs($('#fryer'), true, 4); SFX.plop && SFX.plop(); vibrate(40);
+    floatText($('#fryer'),'焦餃子丟掉了','#2E2A55',20);
+    renderFryer(); return;
+  }
+  if(false){
+    steamPuffs($('#fryer'), true, 4);
   }else{
     steamPuffs($('#fryer'), false, 4); SFX.collectFry();
   }
