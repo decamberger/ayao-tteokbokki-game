@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
+<meta http-equiv="Cache-Control" content="no-cache, must-revalidate">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>阿姚辣炒年糕攤</title>
@@ -1085,6 +1086,10 @@ html body:not(.lay2x2) #cupStack{left:116px!important;top:calc(452px + var(--ey)
 html body:not(.lay2x2) #eggPlate{left:612px!important;top:calc(432px + var(--ey))!important;transform:scale(.72);transform-origin:0 0}
 html body:not(.lay2x2) #noodlePot{left:668px!important;top:calc(428px + var(--ey))!important;transform:scale(.72);transform-origin:0 0}
 html body:not(.lay2x2) #oven{left:742px!important;transform:scale(.85);transform-origin:0 0}
+
+/* ===== v16: 燒焦的在原地點一下丟掉，加明顯提示 ===== */
+#fryer.burnt::after{content:'🗑 點一下丟掉';position:absolute;left:50%;top:-14px;transform:translateX(-50%);white-space:nowrap;background:#E8432E;color:#fff;border:3px solid var(--brown);border-radius:14px;padding:1px 10px;font-size:15px;z-index:9;pointer-events:none;animation:blink .5s ease-in-out infinite alternate}
+#pot.phase-burnt .pot-chip{font-size:16px}
 </style>
 
 </head>
