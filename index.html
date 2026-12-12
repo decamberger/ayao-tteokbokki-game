@@ -1090,6 +1090,11 @@ html body.lay-late #rawBag{left:-2px!important;top:calc(462px + var(--ey))!impor
 html body.lay-late #sauceBucket{left:52px!important;top:calc(466px + var(--ey))!important;transform:scale(.7);transform-origin:0 0}
 html body.lay-late #eggPlate{left:108px!important;top:calc(452px + var(--ey))!important;transform:scale(.68);transform-origin:0 0}
 html body.lay-late #noodlePot{left:164px!important;top:calc(450px + var(--ey))!important;transform:scale(.66);transform-origin:0 0}
+
+/* ===== v19: 訂單泡泡不被遮：左邊客人的泡泡蓋在右邊客人上，雙杯訂單縮小並上移 ===== */
+html body .customer.bubble-right.arrived .bubble:has(.cup-group + .cup-group){transform:scale(.64)!important;transform-origin:left top!important;top:-6px!important}
+html body .customer.bubble-right.arrived .bubble{top:-8px}
+html body .customer.bubble-right.arrived .bubble:has(.cup-group + .cup-group){top:-6px!important}
 </style>
 
 </head>
@@ -3276,7 +3281,7 @@ function spawnCustomer(special, regular, opts){
   el.setAttribute('aria-label', rcfg ? '熟客 '+rcfg.name
     : special ? SPECIAL_INFO[special].badge
     : charType ? charType.name : '客人');
-  el.style.left = spreadX(slotXs()[slot]);
+  el.style.left = spreadX(slotXs()[slot]); el.style.zIndex = String(10 - slot);
   el.innerHTML = `
     ${special ? `<div class="special-badge">${SPECIAL_INFO[special].badge}</div>` : ''}
     ${rcfg ? `<div class="nameplate" style="background:${rcfg.color};color:${rcfg.nameplateText||'#fff'}">${rcfg.name}</div>` : ''}
