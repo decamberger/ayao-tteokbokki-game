@@ -50,7 +50,7 @@ const CONFIG = {
   // 難度逐天提高：所有逐天曲線都放這裡
   difficulty: {
     spawnDay1: [5, 8], spawnDay20: [3, 5], spawnRampDays: 19, // 客人間隔：第1天8–12秒 -> 第20天3–5秒
-    patienceDay1: 50, patiencePerDay: -1, patienceMin: 25,      // 耐心每天少1秒，最低25秒
+    patienceDay1: 24, patiencePerDay: -0.7, patienceMin: 14,      // 耐心每天少1秒，最低25秒
     burnShrinkEveryDays: 5, burnShrinkSeconds: 0.5,             // 每5天：鍋綠->焦、炸鍋焦掉各縮短0.5秒
     potBurnMin: 11, fryBurnMin: 2.5,
     peakStartDay: 15, peakDuration: 30, peakSpawn: [1.2, 2.2], peakAtRatio: 0.45, // 午餐尖峰
@@ -1803,7 +1803,7 @@ function diffForDay(day){
   return {
     spawnMin: d.spawnDay1[0] + (d.spawnDay20[0]-d.spawnDay1[0])*t,
     spawnMax: d.spawnDay1[1] + (d.spawnDay20[1]-d.spawnDay1[1])*t,
-    patience: Math.max(d.patienceMin, d.patienceDay1 + d.patiencePerDay*(day-1)) + easy*25,
+    patience: Math.max(d.patienceMin, d.patienceDay1 + d.patiencePerDay*(day-1)) + easy*6,
     potBurnAt: potBurnAt + easy*3,
     potYellowAt: Math.max(CONFIG.potGreenAt+1.5, potBurnAt-4) + easy*1.5,
     fryBurnAfter: Math.max(d.fryBurnMin, CONFIG.burnAfterSeconds - shrink) + easy*2,
