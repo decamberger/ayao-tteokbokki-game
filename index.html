@@ -1109,6 +1109,14 @@ html body .customer.bubble-right.arrived .bubble:has(.cup-group + .cup-group){to
 #settleOverlay .settle-ayao{height:104px}
 #settleOverlay .settle-btns{margin-top:8px;gap:26px}
 #settleOverlay .settle-btns .big-btn,#settleOverlay .settle-btns button{transform:scale(.88);transform-origin:center top}
+
+/* ===== v16: 燒焦的在原地點一下丟掉，加明顯提示 ===== */
+#fryer.burnt::after{content:'🗑 點一下丟掉';position:absolute;left:50%;top:-14px;transform:translateX(-50%);white-space:nowrap;background:#E8432E;color:#fff;border:3px solid var(--brown);border-radius:14px;padding:1px 10px;font-size:15px;z-index:9;pointer-events:none;animation:blink .5s ease-in-out infinite alternate}
+#pot.phase-burnt .pot-chip{font-size:16px}
+
+/* ===== v17: 點餐泡泡不被小胖擋住 ===== */
+#content>#customers,#customers{z-index:7!important}
+#xiaopang{display:none!important}
 </style>
 
 </head>
@@ -1804,7 +1812,7 @@ addEventListener('pagehide', persist);
 document.addEventListener('visibilitychange', ()=>{ if(document.hidden) persist(); });
 
 /* ---------------- 自動更新：發現新版就換新（遊玩中等到休息畫面才換）---------------- */
-const BUILD_ID = '20261213051336';
+const BUILD_ID = '20261213051606';
 let updateReady = false;
 async function checkUpdate(){
   try{
