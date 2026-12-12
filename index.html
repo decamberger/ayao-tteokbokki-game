@@ -1070,6 +1070,13 @@ html body #pauseBtn{left:902px!important;top:6px!important;width:46px!important;
 #pot .pb-zones{position:absolute;inset:0;background:linear-gradient(90deg,#E9E2D6 0,#E9E2D6 var(--g,40%),#BFE8C2 var(--g,40%),#BFE8C2 var(--y,75%),#FFE2A8 var(--y,75%),#FFB3A0 100%)}
 #pot .pb-fill{position:absolute;left:0;top:0;bottom:0;width:0;transition:width .2s linear,background .2s;box-shadow:inset 0 -3px 0 rgba(0,0,0,.12)}
 #pot .pb-mark{position:absolute;top:-2px;bottom:-2px;width:4px;margin-left:-2px;background:var(--brown);border-radius:2px}
+
+/* ===== v14: 取消杯蓋；點餐泡泡不互相遮擋 ===== */
+#lidStack{display:none!important}
+.bubble .cup-groups{max-width:190px!important}
+.bubble{padding:5px 6px!important}
+.bubble .cup-group{width:84px!important}
+.customer.arrived .bubble{transform:translateX(-50%) scale(.92)!important}
 </style>
 
 </head>
@@ -2347,6 +2354,7 @@ function renderAssembly(){
     const open = i < asmCap(), cup = G.asmSlots[i];
     el.classList.toggle('locked-obj', !open);
     el.classList.toggle('has-fin', !!G.finished[i]);
+    el.dataset.action = (open && cup && cup.items.length>0) ? 'asmbowl' : 'asmslot';
     el.classList.toggle('active', open && !!cup && i===G.asmActive);
     let tag = el.querySelector(':scope > .lock-tag');
     if(!open){
@@ -2376,8 +2384,8 @@ function buySlot(n){          // n = 3 或 4（第幾個組裝位）
 }
 function tapAsmSlot(i){
   if(i>=asmCap()){ buySlot(i+1); return; }
-  if(G.finished[i]){ floatText($('#asm'+(i+1)), '把成品拖給客人', '#2E2A55', 19); return; }
-  if(G.asmSlots[i]){ G.asmActive = i; renderAssembly(); SFX.click(); return; }
+  if(G.finished[i]){ floatText($('#asm'+(i+1)), '把碗拖給客人', '#2E2A55', 19); return; }
+  if(G.asmSlots[i]){ G.asmActive = i; renderAssembly(); SFX.click(); if(G.asmSlots[i].items.length) floatText($('#asm'+(i+1)), '把碗拖給客人 👆', '#2E2A55', 19); return; }
   G.asmActive = i; floatText($('#asm'+(i+1)), '把紙杯拖進來', '#2E2A55', 19);
 }
 function finishedPos(slot){
@@ -3724,8 +3732,7 @@ function tutSteps(){
       target:()=>$('#tray'+t) });
   });
   steps.push(
-    { event:'lid',       text:'把杯蓋拖到碗上，封杯完成', target:()=>$('#lidStack') },
-    { event:'serve',     text:'客人來了！把成品拖給客人', target:()=>{
+    { event:'serve',     text:'客人來了！把碗拖給客人', target:()=>{
         const c = G.customers.find(c=>!c.leaving); return c ? c.el : null; } },
     { event:'collect',   text:'點櫃台上的硬幣，收錢！', target:()=>{
         return G.coinsOnCounter[0] ? G.coinsOnCounter[0].el : null; } }
@@ -3790,7 +3797,7 @@ function stagePoint(e){
   return { x:(e.clientX - s.left)/stageScale, y:(e.clientY - s.top)/stageScale };
 }
 function ghostHTML(action, el){
-  if(action==='finished') return cupSVG(true);
+  if(action==='finished' || action==='asmbowl') return cupSVG(true);
   if(action==='drink') return drinkSVG(G.drinkBottle ? G.drinkBottle.kind : 'banana');
   if(action==='kimchiDish') return foodSVG(7);
   if(action==='ladle') return foodSVG(0);
@@ -3805,7 +3812,7 @@ function ghostHTML(action, el){
 }
 function dragTargets(action, el){
   const custEls = G.customers.filter(c=>!c.leaving && c.arrived).map(c=>c.el);
-  if(action==='finished') return custEls.concat([$('#xiaopang')]);
+  if(action==='finished' || action==='asmbowl') return custEls.concat([$('#xiaopang')]);
   if(action==='drink' || action==='kimchiDish') return custEls;
   const slots = [0,1,2,3].filter(i=>i<asmCap() && (action==='lid' ? !!G.asmSlots[i] : !G.finished[i])).map(i=>$('#asm'+(i+1)));
   if(action==='tray' && el.dataset.index==='4') return slots.concat([$('#oven')]);
@@ -3817,7 +3824,7 @@ function dragTargets(action, el){
   if(action==='fryer') return [$('#tray3')];
   return [];
 }
-const DRAGGABLE = ['finished','drink','kimchiDish','tray','cup','lid','ladle','rawBag','sauceBucket','basket','refill','ayao','fryer'];
+const DRAGGABLE = ['finished','asmbowl','drink','kimchiDish','tray','cup','lid','ladle','rawBag','sauceBucket','basket','refill','ayao','fryer'];
 function dispatchClick(action, el){
   if(G) G.lastActionAt = performance.now();
   const DRAG_ONLY = {ladle:'把鍋鏟拖到年糕料盤', rawBag:'把生年糕拖進鍋裡', sauceBucket:'把辣醬拖進鍋裡', basket:'把餃子拖進炸鍋',
@@ -3855,7 +3862,7 @@ function dispatchClick(action, el){
       renderKimchi(); SFX.click();
     }else actKimchiJar();
   }
-  else if(action==='asmslot') tapAsmSlot(parseInt(el.dataset.slot,10));
+  else if(action==='asmslot' || action==='asmbowl') tapAsmSlot(parseInt(el.dataset.slot,10));
   else if(action==='oven') actOven();
   else if(action==='noodle') actNoodle();
   else if(action==='egg') actEgg();
@@ -3888,10 +3895,22 @@ function dispatchClick(action, el){
 }
 let dropping = false;
 function dispatchDrop(action, el, target){
-  if(target && target.dataset && target.dataset.action==='asmslot'){ G.asmActive = parseInt(target.dataset.slot,10); }
+  if(target && target.dataset && (target.dataset.action==='asmslot' || target.dataset.action==='asmbowl')){ G.asmActive = parseInt(target.dataset.slot,10); }
   dropping = true; try{ dispatchDrop2(action, el, target); } finally{ dropping = false; }
 }
 function dispatchDrop2(action, el, target){
+  if(action==='asmbowl'){                       // 沒有杯蓋：碗直接拖給客人（自動封好）
+    const slot = parseInt(el.dataset.slot,10);
+    if(!G.asmSlots[slot] || !G.asmSlots[slot].items.length) return;
+    G.asmActive = slot;
+    actSeal();
+    const fin = G.finished[slot];
+    if(!fin) return;
+    if(target.id==='xiaopang'){ feedXiaopang(fin); return; }
+    const cust = G.customers.find(c=>c.el===target);
+    if(cust) serveCup(fin, cust); else { /* 不是客人：把碗還原 */ G.assembly = {items:fin.items}; G.finished[slot]=null; renderFinished(); renderAssembly(); }
+    return;
+  }
   if(action==='finished'){
     const fin = G.finished.find(f=>f && f.id===parseInt(el.dataset.id,10));
     if(!fin) return;
