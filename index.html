@@ -97,7 +97,8 @@ const CONFIG = {
     comboStart: 3
   },
 
-  stationPrice: { drink:40, kimchi:60, cheese:90, noodle:130, egg:110 },   // 設備到天數後，用金幣買了才解鎖
+  stationPrice: {},   // 設備（起司/泡麵鍋/水煮蛋/冰箱/泡菜）照天數自動出現，不用買
+  slotPrice: { 3:80, 4:150 },   // 檯面成品杯位：一開始 2 格，第 3、4 格用金幣一格一格解鎖
   unlocks: {                                  // 第幾天解鎖
     drink: 3, kimchi: 4, spice: 5, customOrder: 5, cheese: 7, delivery: 8, noodle: 10, // spice=第5天辣度
     egg: 12, grandma: 15, thief: 20, influencer: 25, judge: 30
@@ -111,7 +112,6 @@ const CONFIG = {
     autoRefill:  { name:'自動補料箱', icon:'📦', desc:'魚板辣醬自動補',    price:200 },
     autoCollect: { name:'自動收錢',   icon:'🧲', desc:'硬幣自己飛進金幣',  price:180 },
     tipJar:      { name:'小費罐',     icon:'🫙', desc:'小費 +20%',         price:90 },
-    warmRack:    { name:'保溫杯架',   icon:'♨️', desc:'檯面停 4 杯成品',   price:110 },
     radio:       { name:'收音機',     icon:'📻', desc:'客人耐心慢 25%',    price:130 },
     neon:        { name:'招牌霓虹燈', icon:'🌈', desc:'客人更頻繁、最多 4 位', price:250 },
     secondPot:   { name:'第二口滾水鍋', icon:'🍜', desc:'泡麵一次煮 2 份', price:160, unlockDay:10 },
@@ -969,6 +969,11 @@ body.pot-t2 #pot .pot-rim{background:#E8C45A}
 .customer.bubble-right.arrived .bubble,.customer.bubble-left.arrived .bubble{transform:scale(1.18)!important}
 .customer.bubble-right .bubble{left:104px;top:6px}
 .bubble .cup-group{width:84px}
+.finished-slot{width:88px}
+.finished-slot.slot1{left:506px!important}.finished-slot.slot2{left:594px!important}.finished-slot.slot3{left:682px!important}.finished-slot.slot4{left:770px!important}
+.finished-slot.locked-obj .mat{background:rgba(120,110,100,.25)}
+.finished-slot .lock-tag{top:34%;font-size:15px}
+.finished-slot::after{content:"";position:absolute;left:-4px;right:-4px;top:-9px;bottom:-9px}
 </style>
 
 </head>
@@ -1024,6 +1029,8 @@ body.pot-t2 #pot .pot-rim{background:#E8C45A}
   <div id="lidStack" data-action="lid" aria-label="杯蓋疊"></div>
   <div class="finished-slot slot1"><div class="mat"></div></div>
   <div class="finished-slot slot2"><div class="mat"></div></div>
+  <div class="finished-slot slot3" data-action="slotbuy" data-slot="3"><div class="mat"></div></div>
+  <div class="finished-slot slot4" data-action="slotbuy" data-slot="4"><div class="mat"></div></div>
   <div id="recipeCard"><div class="rc-title">★ 照泡泡放料 ★</div><div class="rc-foods" id="recipeFoods"></div></div>
 
   <div id="radio">📻<span class="note">♪</span></div>
@@ -1673,7 +1680,7 @@ const DRINKS = {
 };
 const SLOT_X = [214, 436, 658];            // 3 位客人位置
 const SLOT_X4 = [190, 370, 550, 730];      // 霓虹燈 4 位客人位置
-const FINISHED_X = [508, 612];
+const FINISHED_X = [506, 594, 682, 770];
 
 /* ---- difficulty curve (CONFIG.difficulty): harder every day ---- */
 function diffForDay(day){
@@ -1993,7 +2000,7 @@ function ayaoReact(kind){
 /* ---------------- derived values ---------------- */
 const hasUp = id => !!save.upgrades[id];
 const trayCap = () => hasUp('bigTray') ? CONFIG.trayCapUpgraded : CONFIG.trayCap;
-const finishedCap = () => hasUp('warmRack') ? CONFIG.maxFinishedRack : CONFIG.maxFinished;
+const finishedCap = () => 2 + ((hasUp('slot3')||hasUp('warmRack'))?1:0) + ((hasUp('slot4')||hasUp('warmRack'))?1:0);
 const tierLv = n => hasUp(n+'2') ? 2 : hasUp(n+'1') ? 1 : 0;
 const potHead = () => CONFIG.potGreenAt * (tierLv('fastPot')*0.25);   // 鍋子升級：直接少煮這段時間
 const fryTime = () => hasUp('fastFryer') ? CONFIG.frySecondsFast : CONFIG.frySeconds;
@@ -2005,6 +2012,27 @@ const maxCust = () => hasUp('neon') ? CONFIG.maxCustomersNeon : CONFIG.maxCustom
 const slotXs = () => hasUp('neon') ? SLOT_X4 : SLOT_X;
 const STATION_EL = {cheese:'#tray4', drink:'#fridge', noodle:'#noodlePot', egg:'#eggPlate', kimchi:'#kimchiStation'};
 const unlocked = key => G.day >= CONFIG.unlocks[key] && (!CONFIG.stationPrice[key] || hasUp('st_'+key));
+function renderSlots(){
+  [3,4].forEach(n=>{
+    const el = document.querySelector('.finished-slot.slot'+n); if(!el) return;
+    const owned = n<=finishedCap();
+    const prevOk = n===3 || finishedCap()>=3;
+    el.classList.toggle('locked-obj', !owned);
+    let tag = el.querySelector(':scope > .lock-tag');
+    if(!owned && !tag){ tag = document.createElement('div'); tag.className='lock-tag buyable'; el.appendChild(tag); }
+    if(tag){ tag.textContent = '🔒 $'+CONFIG.slotPrice[n]; tag.style.display = owned ? 'none':'block'; tag.classList.toggle('buyable', prevOk); }
+  });
+}
+function buySlot(n){
+  if(n<=finishedCap()) return;
+  const el = document.querySelector('.finished-slot.slot'+n);
+  if(n===4 && finishedCap()<3){ shakeEl(el); floatText(el,'先解鎖第 3 格','#2E2A55',20); SFX.error(); return; }
+  const price = CONFIG.slotPrice[n];
+  if(save.coins < price){ shakeEl(el); floatText(el,'金幣不夠 $'+price,'#E8432E',22); SFX.error(); return; }
+  save.coins -= price; save.upgrades['slot'+n] = true; persist();
+  SFX.buy(); vibrate(40); renderHUD(); renderSlots(); renderFinished();
+  floatText(el,'解鎖！','#3E9B4F',26); burst(el,['✦','❤'],8);
+}
 function lockedTap(key){
   const el = $(STATION_EL[key]);
   if(G.day < CONFIG.unlocks[key]){
@@ -2069,7 +2097,7 @@ function renderUnlocks(){
   setLock($('#fridge'), CONFIG.unlocks.drink, !unlocked('drink'));
   const ovenOn = unlocked('cheese');
   $('#oven').style.display = ovenOn ? 'block' : 'none';
-  $('#recipeCard').style.display = ovenOn ? 'none' : 'block';
+  $('#recipeCard').style.display = 'none';
   $('#noodlePot').style.display = 'block';
   $('#eggPlate').style.display = 'block';
   setLock($('#noodlePot'), CONFIG.unlocks.noodle, !unlocked('noodle'));
@@ -2089,7 +2117,8 @@ function applyUpgradeVisuals(){
   $('#radio').classList.toggle('show', hasUp('radio'));
   $('#luckyCat').style.display = hasUp('luckyCat') ? 'block' : 'none';
   $('#tipJar').style.display = hasUp('tipJar') ? 'block' : 'none';
-  $('#warmRackFrame').style.display = hasUp('warmRack') ? 'block' : 'none';
+  $('#warmRackFrame').style.display = 'none';
+  renderSlots();
   const T = {tray0:tierLv('premTteok'), tray1:tierLv('premFish'), tray2:tierLv('premSauce'), pot:tierLv('fastPot')};
   Object.keys(T).forEach(id=>{
     const el = $('#'+id); if(!el) return;
@@ -2235,7 +2264,7 @@ function renderAssembly(){
   }
 }
 function finishedPos(slot){
-  return { x: FINISHED_X[slot%2] + 14, y: 434 - (slot>=2 ? 46 : 0) };
+  return { x: FINISHED_X[slot] + 12, y: 434 };
 }
 function renderFinished(){
   const layer = $('#finishedLayer');
@@ -2249,7 +2278,7 @@ function renderFinished(){
     el.setAttribute('role','button'); el.setAttribute('aria-label','成品杯');
     el.style.left = spreadX(pos.x); el.style.top = spreadY(pos.y);
     el.style.transform = 'none'; el.style.bottom = 'auto';
-    el.style.zIndex = slot>=2 ? 9 : 11;
+    el.style.zIndex = 11;
     el.innerHTML = cupHTML(fin.items, true) +
       `<div class="contents">${fin.items.map(it=>`<div class="food">${foodSVG(it.type,it.burnt,it.over)}</div>`).join('')}</div>`;
     fin.el = el;
@@ -3669,6 +3698,7 @@ function dispatchClick(action, el){
       renderKimchi(); SFX.click();
     }else actKimchiJar();
   }
+  else if(action==='slotbuy') buySlot(parseInt(el.dataset.slot,10));
   else if(action==='oven') actOven();
   else if(action==='noodle') actNoodle();
   else if(action==='egg') actEgg();
