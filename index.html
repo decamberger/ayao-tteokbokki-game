@@ -1693,6 +1693,7 @@ const SFX = {
   seal(){ tone(420, .12, 'sine', .24, 980); noise(.07, .18, 2400, .02); },
   serve(){ tone(1047, .16, 'sine', .2); tone(1568, .24, 'sine', .16, null, .1); },
   coin(){ tone(1319, .12, 'square', .1); tone(1760, .22, 'square', .1, null, .08); tone(2093, .3, 'sine', .12, null, .16); },
+  alarm(){ tone(1568, .09, 'square', .16); tone(1175, .09, 'square', .16, 1175, .11); },
   error(){ tone(200, .14, 'square', .14, 140); tone(180, .16, 'square', .14, 120, .13); },
   angry(){ tone(160, .3, 'sawtooth', .2, 90); tone(140, .35, 'sawtooth', .18, 80, .16); },
   perfect(){ [784,988,1175,1568].forEach((f,i)=>tone(f,.22,'triangle',.2,null,i*.09)); },
@@ -2333,7 +2334,7 @@ function buySlot(n){          // n = 3 或 4（第幾個組裝位）
 function tapAsmSlot(i){
   if(i>=asmCap()){ buySlot(i+1); return; }
   if(G.asmSlots[i]){ G.asmActive = i; renderAssembly(); SFX.click(); return; }
-  G.asmActive = i; actCup();
+  G.asmActive = i; floatText($('#asm'+(i+1)), '把紙杯拖進來', '#2E2A55', 19);
 }
 function finishedPos(slot){
   return { x: finX()[slot%2] + 8, y: 434 - (slot>=2 ? 46 : 0) };
@@ -2696,6 +2697,10 @@ function updatePot(dt){
       p.prompt = true; p.promptT = 0;
       tone(1175, .12, 'sine', .14);
     }
+  }
+  if(p.t > potBurnAt() - 3){          // 快燒焦：連續警示音
+    p.alarmT = (p.alarmT||0) - dt;
+    if(p.alarmT <= 0){ p.alarmT = 0.55; SFX.alarm(); vibrate(30); shakeEl($('#pot')); }
   }
   // ambient steam / heart steam while it cooks
   p.fxTimer += dt;
@@ -3755,12 +3760,19 @@ function dragTargets(action, el){
   if(action==='ladle') return [$('#tray0')];
   if(action==='rawBag' || action==='sauceBucket') return [$('#pot')];
   if(action==='basket') return [$('#fryer')];
-  if(action==='refill') return [$('#tray1'), $('#tray2')];
+  if(action==='refill' || action==='ayao') return [$('#tray1'), $('#tray2')];
+  if(action==='fryer') return [$('#tray3')];
   return [];
 }
-const DRAGGABLE = ['finished','drink','kimchiDish','tray','cup','lid','ladle','rawBag','sauceBucket','basket','refill'];
+const DRAGGABLE = ['finished','drink','kimchiDish','tray','cup','lid','ladle','rawBag','sauceBucket','basket','refill','ayao','fryer'];
 function dispatchClick(action, el){
   if(G) G.lastActionAt = performance.now();
+  const DRAG_ONLY = {ladle:'把鍋鏟拖到年糕料盤', rawBag:'把生年糕拖進鍋裡', sauceBucket:'把辣醬拖進鍋裡', basket:'把餃子拖進炸鍋',
+    cup:'把紙杯拖到放碗處', lid:'把杯蓋拖到碗上', tray:'拖到碗裡', refill:'把阿姚拖到魚板/辣醬盤', ayao:'把阿姚拖到魚板/辣醬盤',
+    fryer:'把炸鍋拖到餃子料盤', pot:'在鍋上左右滑動翻炒', stir:'在鍋上左右滑動翻炒'};
+  if(DRAG_ONLY[action] && !(action==='tray' && (el.dataset.index==='4')) ){
+    { floatText(el, DRAG_ONLY[action]+' 👆', '#2E2A55', 19); SFX.click(); return; }
+  }
   if(action==='ladle') actLadle();
   else if(action==='rawBag') actRawBag();
   else if(action==='sauceBucket') actSauceBucket();
@@ -3849,7 +3861,8 @@ function dispatchDrop2(action, el, target){
   if(action==='rawBag'){ actRawBag(); return; }
   if(action==='sauceBucket'){ actSauceBucket(); return; }
   if(action==='basket'){ actBasket(); return; }
-  if(action==='refill'){ actRefill(false); return; }
+  if(action==='refill' || action==='ayao'){ actRefill(false); return; }
+  if(action==='fryer'){ actFryer(); return; }
 }
 stage.addEventListener('pointerdown', e=>{
   ensureAudio(); startMusic();
@@ -3865,12 +3878,12 @@ stage.addEventListener('pointerdown', e=>{
 addEventListener('pointermove', e=>{
   if(!drag || e.pointerId!==drag.pointerId) return;
   // swipe left/right on the pot = stir
-  if(drag.action==='pot' && playing() && G.pot.state==='cooking'){
+  if((drag.action==='pot'||drag.action==='stir') && playing() && (G.pot.state==='cooking'||G.pot.state==='burnt')){
     const dx = (e.clientX - drag.startX) / stageScale;
     if(Math.abs(dx) > 42){
       drag.swiped = true;
       drag.startX = e.clientX; drag.startY = e.clientY;
-      actStir();
+      if(G.pot.state==='burnt') actPot(); else actStir();
     }
   }
   const dist = Math.hypot(e.clientX-drag.startX, e.clientY-drag.startY);
@@ -4355,6 +4368,7 @@ function loop(ts){
       floatText($('#fryer'), '餃子焦了！', '#E8432E', 22);
       vibrate(60); renderFryer();
     }else{
+      if(fr.t > fryBurnAfter() - 2){ fr.alarmT = (fr.alarmT||0) - dt; if(fr.alarmT<=0){ fr.alarmT = 0.55; SFX.alarm(); } }
       const left = 1 - fr.t/fryBurnAfter();
       const fill = $('#fryFill');
       fill.style.width = (left*100)+'%';
