@@ -55,7 +55,7 @@ const CONFIG = {
     burnShrinkEveryDays: 5, burnShrinkSeconds: 0.5,             // 每5天：鍋綠->焦、炸鍋焦掉各縮短0.5秒
     potBurnMin: 11, fryBurnMin: 2.5,
     peakStartDay: 15, peakDuration: 30, peakSpawn: [1.2, 2.2], peakAtRatio: 0.45, // 午餐尖峰
-    targetDay1: 90, targetPerDay: 20,                           // 每日目標金額，沒達到重玩這一天
+    targetDay1: 160, targetPerDay: 20,                           // 每日目標金額，沒達到重玩這一天
     // 每杯幾種料（年糕必有）：第1天2–3種、第10天起4–5種、第20天起6種以上
     orderKinds: [ {day:1,min:2,max:2}, {day:3,min:2,max:3}, {day:5,min:3,max:4}, {day:10,min:4,max:5},
                   {day:15,min:5,max:6}, {day:20,min:6,max:7} ],
@@ -1815,7 +1815,7 @@ function diffForDay(day){
     potBurnAt: potBurnAt + easy*3,
     potYellowAt: Math.max(CONFIG.potGreenAt+1.5, potBurnAt-4) + easy*1.5,
     fryBurnAfter: Math.max(d.fryBurnMin, CONFIG.burnAfterSeconds - shrink) + easy*2,
-    target: Math.round((d.targetDay1 + d.targetPerDay*(day-1)) * (day<=3 ? 0.6 : 1))
+    target: Math.round((d.targetDay1 + d.targetPerDay*(day-1)))
   };
 }
 const isHardDay = d => d>=5 && d%5===0;   // 困難關卡：第 5、10、15、20、25、30 天，客人耐心 ×0.75
