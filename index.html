@@ -97,6 +97,7 @@ const CONFIG = {
     comboStart: 3
   },
 
+  stationPrice: { drink:40, kimchi:60, cheese:90, noodle:130, egg:110 },   // 設備到天數後，用金幣買了才解鎖
   unlocks: {                                  // 第幾天解鎖
     drink: 3, kimchi: 4, spice: 5, customOrder: 5, cheese: 7, delivery: 8, noodle: 10, // spice=第5天辣度
     egg: 12, grandma: 15, thief: 20, influencer: 25, judge: 30
@@ -118,7 +119,17 @@ const CONFIG = {
     apron:       { name:'阿姚圍裙',   icon:'👗', desc:'完美連擊每杯 +$8',  price:220 },
     luckyCat:    { name:'招財貓',     icon:'🐱', desc:'每天開店送 $30',    price:300 },
     bigKimchiJar:{ name:'大泡菜甕',   icon:'🏺', desc:'泡菜一次夾 10 份',  price:120, unlockDay:4 },
-    autoStir:    { name:'自動翻炒機', icon:'⚙️', desc:'年糕鍋自己翻炒',    price:260, unlockDay:11 }
+    autoStir:    { name:'自動翻炒機', icon:'⚙️', desc:'年糕鍋自己翻炒',    price:260, unlockDay:11 },
+    // —— 高級材料：圖變精緻、每杯賣更貴（一階一階買）——
+    premTteok1:  { name:'手工年糕',   icon:'🍡', desc:'年糕升級，每杯 +$3',        price:90 },
+    premTteok2:  { name:'黃金年糕',   icon:'🌟', desc:'年糕再升級，每杯再 +$3',    price:220, requires:'premTteok1' },
+    premFish1:   { name:'手作魚板',   icon:'🍥', desc:'魚板升級，加魚板每杯 +$2',  price:80 },
+    premFish2:   { name:'鮮蝦魚板',   icon:'🦐', desc:'魚板再升級，每杯再 +$2',    price:190, requires:'premFish1' },
+    premSauce1:  { name:'特調辣醬',   icon:'🌶️', desc:'辣醬升級，加醬每杯 +$2',   price:80 },
+    premSauce2:  { name:'秘傳辣醬',   icon:'🔥', desc:'辣醬再升級，每杯再 +$2',    price:190, requires:'premSauce1' },
+    // —— 設備升級：越高級煮越快 ——
+    fastPot1:    { name:'銅鍋',       icon:'🥘', desc:'年糕煮到剛好快 25%',        price:120 },
+    fastPot2:    { name:'黃金鍋',     icon:'👑', desc:'年糕煮到剛好再快 25%',      price:280, requires:'fastPot1' }
   },
   kimchiJarCap: 5, kimchiJarCapUpgraded: 10, kimchiExtraTip: 6,
   goalReward: 30,
@@ -565,6 +576,7 @@ body.has-autostir #autoStirBadge{display:flex}
 #toast{position:absolute;left:50%;top:66px;transform:translate(-50%,-90px);z-index:60;background:linear-gradient(#FFC93C,#F2A93B);border:3.5px solid var(--brown);border-radius:18px;padding:7px 24px;font-size:20px;box-shadow:0 5px 0 rgba(59,36,24,.4);transition:transform .45s cubic-bezier(.34,1.6,.5,1);white-space:nowrap}
 #toast.show{transform:translate(-50%,0)}
 .locked-obj{filter:grayscale(.85);opacity:.62}
+.lock-tag.buyable{background:#E8432E;font-size:15px;animation:blink .9s infinite alternate}
 .lock-tag{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%) rotate(-4deg);background:rgba(46,42,85,.92);color:#fff;border:2.5px solid var(--brown);border-radius:12px;padding:2px 10px;font-size:14px;white-space:nowrap;z-index:6}
 #fridge{position:absolute;left:866px;top:442px;width:84px;height:90px;z-index:9;cursor:pointer;background:linear-gradient(#DFF2F7,#A8CFE0);border:4px solid var(--brown);border-radius:12px;box-shadow:0 6px 0 rgba(59,36,24,.35)}
 #fridge .fridge-door{position:absolute;left:7px;right:7px;top:7px;bottom:24px;background:rgba(255,255,255,.55);border:3px solid rgba(59,36,24,.5);border-radius:8px;display:flex;align-items:flex-end;justify-content:center;gap:3px;padding-bottom:3px}
@@ -904,14 +916,7 @@ body.need-refill #ayao .ayao-tag::after{content:" ❗"}
 .edge-R{right:0;width:var(--sideR)}
 #stage.side-l .edge-L,#stage.side-r .edge-R{display:flex}
 /* 還沒解鎖的設備先不顯示（Cooking Fever 做法），畫面乾淨、空間留給常用的 */
-.locked-obj{display:none!important}
 /* 起司盤還沒開放時，前 4 個料盤加寬，手指更好點 */
-body.no-cheese .tray{width:118px;height:124px}
-body.no-cheese #tray0{left:248px!important}
-body.no-cheese #tray1{left:378px!important}
-body.no-cheese #tray2{left:508px!important}
-body.no-cheese #tray3{left:638px!important}
-body.no-cheese .tray .pile{left:8px;right:8px}
 /* App 頂端有關閉/分享鈕時，右上角的金幣和按鈕往下一點 */
 #coinBox,#musicBtn,#sfxBtn,#pauseBtn,#starsBox{margin-top:10px}
 
@@ -931,9 +936,6 @@ body.no-cheese .tray .pile{left:8px;right:8px}
 #pauseBtn{left:712px!important;right:auto!important;top:4px!important;margin:0!important;width:48px;height:48px}
 
 /* v4：常用的東西靠近一點（紙杯、組裝區、杯蓋連在一起） */
-body.no-prep #cupStack{left:150px!important}
-body.no-prep #assembly{left:262px!important}
-body.no-prep #lidStack{left:402px!important}
 
 /* v5: 刪除不需要的按鈕、加大邊距 */
 #musicBtn,#sfxBtn,#pauseFullscreen,#titleFullscreen{display:none!important}
@@ -950,6 +952,23 @@ body.no-prep #lidStack{left:402px!important}
 #calendar .cal-top{font-size:12px;padding:2px 0}
 #calendar .cal-day{font-size:16px;line-height:1.2}
 #clockBox{left:338px!important;top:2px!important;width:56px!important;height:60px!important;margin:0!important}
+
+/* v6: 高級材料 / 設備等級 */
+.tier-badge{position:absolute;right:4px;top:4px;z-index:7;font-size:14px;color:#E8A81C;background:#fff;border:2.5px solid var(--brown);border-radius:10px;padding:0 6px;text-shadow:0 1px 0 rgba(59,36,24,.3);pointer-events:none}
+.tray.tier1{box-shadow:0 0 0 4px #F6D36B,0 6px 0 rgba(59,36,24,.35)}
+.tray.tier2{box-shadow:0 0 0 4px #E8A81C,0 0 16px 4px rgba(255,201,60,.8),0 6px 0 rgba(59,36,24,.35)}
+.tray.tier1 .food,.tray.tier2 .food{filter:saturate(1.25) drop-shadow(0 0 4px rgba(255,201,60,.9))}
+#pot .tier-badge{top:18px;right:4px;z-index:12}
+body.pot-t1 #pot .pot-body{background:linear-gradient(#D9965B,#8A5228)}
+body.pot-t2 #pot .pot-body{background:linear-gradient(#F9DE7A,#C9992E);box-shadow:0 0 18px 4px rgba(255,201,60,.7),0 7px 0 rgba(59,36,24,.35)}
+body.pot-t1 #pot .pot-rim{background:#C98A52}
+body.pot-t2 #pot .pot-rim{background:#E8C45A}
+.shop-item.need{opacity:.55}
+/* 好按：點擊範圍加大 */
+.tray::after,#cupStack::after,#lidStack::after,#fryer::after,#basket::after,#rawBag::after,#sauceBucket::after,#fridge::after,#noodlePot::after,#eggPlate::after,#kimchiStation::after,#pot::after,#ayao::after{content:"";position:absolute;left:-9px;right:-9px;top:-9px;bottom:-9px}
+.customer.bubble-right.arrived .bubble,.customer.bubble-left.arrived .bubble{transform:scale(1.18)!important}
+.customer.bubble-right .bubble{left:104px;top:6px}
+.bubble .cup-group{width:84px}
 </style>
 
 </head>
@@ -1975,6 +1994,8 @@ function ayaoReact(kind){
 const hasUp = id => !!save.upgrades[id];
 const trayCap = () => hasUp('bigTray') ? CONFIG.trayCapUpgraded : CONFIG.trayCap;
 const finishedCap = () => hasUp('warmRack') ? CONFIG.maxFinishedRack : CONFIG.maxFinished;
+const tierLv = n => hasUp(n+'2') ? 2 : hasUp(n+'1') ? 1 : 0;
+const potHead = () => CONFIG.potGreenAt * (tierLv('fastPot')*0.25);   // 鍋子升級：直接少煮這段時間
 const fryTime = () => hasUp('fastFryer') ? CONFIG.frySecondsFast : CONFIG.frySeconds;
 const fryBatchSize = () => hasUp('doubleFryer') ? CONFIG.fryBatchUpgraded : CONFIG.fryBatch;
 const potBatchSize = () => hasUp('bigPot') ? CONFIG.potBatchUpgraded : CONFIG.potBatch;
@@ -1982,7 +2003,22 @@ const tteokTrayCap = () => potBatchSize();   // 第 1 個料盤裝得下整鍋
 const comboBonusAmt = () => hasUp('apron') ? CONFIG.payout.comboBonusApron : CONFIG.payout.comboBonus;
 const maxCust = () => hasUp('neon') ? CONFIG.maxCustomersNeon : CONFIG.maxCustomers;
 const slotXs = () => hasUp('neon') ? SLOT_X4 : SLOT_X;
-const unlocked = key => G.day >= CONFIG.unlocks[key];
+const STATION_EL = {cheese:'#tray4', drink:'#fridge', noodle:'#noodlePot', egg:'#eggPlate', kimchi:'#kimchiStation'};
+const unlocked = key => G.day >= CONFIG.unlocks[key] && (!CONFIG.stationPrice[key] || hasUp('st_'+key));
+function lockedTap(key){
+  const el = $(STATION_EL[key]);
+  if(G.day < CONFIG.unlocks[key]){
+    shakeEl(el); floatText(el,'第'+CONFIG.unlocks[key]+'天開放','#2E2A55',20); SFX.error(); return;
+  }
+  const price = CONFIG.stationPrice[key];
+  if(save.coins < price){
+    shakeEl(el); floatText(el,'金幣不夠 $'+price,'#E8432E',22); SFX.error(); return;
+  }
+  save.coins -= price; save.upgrades['st_'+key] = true; persist();
+  SFX.buy(); vibrate(40);
+  applyUpgradeVisuals(); renderHUD(); renderTrays();
+  floatText(el,'解鎖！','#3E9B4F',26); burst(el,['✦','❤'],8);
+}
 function stars(){
   const p = save.popularity;
   return p<20?1 : p<40?2 : p<60?3 : p<80?4 : 5;
@@ -2020,12 +2056,16 @@ function setLock(el, unlockDay, isLocked){
     tag = document.createElement('div'); tag.className='lock-tag';
     el.appendChild(tag);
   }
-  if(tag){ tag.textContent = '🔒 第'+unlockDay+'天'; tag.style.display = isLocked?'block':'none'; }
+  if(tag){
+    const key = Object.keys(STATION_EL).find(k=>$(STATION_EL[k])===el);
+    const ready = key && G.day >= CONFIG.unlocks[key];
+    tag.textContent = ready ? '🔒 $'+CONFIG.stationPrice[key]+' 解鎖' : '🔒 第'+unlockDay+'天';
+    tag.classList.toggle('buyable', !!ready);
+    tag.style.display = isLocked?'block':'none';
+  }
 }
 function renderUnlocks(){
   setLock($('#tray4'), CONFIG.unlocks.cheese, !unlocked('cheese'));
-  document.body.classList.toggle('no-cheese', !unlocked('cheese'));
-  document.body.classList.toggle('no-prep', !unlocked('noodle') && !unlocked('egg'));
   setLock($('#fridge'), CONFIG.unlocks.drink, !unlocked('drink'));
   const ovenOn = unlocked('cheese');
   $('#oven').style.display = ovenOn ? 'block' : 'none';
@@ -2050,6 +2090,16 @@ function applyUpgradeVisuals(){
   $('#luckyCat').style.display = hasUp('luckyCat') ? 'block' : 'none';
   $('#tipJar').style.display = hasUp('tipJar') ? 'block' : 'none';
   $('#warmRackFrame').style.display = hasUp('warmRack') ? 'block' : 'none';
+  const T = {tray0:tierLv('premTteok'), tray1:tierLv('premFish'), tray2:tierLv('premSauce'), pot:tierLv('fastPot')};
+  Object.keys(T).forEach(id=>{
+    const el = $('#'+id); if(!el) return;
+    let b = el.querySelector(':scope > .tier-badge');
+    if(T[id] && !b){ b = document.createElement('div'); b.className='tier-badge'; el.appendChild(b); }
+    if(b){ b.textContent = '★'.repeat(T[id]); b.style.display = T[id] ? 'block' : 'none'; }
+    el.classList.toggle('tier1', T[id]===1); el.classList.toggle('tier2', T[id]===2);
+  });
+  document.body.classList.toggle('pot-t1', tierLv('fastPot')===1);
+  document.body.classList.toggle('pot-t2', tierLv('fastPot')===2);
   renderUnlocks();
 }
 
@@ -2368,7 +2418,7 @@ function actSauceBucket(){
     shakeEl($('#pot')); SFX.error();
     floatText($('#pot'), '已經加醬了，顧翻炒！', '#2E2A55', 20); return;
   }
-  p.state = 'cooking'; p.t = 0; p.lastPhase = 'white';
+  p.state = 'cooking'; p.t = potHead(); p.lastPhase = 'white';
   p.stirTimer = rand(CONFIG.stirPromptMin, CONFIG.stirPromptMax);
   p.prompt = false; p.promptT = 0;
   ayaoReact('pour'); SFX.saucePour();
@@ -2678,7 +2728,7 @@ function actTray(i){
 }
 function actCheeseTray(){
   if(!unlocked('cheese')){
-    shakeEl($('#tray4')); floatText($('#tray4'),'第'+CONFIG.unlocks.cheese+'天開放','#2E2A55',20); SFX.error(); return;
+    lockedTap('cheese'); return;
   }
   pressBounce($('#tray4'));
   if(G.cheese.melted>0 && G.assembly){ addIngredient(4, $('#tray4')); return; }
@@ -2707,7 +2757,7 @@ function actOven(){
   pressBounce($('#oven')); renderOven(); renderTrays();
 }
 function actNoodle(){
-  if(!unlocked('noodle')){ shakeEl($('#noodlePot')); floatText($('#noodlePot'),'第'+CONFIG.unlocks.noodle+'天開放','#2E2A55',20); SFX.error(); return; }
+  if(!unlocked('noodle')){ lockedTap('noodle'); return; }
   pressBounce($('#noodlePot'));
   const n = G.noodle;
   if((n.stock>0 || n.soggyStock>0) && G.assembly){ addIngredient(5, $('#noodlePot')); return; }
@@ -2723,7 +2773,7 @@ function actNoodle(){
   renderNoodle();
 }
 function actEgg(){
-  if(!unlocked('egg')){ shakeEl($('#eggPlate')); floatText($('#eggPlate'),'第'+CONFIG.unlocks.egg+'天開放','#2E2A55',20); SFX.error(); return; }
+  if(!unlocked('egg')){ lockedTap('egg'); return; }
   pressBounce($('#eggPlate'));
   if(G.egg.stock>0 && G.assembly){ addIngredient(6, $('#eggPlate')); return; }
   if(G.egg.peeling>0) return;
@@ -2732,7 +2782,7 @@ function actEgg(){
 }
 function actFridge(){
   if(!unlocked('drink')){
-    shakeEl($('#fridge')); floatText($('#fridge'),'第'+CONFIG.unlocks.drink+'天開放','#2E2A55',20); SFX.error(); return;
+    lockedTap('drink'); return;
   }
   pressBounce($('#fridge')); SFX.click();
   $('#drinkPopup').classList.toggle('show');
@@ -2746,9 +2796,7 @@ function chooseDrink(kind){
 }
 function actKimchiDishStack(){
   if(!unlocked('kimchi')){
-    shakeEl($('#kimchiStation'));
-    floatText($('#kimchiStation'),'第'+CONFIG.unlocks.kimchi+'天開放','#2E2A55',20);
-    SFX.error(); return;
+    lockedTap('kimchi'); return;
   }
   if(G.kimchi.dish){ shakeEl($('#kimchiDish')); floatText($('#kimchiDish'),'碟子在檯面上了','#2E2A55',19); return; }
   G.kimchi.dish = 'empty'; G.selectedKimchi = false;
@@ -2757,9 +2805,7 @@ function actKimchiDishStack(){
 }
 function actKimchiJar(){
   if(!unlocked('kimchi')){
-    shakeEl($('#kimchiStation'));
-    floatText($('#kimchiStation'),'第'+CONFIG.unlocks.kimchi+'天開放','#2E2A55',20);
-    SFX.error(); return;
+    lockedTap('kimchi'); return;
   }
   pressBounce($('#kimchiJar'));
   if(!G.kimchi.dish){
@@ -2868,6 +2914,7 @@ function cupPrice(target){
   if(target[4]>0) price += CONFIG.prices.cheese - CONFIG.prices.signature;
   if(target[5]>0) price += CONFIG.prices.noodle - CONFIG.prices.signature;
   if(target[6]>0) price += CONFIG.prices.egg;
+  price += tierLv('premTteok')*3 + (target[1]>0 ? tierLv('premFish')*2 : 0) + (target[2]>0 ? tierLv('premSauce')*2 : 0);
   for(let t=0;t<7;t++)
     if(target[t]>1) price += (target[t]-1) * CONFIG.prices.extraPortion;
   return price;
@@ -3983,9 +4030,10 @@ function renderShop(){
     const u = CONFIG.upgrades[id];
     const owned = hasUp(id);
     const locked = u.unlockDay && G.day < u.unlockDay;
-    const cant = !owned && !locked && save.coins < u.price;
-    const price = owned ? '已擁有 ✔' : locked ? '🔒 第'+u.unlockDay+'天開放' : '$'+u.price;
-    return `<div class="shop-item ${owned?'owned':''} ${locked?'locked':''} ${cant?'cant':''}" data-upgrade="${id}">
+    const need = !owned && u.requires && !hasUp(u.requires);
+    const cant = !owned && !locked && !need && save.coins < u.price;
+    const price = owned ? '已擁有 ✔' : locked ? '🔒 第'+u.unlockDay+'天開放' : need ? '先買'+CONFIG.upgrades[u.requires].name : '$'+u.price;
+    return `<div class="shop-item ${owned?'owned':''} ${locked?'locked':''} ${cant?'cant':''} ${need?'need':''}" data-upgrade="${id}">
       <div class="u-ico">${u.icon}</div>
       <div class="u-info"><div class="u-name">${u.name}</div><div class="u-desc">${u.desc}</div></div>
       <div class="u-price">${price}</div></div>`;
@@ -3995,6 +4043,7 @@ function buyUpgrade(id){
   const u = CONFIG.upgrades[id];
   if(!u || hasUp(id)) return;
   if(u.unlockDay && G.day < u.unlockDay){ SFX.error(); return; }
+  if(u.requires && !hasUp(u.requires)){ SFX.error(); shakeEl($('#shopGrid')); floatText($('#shopGrid'),'先買'+CONFIG.upgrades[u.requires].name,'#E8432E',24); return; }
   if(save.coins < u.price){
     SFX.error(); shakeEl($('#shopGrid'));
     floatText($('#shopGrid'), '金幣不夠', '#E8432E', 24);
