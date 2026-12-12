@@ -56,13 +56,13 @@ const CONFIG = {
     peakStartDay: 15, peakDuration: 30, peakSpawn: [1.2, 2.2], peakAtRatio: 0.45, // 午餐尖峰
     targetDay1: 60, targetPerDay: 12,                           // 每日目標金額，沒達到重玩這一天
     // 每杯幾種料（年糕必有）：第1天2–3種、第10天起4–5種、第20天起6種以上
-    orderKinds: [ {day:1,min:2,max:3}, {day:5,min:3,max:4}, {day:10,min:4,max:5},
+    orderKinds: [ {day:1,min:2,max:2}, {day:3,min:2,max:3}, {day:5,min:3,max:4}, {day:10,min:4,max:5},
                   {day:15,min:5,max:6}, {day:20,min:6,max:7} ],
     doublePortionChance: 0.2                                   // 同一種料要 2 份（×2）的機率
   },
   patienceYellowRatio: 0.55,
   patienceRedRatio: 0.25,
-  patienceFireRatio: 0.20,                    // 剩 20% 冒火抖動
+  patienceFireRatio: 0.30,                    // 剩 20% 冒火抖動
   orderCupsMin: 1, orderCupsMax: 2,
   twoCupChance: 0.4,
 
@@ -74,9 +74,9 @@ const CONFIG = {
   potBurnAt: 15,                              // 再 4 秒：黑色(燒焦)
   potNoSauceBurnSeconds: 4,                   // 下了年糕沒加醬，4 秒直接燒焦
   stirPromptMin: 2, stirPromptMax: 3,         // 煮的時候每 2–3 秒冒出木鏟提示
-  stirWindow: 2.5,                            // 翻炒提示後 2.5 秒內可點，沒翻燒焦進度 +1 格
+  stirWindow: 3.5,                            // 翻炒提示後 2.5 秒內可點，沒翻燒焦進度 +1 格
   scorchMax: 3,                               // 燒焦進度滿 3 格直接燒焦
-  scorchTimePenalty: 1,                       // 每漏翻炒一次，熟度計時再快進 1 秒
+  scorchTimePenalty: 1.5,                       // 每漏翻炒一次，熟度計時再快進 1 秒
   frySeconds: 4, frySecondsFast: 2.5,         // 快速炸鍋 2.5 秒
   burnAfterSeconds: 6,                        // 炸好後 6 秒沒撈就焦
   fryBatch: 4, fryBatchUpgraded: 8,           // 雙槽炸鍋一次 8 顆
@@ -929,7 +929,13 @@ body.no-cheese .tray .pile{left:8px;right:8px}
 #sfxBtn{left:612px!important;right:auto!important;top:4px!important;margin:0!important;width:44px;height:44px;font-size:20px}
 #musicBtn{left:662px!important;right:auto!important;top:4px!important;margin:0!important;width:44px;height:44px;font-size:20px}
 #pauseBtn{left:712px!important;right:auto!important;top:4px!important;margin:0!important;width:48px;height:48px}
+
+/* v4：常用的東西靠近一點（紙杯、組裝區、杯蓋連在一起） */
+body.no-prep #cupStack{left:150px!important}
+body.no-prep #assembly{left:262px!important}
+body.no-prep #lidStack{left:402px!important}
 </style>
+
 </head>
 <body>
 <div id="wrap">
@@ -2004,6 +2010,7 @@ function setLock(el, unlockDay, isLocked){
 function renderUnlocks(){
   setLock($('#tray4'), CONFIG.unlocks.cheese, !unlocked('cheese'));
   document.body.classList.toggle('no-cheese', !unlocked('cheese'));
+  document.body.classList.toggle('no-prep', !unlocked('noodle') && !unlocked('egg'));
   setLock($('#fridge'), CONFIG.unlocks.drink, !unlocked('drink'));
   const ovenOn = unlocked('cheese');
   $('#oven').style.display = ovenOn ? 'block' : 'none';
@@ -2477,6 +2484,7 @@ function updatePot(dt){
   if(phase!==p.lastPhase){
     p.lastPhase = phase;
     if(phase==='green'){
+      p.prompt = false; p.promptT = 0;
       SFX.potReady(); burst($('#pot'), ['❤','✦'], 7);
       floatText($('#pot'), '剛好！紅亮 Q 彈 ❤', '#3E9B4F', 24);
     }else if(phase==='yellow'){
@@ -2514,7 +2522,7 @@ function updatePot(dt){
     }
   }else{
     p.stirTimer -= dt;
-    if(p.stirTimer <= 0){
+    if(p.stirTimer <= 0 && phase==='white'){
       p.prompt = true; p.promptT = 0;
       tone(1175, .12, 'sine', .14);
     }
@@ -2953,7 +2961,7 @@ function spawnCustomer(special, regular, opts){
   const style = CUSTOMER_STYLES[Math.floor(Math.random()*CUSTOMER_STYLES.length)];
   let charType = null;
   if(!special && !regular){
-    const pool = CONFIG.characters.general;
+    const pool = CONFIG.characters.general.filter(c=>!c.cups || G.day>=3);
     charType = pool[Math.floor(Math.random()*pool.length)];
     if(charType.key === G.lastCharType && pool.length>1)
       charType = pool[(pool.indexOf(charType)+1) % pool.length];
