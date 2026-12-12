@@ -112,7 +112,6 @@ const CONFIG = {
     autoRefill:  { name:'自動補料箱', icon:'📦', desc:'魚板辣醬自動補',    price:200 },
     autoCollect: { name:'自動收錢',   icon:'🧲', desc:'硬幣自己飛進金幣',  price:180 },
     tipJar:      { name:'小費罐',     icon:'🫙', desc:'小費 +20%',         price:90 },
-    warmRack:    { name:'保溫杯架',   icon:'♨️', desc:'成品區可放 4 杯',   price:110 },
     radio:       { name:'收音機',     icon:'📻', desc:'客人耐心慢 25%',    price:130 },
     neon:        { name:'招牌霓虹燈', icon:'🌈', desc:'客人更頻繁、最多 4 位', price:250 },
     secondPot:   { name:'第二口滾水鍋', icon:'🍜', desc:'泡麵一次煮 2 份', price:160, unlockDay:10 },
@@ -120,7 +119,6 @@ const CONFIG = {
     apron:       { name:'阿姚圍裙',   icon:'👗', desc:'完美連擊每杯 +$8',  price:220 },
     luckyCat:    { name:'招財貓',     icon:'🐱', desc:'每天開店送 $30',    price:300 },
     bigKimchiJar:{ name:'大泡菜甕',   icon:'🏺', desc:'泡菜一次夾 10 份',  price:120, unlockDay:4 },
-    autoStir:    { name:'自動翻炒機', icon:'⚙️', desc:'年糕鍋自己翻炒',    price:260, unlockDay:11 },
     // —— 高級材料：圖變精緻、每杯賣更貴（一階一階買）——
     premTteok1:  { name:'手工年糕',   icon:'🍡', desc:'年糕升級，每杯 +$3',        price:90 },
     premTteok2:  { name:'黃金年糕',   icon:'🌟', desc:'年糕再升級，每杯再 +$3',    price:220, requires:'premTteok1' },
@@ -1054,6 +1052,16 @@ html body.lay2x2 #rawBag{left:14px!important;top:calc(452px + var(--ey))!importa
 html body.lay2x2 #sauceBucket{left:122px!important;top:calc(452px + var(--ey))!important;width:84px!important;height:84px!important}
 html body.lay2x2 #stirPrompt{left:104px!important;top:calc(218px + var(--ey))!important;width:86px!important;height:86px!important}
 html body.lay2x2 #stirPrompt svg{width:38px;height:38px}
+
+/* ===== v12: 取消成品區（做好的碗留在原位）、取消翻炒、HUD 對稱 ===== */
+.finished-slot,#warmRackFrame{display:none!important}
+#pot .scorch-pips,#spatulaHang{display:none!important}
+.asm-slot.has-fin .mat{opacity:0}
+html body #calendar{left:12px!important;top:6px!important}
+html body #coinBox{left:98px!important;top:6px!important}
+html body #starsBox{left:226px!important;top:6px!important}
+html body #clockBox{left:796px!important;top:6px!important;width:98px!important;height:42px!important}
+html body #pauseBtn{left:902px!important;top:6px!important;width:46px!important;height:42px!important;border-radius:21px!important}
 </style>
 
 </head>
@@ -2083,7 +2091,7 @@ function ayaoReact(kind){
 /* ---------------- derived values ---------------- */
 const hasUp = id => !!save.upgrades[id];
 const trayCap = () => hasUp('bigTray') ? CONFIG.trayCapUpgraded : CONFIG.trayCap;
-const finishedCap = () => hasUp('warmRack') ? CONFIG.maxFinishedRack : CONFIG.maxFinished;
+const finishedCap = () => asmCap();
 const asmCap = () => 2 + (hasUp('slot3')?1:0) + (hasUp('slot4')?1:0);
 const tierLv = n => hasUp(n+'2') ? 2 : hasUp(n+'1') ? 1 : 0;
 const potHead = () => CONFIG.potGreenAt * (tierLv('fastPot')*0.25);   // 鍋子升級：直接少煮這段時間
@@ -2329,6 +2337,7 @@ function renderAssembly(){
     const el = $('#asm'+(i+1)), cupEl = el.querySelector('.asm-cup');
     const open = i < asmCap(), cup = G.asmSlots[i];
     el.classList.toggle('locked-obj', !open);
+    el.classList.toggle('has-fin', !!G.finished[i]);
     el.classList.toggle('active', open && !!cup && i===G.asmActive);
     let tag = el.querySelector(':scope > .lock-tag');
     if(!open){
@@ -2342,7 +2351,7 @@ function renderAssembly(){
       el.querySelector('.mat-label').style.display='none';
     }else{
       cupEl.classList.remove('show'); cupEl.innerHTML='';
-      el.querySelector('.mat-label').style.display = open ? 'block' : 'none';
+      el.querySelector('.mat-label').style.display = (open && !G.finished[i]) ? 'block' : 'none';
     }
   }
 }
@@ -2358,6 +2367,7 @@ function buySlot(n){          // n = 3 或 4（第幾個組裝位）
 }
 function tapAsmSlot(i){
   if(i>=asmCap()){ buySlot(i+1); return; }
+  if(G.finished[i]){ floatText($('#asm'+(i+1)), '把成品拖給客人', '#2E2A55', 19); return; }
   if(G.asmSlots[i]){ G.asmActive = i; renderAssembly(); SFX.click(); return; }
   G.asmActive = i; floatText($('#asm'+(i+1)), '把紙杯拖進來', '#2E2A55', 19);
 }
@@ -2369,14 +2379,15 @@ function renderFinished(){
   layer.innerHTML = '';
   G.finished.forEach((fin, slot)=>{
     if(!fin) return;
-    const pos = finishedPos(slot);
+    const asm = $('#asm'+(slot+1));
+    const pos = { x: asm.offsetLeft + (asm.offsetWidth-76)/2, y: asm.offsetTop + asm.offsetHeight - 98 };
     const el = document.createElement('div');
     el.className = 'finished' + (G.selectedId===fin.id ? ' selected' : '');
     el.dataset.action = 'finished'; el.dataset.id = fin.id;
     el.setAttribute('role','button'); el.setAttribute('aria-label','成品杯');
-    el.style.left = spreadX(pos.x); el.style.top = spreadY(pos.y);
+    el.style.left = pos.x+'px'; el.style.top = pos.y+'px';
     el.style.transform = 'none'; el.style.bottom = 'auto';
-    el.style.zIndex = slot>=2 ? 9 : 11;
+    el.style.zIndex = 12;
     el.innerHTML = cupHTML(fin.items, true) +
       `<div class="contents">${fin.items.map(it=>`<div class="food">${foodSVG(it.type,it.burnt,it.over)}</div>`).join('')}</div>`;
     fin.el = el;
@@ -2546,14 +2557,14 @@ function actSauceBucket(){
     floatText($('#pot'), '已經加醬了，顧翻炒！', '#2E2A55', 20); return;
   }
   p.state = 'cooking'; p.t = potHead(); p.lastPhase = 'white';
-  p.stirTimer = rand(CONFIG.stirPromptMin, CONFIG.stirPromptMax);
+  p.stirTimer = 1e9;                 // 取消翻炒
   p.prompt = false; p.promptT = 0;
   ayaoReact('pour'); SFX.saucePour();
   bucket.classList.remove('pouring'); void bucket.offsetWidth; bucket.classList.add('pouring');
   flyIcon(bucket, $('#pot'), foodSVG(2), 420, ()=>sauceSplash());
   setTimeout(()=>steamPuffs($('#pot'), false, 4), 260);
   floatText($('#pot'), '咕嘟咕嘟… 開始煮！', '#E8432E', 21);
-  renderPot(); tutEvent('sauceBucket');
+  renderPot(); tutEvent('sauceBucket'); tutEvent('stir');
 }
 function doStirVisual(auto){
   ayaoReact('stir');
@@ -2804,8 +2815,8 @@ function trashBurnt(i){
   floatText($('#tray3'),'倒掉重炸','#2E2A55',20);
 }
 function actCup(){
-  if(G.assembly || G.asmActive>=asmCap()){
-    const k = G.asmSlots.findIndex((c,i)=>!c && i<asmCap());
+  if(G.assembly || G.asmActive>=asmCap() || G.finished[G.asmActive]){
+    const k = G.asmSlots.findIndex((c,i)=>!c && i<asmCap() && !G.finished[i]);
     if(k<0){ shakeEl(asmEl()); floatText(asmEl(),'檯面滿了','#E8432E',21); SFX.error(); return; }
     G.asmActive = k;
   }
@@ -2992,11 +3003,7 @@ function actSeal(){
   if(G.assembly.items.length===0){
     shakeEl(asmEl()); floatText(asmEl(),'先放料','#E8432E',21); SFX.error(); return;
   }
-  const slot = G.finished.findIndex((f,i)=>!f && i<finishedCap());
-  if(slot<0){
-    shakeEl($('#lidStack'));
-    floatText($('#lidStack'),'成品區滿了，先出餐','#E8432E',20); SFX.error(); return;
-  }
+  const slot = G.asmActive;          // 做好的碗就留在原本的位置
   const fin = { id:G.nextId++, items:G.assembly.items, el:null };
   G.finished[slot] = fin;
   G.assembly = null; G.selectedId = fin.id; ensureActive();
@@ -3013,7 +3020,7 @@ function removeFinished(fin){
   const slot = G.finished.indexOf(fin);
   if(slot>=0) G.finished[slot] = null;
   if(G.selectedId===fin.id) G.selectedId = null;
-  renderFinished();
+  renderFinished(); renderAssembly();
 }
 function actXiaopang(){
   const fin = G.finished.find(f=>f && f.id===G.selectedId);
@@ -3683,10 +3690,9 @@ function tutSteps(){
   const steps = [
     { event:'rawBag',    text:'把生年糕袋拖進鍋子', target:()=>$('#rawBag') },
     { event:'sauceBucket',text:'把辣醬桶拖進鍋子，沒醬會燒焦', target:()=>$('#sauceBucket') },
-    { event:'stir',      text:'木鏟泡泡跳出來了！在鍋子上左右滑動翻炒', target:()=>$('#pot') },
     { event:'fryStart',  text:'把生餃子籃拖進炸鍋', target:()=>$('#basket') },
-    { event:'scoop',     text:'計時環變綠就剛好，把鍋鏟拖到年糕盤起鍋', target:()=>$('#ladleBtn') },
-    { event:'fryCollect',text:'餃子炸好了，把炸鍋拖到餃子盤', target:()=>$('#fryer') },
+    { event:'scoop',     text:'計時環變綠就剛好，點一下鍋子，年糕自動進料盤', target:()=>$('#pot') },
+    { event:'fryCollect',text:'餃子炸好了，點一下炸鍋，自動進餃子盤', target:()=>$('#fryer') },
     { event:'refill',    text:'把阿姚拖到魚板盤，補魚板和辣醬', target:()=>$('#ayao') },
     { event:'cup',       text:'看客人泡泡點單！把紙杯拖到放碗處', target:()=>$('#cupStack') }
   ];
@@ -3779,7 +3785,7 @@ function dragTargets(action, el){
   const custEls = G.customers.filter(c=>!c.leaving && c.arrived).map(c=>c.el);
   if(action==='finished') return custEls.concat([$('#xiaopang')]);
   if(action==='drink' || action==='kimchiDish') return custEls;
-  const slots = [0,1,2,3].filter(i=>i<asmCap()).map(i=>$('#asm'+(i+1)));
+  const slots = [0,1,2,3].filter(i=>i<asmCap() && (action==='lid' ? !!G.asmSlots[i] : !G.finished[i])).map(i=>$('#asm'+(i+1)));
   if(action==='tray' && el.dataset.index==='4') return slots.concat([$('#oven')]);
   if(action==='tray' || action==='cup' || action==='lid') return slots;
   if(action==='ladle') return [$('#tray0')];
@@ -3794,9 +3800,17 @@ function dispatchClick(action, el){
   if(G) G.lastActionAt = performance.now();
   const DRAG_ONLY = {ladle:'把鍋鏟拖到年糕料盤', rawBag:'把生年糕拖進鍋裡', sauceBucket:'把辣醬拖進鍋裡', basket:'把餃子拖進炸鍋',
     cup:'把紙杯拖到放碗處', lid:'把杯蓋拖到碗上', tray:'拖到碗裡', refill:'把阿姚拖到魚板/辣醬盤', ayao:'把阿姚拖到魚板/辣醬盤',
-    fryer:'把炸鍋拖到餃子料盤', pot:'在鍋上左右滑動翻炒', stir:'在鍋上左右滑動翻炒'};
+    };
   if(DRAG_ONLY[action] && !(action==='tray' && (el.dataset.index==='4')) ){
     { floatText(el, DRAG_ONLY[action]+' 👆', '#2E2A55', 19); SFX.click(); return; }
+  }
+  if(action==='pot'){
+    const st = G.pot.state;
+    if(st==='empty') floatText(el,'把生年糕拖進來 👆','#2E2A55',19);
+    else if(st==='raw') floatText(el,'把辣醬拖進來 👆','#2E2A55',19);
+    else if(st==='cooking' && potPhase()==='white') floatText(el,'還沒熟，等計時環變綠','#2E2A55',19);
+    else actPot();                        // 煮好了：點一下自動起鍋到料盤；燒焦：點三下刷鍋
+    return;
   }
   if(action==='ladle') actLadle();
   else if(action==='rawBag') actRawBag();
@@ -3903,7 +3917,7 @@ stage.addEventListener('pointerdown', e=>{
 addEventListener('pointermove', e=>{
   if(!drag || e.pointerId!==drag.pointerId) return;
   // swipe left/right on the pot = stir
-  if((drag.action==='pot'||drag.action==='stir') && playing() && (G.pot.state==='cooking'||G.pot.state==='burnt')){
+  if((drag.action==='pot'||drag.action==='stir') && playing() && G.pot.state==='burnt'){
     const dx = (e.clientX - drag.startX) / stageScale;
     if(Math.abs(dx) > 42){
       drag.swiped = true;
