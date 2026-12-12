@@ -112,6 +112,7 @@ const CONFIG = {
     autoRefill:  { name:'自動補料箱', icon:'📦', desc:'魚板辣醬自動補',    price:200 },
     autoCollect: { name:'自動收錢',   icon:'🧲', desc:'硬幣自己飛進金幣',  price:180 },
     tipJar:      { name:'小費罐',     icon:'🫙', desc:'小費 +20%',         price:90 },
+    warmRack:    { name:'保溫杯架',   icon:'♨️', desc:'成品區可放 4 杯',   price:110 },
     radio:       { name:'收音機',     icon:'📻', desc:'客人耐心慢 25%',    price:130 },
     neon:        { name:'招牌霓虹燈', icon:'🌈', desc:'客人更頻繁、最多 4 位', price:250 },
     secondPot:   { name:'第二口滾水鍋', icon:'🍜', desc:'泡麵一次煮 2 份', price:160, unlockDay:10 },
@@ -969,11 +970,55 @@ body.pot-t2 #pot .pot-rim{background:#E8C45A}
 .customer.bubble-right.arrived .bubble,.customer.bubble-left.arrived .bubble{transform:scale(1.18)!important}
 .customer.bubble-right .bubble{left:104px;top:6px}
 .bubble .cup-group{width:84px}
-.finished-slot{width:88px}
-.finished-slot.slot1{left:506px!important}.finished-slot.slot2{left:594px!important}.finished-slot.slot3{left:682px!important}.finished-slot.slot4{left:770px!important}
-.finished-slot.locked-obj .mat{background:rgba(120,110,100,.25)}
-.finished-slot .lock-tag{top:34%;font-size:15px}
-.finished-slot::after{content:"";position:absolute;left:-4px;right:-4px;top:-9px;bottom:-9px}
+
+/* v7: 檯面組裝位（2→4）、成品位、HUD 對齊 */
+.asm-slot{position:absolute;top:calc(434px + var(--ey));width:84px;height:100px;z-index:9;cursor:pointer}
+#asm1{left:284px}#asm2{left:368px}#asm3{left:452px}#asm4{left:536px}
+.asm-slot .mat{position:absolute;left:3px;right:3px;bottom:2px;height:74px;background:rgba(255,246,229,.55);border:3.5px dashed rgba(59,36,24,.55);border-radius:16px}
+.asm-slot .mat-label{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);font-size:15px;color:rgba(59,36,24,.6);white-space:nowrap}
+.asm-slot .asm-cup{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);width:70px;height:84px;display:none;z-index:3}
+.asm-slot .asm-cup.show{display:block;animation:cupIn .4s cubic-bezier(.34,1.7,.5,1)}
+.asm-slot.active .mat{border-style:solid;border-color:var(--red);background:rgba(255,253,244,.85);box-shadow:0 0 0 3px rgba(232,67,46,.25)}
+.asm-slot.locked-obj .mat{background:rgba(120,110,100,.25)}
+.asm-slot .lock-tag{top:42%;transform:translate(-50%,-50%)!important;font-size:14px;padding:1px 6px}
+.asm-slot::after{content:"";position:absolute;left:-3px;right:-3px;top:-9px;bottom:-9px}
+#lidStack{left:626px!important;width:84px!important}
+.finished-slot{width:80px!important}
+.finished-slot.slot1{left:712px!important}.finished-slot.slot2{left:790px!important}
+.finished-slot .mat{background:rgba(255,201,60,.38)}
+.finished-slot::before{content:"成品";position:absolute;left:50%;bottom:30px;transform:translateX(-50%);font-size:14px;color:rgba(59,36,24,.55);pointer-events:none}
+#warmRackFrame{left:704px!important;width:176px!important}
+/* HUD 一排對齊 */
+#calendar{left:12px!important;top:6px!important;width:78px!important;height:42px!important;margin:0!important;transform:none!important;border-radius:21px!important;display:flex;align-items:center;justify-content:center}
+#calendar .cal-top,#calendar .cal-sub{display:none!important}
+#calendar .cal-day{font-size:17px!important;line-height:1!important}
+#coinBox{left:98px!important}
+#starsBox{left:226px!important}
+#clockBox{left:600px!important;top:6px!important;width:100px!important;height:42px!important;margin:0!important;display:flex!important;align-items:center;justify-content:center;gap:4px;background:#fff;border:3.5px solid var(--brown);border-radius:24px;box-shadow:0 4px 0 rgba(59,36,24,.3)}
+#clockBox #clockFace{transform:scale(.5);margin:-12px -8px -12px -10px;flex:none}
+#clockBox #clockText{margin:0!important;padding:0!important;border:none!important;background:none!important;box-shadow:none!important;font-size:19px!important}
+#pauseBtn{left:712px!important}
+
+/* v8: 還沒解鎖的設備先收起來，畫面不擠；解鎖後才出現 */
+.locked-obj:not(.asm-slot){display:none!important}
+body.no-cheese .tray{width:118px;height:124px}
+body.no-cheese #tray0{left:248px!important}
+body.no-cheese #tray1{left:378px!important}
+body.no-cheese #tray2{left:508px!important}
+body.no-cheese #tray3{left:638px!important}
+body.no-cheese .tray .pile{left:8px;right:8px}
+body.no-prep #cupStack{left:44px!important}
+body.no-prep #asm1{left:176px}body.no-prep #asm2{left:262px}body.no-prep #asm3{left:348px}body.no-prep #asm4{left:434px}
+body.no-prep #lidStack{left:540px!important}
+body.no-prep .finished-slot.slot1{left:672px!important}body.no-prep .finished-slot.slot2{left:752px!important}
+body.no-prep #warmRackFrame{left:664px!important}
+
+/* v9: 阿姚補料更明顯 */
+@keyframes ayaoNeed{from{transform:translateY(0)}to{transform:translateY(-6px)}}
+body.need-refill #ayao{filter:drop-shadow(0 0 10px #FFD23C) drop-shadow(0 0 3px #fff);animation:ayaoNeed .6s ease-in-out infinite alternate}
+body.need-refill #ayao .ayao-tag{font-size:17px;padding:3px 12px;background:#E8432E}
+body.need-refill #ayao::before{content:"👆 點我補料";position:absolute;left:50%;top:6px;transform:translateX(-50%);z-index:6;background:#FFD23C;color:var(--brown);border:3px solid var(--brown);border-radius:14px;padding:1px 10px;font-size:15px;white-space:nowrap}
+body:has(#tutPill.show) #goalBanner{display:none!important}
 </style>
 
 </head>
@@ -1025,12 +1070,11 @@ body.pot-t2 #pot .pot-rim{background:#E8C45A}
   <div id="basket" data-action="basket" aria-label="生餃子籃"></div>
 
   <div id="cupStack" data-action="cup" aria-label="紙杯疊"></div>
-  <div id="assembly"><div class="mat"></div><div class="mat-label">放杯子組裝</div><div id="assemblyCup"></div></div>
+  <div class="asm-slot" id="asm1" data-action="asmslot" data-slot="0"><div class="mat"></div><div class="mat-label">放碗</div><div class="asm-cup"></div></div><div class="asm-slot" id="asm2" data-action="asmslot" data-slot="1"><div class="mat"></div><div class="mat-label">放碗</div><div class="asm-cup"></div></div><div class="asm-slot" id="asm3" data-action="asmslot" data-slot="2"><div class="mat"></div><div class="mat-label">放碗</div><div class="asm-cup"></div></div><div class="asm-slot" id="asm4" data-action="asmslot" data-slot="3"><div class="mat"></div><div class="mat-label">放碗</div><div class="asm-cup"></div></div>
   <div id="lidStack" data-action="lid" aria-label="杯蓋疊"></div>
   <div class="finished-slot slot1"><div class="mat"></div></div>
   <div class="finished-slot slot2"><div class="mat"></div></div>
-  <div class="finished-slot slot3" data-action="slotbuy" data-slot="3"><div class="mat"></div></div>
-  <div class="finished-slot slot4" data-action="slotbuy" data-slot="4"><div class="mat"></div></div>
+
   <div id="recipeCard"><div class="rc-title">★ 照泡泡放料 ★</div><div class="rc-foods" id="recipeFoods"></div></div>
 
   <div id="radio">📻<span class="note">♪</span></div>
@@ -1184,7 +1228,7 @@ const rand = (a,b) => a + Math.random()*(b-a);
 const stage = $('#stage');
 let stageScale = 1;
 (function wrapContent(){
-  const KEEP = new Set(['wall','awning','bulbs','benchTop','benchFront','potSpot','fxLayer','dragLayer','fadeOverlay','toast']);
+  const KEEP = new Set(['wall','awning','bulbs','benchTop','benchFront','potSpot','fxLayer','dragLayer','fadeOverlay','toast','tutRing']);
   const content = document.createElement('div'); content.id = 'content';
   [...stage.children].forEach(c=>{ if(!KEEP.has(c.id)) content.appendChild(c); });
   stage.insertBefore(content, $('#fxLayer'));
@@ -1680,7 +1724,7 @@ const DRINKS = {
 };
 const SLOT_X = [214, 436, 658];            // 3 位客人位置
 const SLOT_X4 = [190, 370, 550, 730];      // 霓虹燈 4 位客人位置
-const FINISHED_X = [506, 594, 682, 770];
+const finX = () => document.body.classList.contains('no-prep') ? [672,752] : [712,790];
 
 /* ---- difficulty curve (CONFIG.difficulty): harder every day ---- */
 function diffForDay(day){
@@ -1718,7 +1762,9 @@ function freshDayState(day){
           stirTimer:0, prompt:false, promptT:0, scrub:0,
           lastPhase:'empty', warned:false, fxTimer:0 },
     fryer:{ state:'idle', t:0, batch:0 },   // idle|frying|ready|burnt
-    assembly:null,                            // {items:[{type,burnt}]}
+    asmSlots:[null,null,null,null], asmActive:0,   // 檯面 4 個組裝位（一開始開 2 個）
+    get assembly(){ return this.asmSlots[this.asmActive]; },
+    set assembly(v){ this.asmSlots[this.asmActive] = v; },
     finished:[null,null,null,null],           // {id,items,el} 保溫架 4 格
     selectedId:null,
     customers:[], coinsOnCounter:[],
@@ -2000,7 +2046,8 @@ function ayaoReact(kind){
 /* ---------------- derived values ---------------- */
 const hasUp = id => !!save.upgrades[id];
 const trayCap = () => hasUp('bigTray') ? CONFIG.trayCapUpgraded : CONFIG.trayCap;
-const finishedCap = () => 2 + ((hasUp('slot3')||hasUp('warmRack'))?1:0) + ((hasUp('slot4')||hasUp('warmRack'))?1:0);
+const finishedCap = () => hasUp('warmRack') ? CONFIG.maxFinishedRack : CONFIG.maxFinished;
+const asmCap = () => 2 + (hasUp('slot3')?1:0) + (hasUp('slot4')?1:0);
 const tierLv = n => hasUp(n+'2') ? 2 : hasUp(n+'1') ? 1 : 0;
 const potHead = () => CONFIG.potGreenAt * (tierLv('fastPot')*0.25);   // 鍋子升級：直接少煮這段時間
 const fryTime = () => hasUp('fastFryer') ? CONFIG.frySecondsFast : CONFIG.frySeconds;
@@ -2012,27 +2059,6 @@ const maxCust = () => hasUp('neon') ? CONFIG.maxCustomersNeon : CONFIG.maxCustom
 const slotXs = () => hasUp('neon') ? SLOT_X4 : SLOT_X;
 const STATION_EL = {cheese:'#tray4', drink:'#fridge', noodle:'#noodlePot', egg:'#eggPlate', kimchi:'#kimchiStation'};
 const unlocked = key => G.day >= CONFIG.unlocks[key] && (!CONFIG.stationPrice[key] || hasUp('st_'+key));
-function renderSlots(){
-  [3,4].forEach(n=>{
-    const el = document.querySelector('.finished-slot.slot'+n); if(!el) return;
-    const owned = n<=finishedCap();
-    const prevOk = n===3 || finishedCap()>=3;
-    el.classList.toggle('locked-obj', !owned);
-    let tag = el.querySelector(':scope > .lock-tag');
-    if(!owned && !tag){ tag = document.createElement('div'); tag.className='lock-tag buyable'; el.appendChild(tag); }
-    if(tag){ tag.textContent = '🔒 $'+CONFIG.slotPrice[n]; tag.style.display = owned ? 'none':'block'; tag.classList.toggle('buyable', prevOk); }
-  });
-}
-function buySlot(n){
-  if(n<=finishedCap()) return;
-  const el = document.querySelector('.finished-slot.slot'+n);
-  if(n===4 && finishedCap()<3){ shakeEl(el); floatText(el,'先解鎖第 3 格','#2E2A55',20); SFX.error(); return; }
-  const price = CONFIG.slotPrice[n];
-  if(save.coins < price){ shakeEl(el); floatText(el,'金幣不夠 $'+price,'#E8432E',22); SFX.error(); return; }
-  save.coins -= price; save.upgrades['slot'+n] = true; persist();
-  SFX.buy(); vibrate(40); renderHUD(); renderSlots(); renderFinished();
-  floatText(el,'解鎖！','#3E9B4F',26); burst(el,['✦','❤'],8);
-}
 function lockedTap(key){
   const el = $(STATION_EL[key]);
   if(G.day < CONFIG.unlocks[key]){
@@ -2094,6 +2120,8 @@ function setLock(el, unlockDay, isLocked){
 }
 function renderUnlocks(){
   setLock($('#tray4'), CONFIG.unlocks.cheese, !unlocked('cheese'));
+  document.body.classList.toggle('no-cheese', !unlocked('cheese'));
+  document.body.classList.toggle('no-prep', !unlocked('noodle') && !unlocked('egg'));
   setLock($('#fridge'), CONFIG.unlocks.drink, !unlocked('drink'));
   const ovenOn = unlocked('cheese');
   $('#oven').style.display = ovenOn ? 'block' : 'none';
@@ -2117,8 +2145,8 @@ function applyUpgradeVisuals(){
   $('#radio').classList.toggle('show', hasUp('radio'));
   $('#luckyCat').style.display = hasUp('luckyCat') ? 'block' : 'none';
   $('#tipJar').style.display = hasUp('tipJar') ? 'block' : 'none';
-  $('#warmRackFrame').style.display = 'none';
-  renderSlots();
+  $('#warmRackFrame').style.display = hasUp('warmRack') ? 'block' : 'none';
+  renderAssembly();
   const T = {tray0:tierLv('premTteok'), tray1:tierLv('premFish'), tray2:tierLv('premSauce'), pot:tierLv('fastPot')};
   Object.keys(T).forEach(id=>{
     const el = $('#'+id); if(!el) return;
@@ -2252,19 +2280,51 @@ function cupHTML(items, sealed){
     `<div class="cup-layers">${items.map(it=>`<div class="food">${foodSVG(it.type, it.burnt, it.over)}</div>`).join('')}</div>`;
   return `<div class="cup-wrap">${layers}${cupSVG(sealed)}</div>`;
 }
+const asmEl = () => $('#asm'+(G.asmActive+1));
+function ensureActive(){
+  if(G.asmSlots[G.asmActive]) return;
+  const k = G.asmSlots.findIndex((c,i)=>c && i<asmCap());
+  if(k>=0) G.asmActive = k;
+}
 function renderAssembly(){
-  const el = $('#assemblyCup');
-  if(G.assembly){
-    el.innerHTML = cupHTML(G.assembly.items, false);
-    el.classList.add('show');
-    $('#assembly').querySelector('.mat-label').style.display='none';
-  }else{
-    el.classList.remove('show'); el.innerHTML='';
-    $('#assembly').querySelector('.mat-label').style.display='block';
+  for(let i=0;i<4;i++){
+    const el = $('#asm'+(i+1)), cupEl = el.querySelector('.asm-cup');
+    const open = i < asmCap(), cup = G.asmSlots[i];
+    el.classList.toggle('locked-obj', !open);
+    el.classList.toggle('active', open && !!cup && i===G.asmActive);
+    let tag = el.querySelector(':scope > .lock-tag');
+    if(!open){
+      if(!tag){ tag = document.createElement('div'); tag.className='lock-tag'; el.appendChild(tag); }
+      tag.textContent = '🔒$'+CONFIG.slotPrice[i+1];
+      tag.classList.toggle('buyable', i===asmCap());
+      tag.style.display='block';
+    }else if(tag) tag.style.display='none';
+    if(open && cup){
+      cupEl.innerHTML = cupHTML(cup.items, false); cupEl.classList.add('show');
+      el.querySelector('.mat-label').style.display='none';
+    }else{
+      cupEl.classList.remove('show'); cupEl.innerHTML='';
+      el.querySelector('.mat-label').style.display = open ? 'block' : 'none';
+    }
   }
 }
+function buySlot(n){          // n = 3 或 4（第幾個組裝位）
+  const el = $('#asm'+n);
+  if(n<=asmCap()) return;
+  if(n>asmCap()+1){ shakeEl(el); floatText(el,'先解鎖前一格','#2E2A55',20); SFX.error(); return; }
+  const price = CONFIG.slotPrice[n];
+  if(save.coins < price){ shakeEl(el); floatText(el,'金幣不夠 $'+price,'#E8432E',22); SFX.error(); return; }
+  save.coins -= price; save.upgrades['slot'+n] = true; persist();
+  SFX.buy(); vibrate(40); renderHUD(); renderAssembly();
+  floatText(el,'解鎖！','#3E9B4F',26); burst(el,['✦','❤'],8);
+}
+function tapAsmSlot(i){
+  if(i>=asmCap()){ buySlot(i+1); return; }
+  if(G.asmSlots[i]){ G.asmActive = i; renderAssembly(); SFX.click(); return; }
+  G.asmActive = i; actCup();
+}
 function finishedPos(slot){
-  return { x: FINISHED_X[slot] + 12, y: 434 };
+  return { x: finX()[slot%2] + 8, y: 434 - (slot>=2 ? 46 : 0) };
 }
 function renderFinished(){
   const layer = $('#finishedLayer');
@@ -2278,7 +2338,7 @@ function renderFinished(){
     el.setAttribute('role','button'); el.setAttribute('aria-label','成品杯');
     el.style.left = spreadX(pos.x); el.style.top = spreadY(pos.y);
     el.style.transform = 'none'; el.style.bottom = 'auto';
-    el.style.zIndex = 11;
+    el.style.zIndex = slot>=2 ? 9 : 11;
     el.innerHTML = cupHTML(fin.items, true) +
       `<div class="contents">${fin.items.map(it=>`<div class="food">${foodSVG(it.type,it.burnt,it.over)}</div>`).join('')}</div>`;
     fin.el = el;
@@ -2698,20 +2758,25 @@ function trashBurnt(i){
   floatText($('#tray3'),'倒掉重炸','#2E2A55',20);
 }
 function actCup(){
-  if(G.assembly){ shakeEl($('#assembly')); SFX.error(); return; }
+  if(G.assembly || G.asmActive>=asmCap()){
+    const k = G.asmSlots.findIndex((c,i)=>!c && i<asmCap());
+    if(k<0){ shakeEl(asmEl()); floatText(asmEl(),'檯面滿了','#E8432E',21); SFX.error(); return; }
+    G.asmActive = k;
+  }
   G.assembly = { items:[] };
   SFX.cup(); pressBounce($('#cupStack')); renderAssembly(); tutEvent('cup');
 }
 function needCupHint(){
-  shakeEl($('#cupStack')); shakeEl($('#assembly'));
-  floatText($('#assembly'),'先放紙杯','#E8432E',21); SFX.error();
+  shakeEl($('#cupStack')); shakeEl(asmEl());
+  floatText(asmEl(),'先放紙杯','#E8432E',21); SFX.error();
 }
 function addIngredient(type, sourceEl){
+  if(sourceEl && !dropping) ensureActive();
   if(!G.assembly){ needCupHint(); return false; }
   const items = G.assembly.items;
-  if(items.length >= CONFIG.maxIngredientsInCup){ shakeEl($('#assemblyCup')); SFX.error(); return false; }
+  if(items.length >= CONFIG.maxIngredientsInCup){ shakeEl(asmEl().querySelector('.asm-cup')); SFX.error(); return false; }
   if(items.filter(i=>i.type===type).length >= CONFIG.maxPerIngredient){
-    floatText($('#assembly'),'放太多了','#E8432E',20); SFX.error(); return false;
+    floatText(asmEl(),'放太多了','#E8432E',20); SFX.error(); return false;
   }
   let burnt = false, soggy = false, over = false;
   if(type<=3){
@@ -2743,8 +2808,8 @@ function addIngredient(type, sourceEl){
   }
   items.push({ type, burnt, soggy, over });
   SFX.plop();
-  if(sourceEl) flyIcon(sourceEl, $('#assembly'), foodSVG(type, burnt, over), 440,
-    ()=>burst($('#assembly'), ['✦'], 4));
+  if(sourceEl) flyIcon(sourceEl, asmEl(), foodSVG(type, burnt, over), 440,
+    ()=>burst(asmEl(), ['✦'], 4));
   renderTrays(); renderOven(); renderNoodle(); renderEgg(); renderAssembly();
   tutEvent('tray'+type);
   return true;
@@ -2875,9 +2940,10 @@ function giveKimchi(cust){
   checkComplete(cust);
 }
 function actSeal(){
+  if(!dropping) ensureActive();
   if(!G.assembly){ needCupHint(); return; }
   if(G.assembly.items.length===0){
-    shakeEl($('#assembly')); floatText($('#assembly'),'先放料','#E8432E',21); SFX.error(); return;
+    shakeEl(asmEl()); floatText(asmEl(),'先放料','#E8432E',21); SFX.error(); return;
   }
   const slot = G.finished.findIndex((f,i)=>!f && i<finishedCap());
   if(slot<0){
@@ -2886,7 +2952,7 @@ function actSeal(){
   }
   const fin = { id:G.nextId++, items:G.assembly.items, el:null };
   G.finished[slot] = fin;
-  G.assembly = null; G.selectedId = fin.id;
+  G.assembly = null; G.selectedId = fin.id; ensureActive();
   SFX.seal(); pressBounce($('#lidStack'));
   renderAssembly(); renderFinished();
   if(fin.el) fin.el.animate([
@@ -2909,7 +2975,7 @@ function actXiaopang(){
   floatText($('#xiaopang'),'小胖：Zzz…','#2E2A55',19);
 }
 function feedXiaopang(fin){
-  flyIcon(fin.el || $('#assembly'), $('#xiaopang'), cupSVG(true), 480);
+  flyIcon(fin.el || asmEl(), $('#xiaopang'), cupSVG(true), 480);
   removeFinished(fin);
   const x = $('#xiaopang');
   wakeXiaopang(1600);
@@ -3231,7 +3297,7 @@ function evaluateCup(fin, cust){
 function serveCup(fin, cust){
   if(cust.leaving || !cust.arrived) return;
   const ev = evaluateCup(fin, cust);
-  flyIcon(fin.el || $('#assembly'), cust.el, cupSVG(true), 460);
+  flyIcon(fin.el || asmEl(), cust.el, cupSVG(true), 460);
   removeFinished(fin);
   cust.served++;
   G.servedToday++;
@@ -3666,8 +3732,9 @@ function dragTargets(action, el){
   const custEls = G.customers.filter(c=>!c.leaving && c.arrived).map(c=>c.el);
   if(action==='finished') return custEls.concat([$('#xiaopang')]);
   if(action==='drink' || action==='kimchiDish') return custEls;
-  if(action==='tray' && el.dataset.index==='4') return [$('#assembly'), $('#oven')];
-  if(action==='tray' || action==='cup' || action==='lid') return [$('#assembly')];
+  const slots = [0,1,2,3].filter(i=>i<asmCap()).map(i=>$('#asm'+(i+1)));
+  if(action==='tray' && el.dataset.index==='4') return slots.concat([$('#oven')]);
+  if(action==='tray' || action==='cup' || action==='lid') return slots;
   if(action==='ladle') return [$('#tray0')];
   if(action==='rawBag' || action==='sauceBucket') return [$('#pot')];
   if(action==='basket') return [$('#fryer')];
@@ -3698,7 +3765,7 @@ function dispatchClick(action, el){
       renderKimchi(); SFX.click();
     }else actKimchiJar();
   }
-  else if(action==='slotbuy') buySlot(parseInt(el.dataset.slot,10));
+  else if(action==='asmslot') tapAsmSlot(parseInt(el.dataset.slot,10));
   else if(action==='oven') actOven();
   else if(action==='noodle') actNoodle();
   else if(action==='egg') actEgg();
@@ -3728,7 +3795,12 @@ function dispatchClick(action, el){
     if(coin) collectCoin(coin);
   }
 }
+let dropping = false;
 function dispatchDrop(action, el, target){
+  if(target && target.dataset && target.dataset.action==='asmslot'){ G.asmActive = parseInt(target.dataset.slot,10); }
+  dropping = true; try{ dispatchDrop2(action, el, target); } finally{ dropping = false; }
+}
+function dispatchDrop2(action, el, target){
   if(action==='finished'){
     const fin = G.finished.find(f=>f && f.id===parseInt(el.dataset.id,10));
     if(!fin) return;
