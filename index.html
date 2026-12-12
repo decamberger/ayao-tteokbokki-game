@@ -1839,7 +1839,7 @@ G = freshDayState(save.day || 1);
   const awn = $('#awning');
   for(let i=0;i<42;i++){
     const s = document.createElement('div'); s.className='scallop';
-    s.style.left = (i*56+10)+'px';
+    s.style.left = (i*56)+'px';
     s.style.background = i%2 ? '#FFF6E5' : '#E8432E';
     awn.appendChild(s);
   }
