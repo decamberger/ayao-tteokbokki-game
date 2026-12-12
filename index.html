@@ -1030,6 +1030,26 @@ body:has(#tutPill.show) #goalBanner{display:none!important}
 .customer.bubble-right.arrived .bubble:has(.cup-group + .cup-group){transform:scale(.86)!important}
 #ayao{z-index:12!important}
 #pot::after{top:26px!important}
+
+/* ===== v11 layout: 料盤上2下2、放碗區加大 ===== */
+html body.lay2x2 .tray{width:104px!important;height:112px!important;margin-top:0!important}
+html body.lay2x2 #tray0{left:240px!important;top:calc(282px + var(--ey))!important}
+html body.lay2x2 #tray1{left:352px!important;top:calc(282px + var(--ey))!important}
+html body.lay2x2 #tray2{left:240px!important;top:calc(402px + var(--ey))!important}
+html body.lay2x2 #tray3{left:352px!important;top:calc(402px + var(--ey))!important}
+html body.lay2x2 #tray4{left:700px!important;top:calc(282px + var(--ey))!important;width:90px!important}
+html body.lay2x2 #cupStack{left:466px!important;top:calc(290px + var(--ey))!important;width:74px!important}
+html body.lay2x2 #lidStack{left:466px!important;top:calc(410px + var(--ey))!important;width:74px!important}
+html body.lay2x2 .asm-slot{width:96px!important;height:116px!important}
+html body.lay2x2 .asm-slot .mat{height:96px!important}
+html body.lay2x2 .asm-slot .asm-cup{width:82px!important;height:100px!important}
+html body.lay2x2 #asm1{left:548px!important;top:calc(282px + var(--ey))!important}
+html body.lay2x2 #asm2{left:648px!important;top:calc(282px + var(--ey))!important}
+html body.lay2x2 #asm3{left:548px!important;top:calc(402px + var(--ey))!important}
+html body.lay2x2 #asm4{left:648px!important;top:calc(402px + var(--ey))!important}
+html body.lay2x2 .finished-slot.slot1{left:752px!important}
+html body.lay2x2 .finished-slot.slot2{left:832px!important}
+html body.lay2x2 #fryer{left:770px!important;top:calc(300px + var(--ey))!important}
 </style>
 
 </head>
@@ -1736,7 +1756,7 @@ const DRINKS = {
 };
 const SLOT_X = [214, 436, 658];            // 3 位客人位置
 const SLOT_X4 = [190, 370, 550, 730];      // 霓虹燈 4 位客人位置
-const finX = () => document.body.classList.contains('no-prep') ? [672,752] : [712,790];
+const finX = () => document.body.classList.contains('lay2x2') ? [752,832] : (document.body.classList.contains('no-prep') ? [672,752] : [712,790]);
 
 /* ---- difficulty curve (CONFIG.difficulty): harder every day ---- */
 function diffForDay(day){
@@ -2133,6 +2153,7 @@ function setLock(el, unlockDay, isLocked){
 }
 function renderUnlocks(){
   setLock($('#tray4'), CONFIG.unlocks.cheese, !unlocked('cheese'));
+  document.body.classList.toggle('lay2x2', !unlocked('drink') && !unlocked('kimchi'));   // 新版2x2排法：目前只用在第1–2天（後面的設備還沒重排）
   document.body.classList.toggle('no-cheese', !unlocked('cheese'));
   document.body.classList.toggle('no-prep', !unlocked('noodle') && !unlocked('egg'));
   setLock($('#fridge'), CONFIG.unlocks.drink, !unlocked('drink'));
