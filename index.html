@@ -2871,7 +2871,7 @@ function trashBurnt(i){
     return;
   }
   if(G.burntInTray<=0) return;
-  G.trays[3] = 0; G.burntInTray = 0;
+  G.trays[3] = Math.max(0, G.trays[3] - G.burntInTray); G.burntInTray = 0;   // 只丟焦的，好的留著
   SFX.plop(); burst($('#tray3'), ['💨'], 6); renderTrays();
   floatText($('#tray3'),'倒掉重炸','#2E2A55',20);
 }
