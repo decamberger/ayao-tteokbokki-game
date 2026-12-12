@@ -1803,6 +1803,29 @@ try{ if(navigator.storage && navigator.storage.persist) navigator.storage.persis
 addEventListener('pagehide', persist);
 document.addEventListener('visibilitychange', ()=>{ if(document.hidden) persist(); });
 
+/* ---------------- 自動更新：發現新版就換新（遊玩中等到休息畫面才換）---------------- */
+const BUILD_ID = '20261213050941';
+let updateReady = false;
+async function checkUpdate(){
+  try{
+    const r = await fetch('version.json?t='+Date.now(), {cache:'no-store'});
+    if(!r.ok) return;
+    const j = await r.json();
+    if(j && j.build && j.build !== BUILD_ID) updateReady = true;
+  }catch(e){}
+  if(updateReady) applyUpdateIfIdle();
+}
+function applyUpdateIfIdle(){
+  if(!updateReady) return;
+  const ph = (typeof G!=='undefined' && G) ? G.phase : 'rest';
+  if(ph==='playing' || ph==='closing') return;
+  try{ persist(); }catch(e){}
+  location.replace(location.pathname + '?v=' + Date.now());
+}
+document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) checkUpdate(); });
+setInterval(()=>{ if(updateReady) applyUpdateIfIdle(); else checkUpdate(); }, 60000);
+setTimeout(checkUpdate, 3000);
+
 const ING = [
   { name:'年糕',   trayX:240 },
   { name:'魚板',   trayX:344 },
