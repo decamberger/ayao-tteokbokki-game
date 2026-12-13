@@ -1217,6 +1217,15 @@ html body #peakBanner{left:215px!important;top:44px!important;font-size:13px!imp
 html body #drinkSpot{pointer-events:none!important}
 
 html body #goalBanner,html body #tipBanner{pointer-events:none!important}
+
+/* vertical Cooking-Fever style order card */
+html body .bubble .cup-groups{flex-direction:row!important;flex-wrap:nowrap!important;gap:4px!important;align-items:flex-start!important}
+html body .bubble .mini-row{flex-direction:column!important;flex-wrap:nowrap!important;gap:3px!important;align-items:center!important}
+html body .bubble .mini{width:30px!important;height:30px!important}
+html body .bubble .mini.drink-mini{width:22px!important;height:34px!important}
+html body .bubble .cup-group{padding:4px 5px!important}
+html body .customer.bubble-left .bubble{padding-right:30px!important}
+html body .customer.bubble-left .patience{left:auto!important;pointer-events:none;z-index:12!important}
 </style>
 
 </head>
@@ -2008,7 +2017,7 @@ document.addEventListener('DOMContentLoaded', ()=>{
   });
 });
 /* ---------------- 自動更新：發現新版就換新（遊玩中等到休息畫面才換）---------------- */
-const BUILD_ID = '20261213140720';
+const BUILD_ID = '20261213141535';
 let updateReady = false;
 async function checkUpdate(){
   try{
@@ -4069,10 +4078,18 @@ function fitBubbles(){
     const cr = c.el.getBoundingClientRect(); if(!cr.width) return;
     const k = cr.width / c.el.offsetWidth;
     const natW = b.offsetWidth * k, natH = b.offsetHeight * k;
-    let sc = Math.min(1, 120/natW, 128/natH);
+    let sc = Math.min(1, 120/natW, 118/natH);
     sc = Math.max(.4, Math.round(sc*100)/100);
     b.style.setProperty('transform-origin','right top','important');
     b.style.setProperty('transform','scale('+sc+')','important');
+    const p = c.el.querySelector('.patience');
+    if(p){
+      p.style.setProperty('height',Math.max(40,b.offsetHeight-16)+'px','important');
+      p.style.setProperty('right',(142+6*sc)+'px','important');
+      p.style.setProperty('top',(6+8*sc)+'px','important');
+      p.style.setProperty('transform-origin','right top','important');
+      p.style.setProperty('transform','scale('+sc+')','important');
+    }
   });
 }
 setInterval(fitBubbles, 120);
