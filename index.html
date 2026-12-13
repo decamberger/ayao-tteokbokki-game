@@ -1195,6 +1195,12 @@ html body .tip-arrow i{font-style:normal;font-size:26px;line-height:1}
 html body #kimchiJar{overflow:visible}
 html body #kimchiJar::before{content:"";position:absolute;left:-30px;right:-6px;top:-14px;bottom:-14px;background:transparent;pointer-events:auto;z-index:0}
 html body #kimchiJar>*{position:relative;z-index:1}
+
+html body #kimchiStation,html body.lay2x2 #kimchiStation{z-index:40!important}
+html body #kimchiDish{z-index:41!important}
+
+html body .customer[data-last="1"].bubble-right .bubble{left:52px!important}
+html body .customer[data-last="1"].bubble-right.arrived .bubble:has(.cup-group + .cup-group){transform:scale(.58)!important}
 </style>
 
 </head>
@@ -1986,7 +1992,7 @@ document.addEventListener('DOMContentLoaded', ()=>{
   });
 });
 /* ---------------- 自動更新：發現新版就換新（遊玩中等到休息畫面才換）---------------- */
-const BUILD_ID = '20261213132707';
+const BUILD_ID = '20261213132904';
 let updateReady = false;
 async function checkUpdate(){
   try{
@@ -3534,7 +3540,7 @@ function spawnCustomer(special, regular, opts){
   el.setAttribute('aria-label', rcfg ? '熟客 '+rcfg.name
     : special ? SPECIAL_INFO[special].badge
     : charType ? charType.name : '客人');
-  el.style.left = spreadX(slotXs()[slot]); el.style.zIndex = String(10 - slot);
+  el.dataset.last = (slot===slotXs().length-1) ? '1' : ''; el.style.left = spreadX(slotXs()[slot]); el.style.zIndex = String(10 - slot);
   el.innerHTML = `
     ${special ? `<div class="special-badge">${SPECIAL_INFO[special].badge}</div>` : ''}
     ${rcfg ? `<div class="nameplate" style="background:${rcfg.color};color:${rcfg.nameplateText||'#fff'}">${rcfg.name}</div>` : ''}
