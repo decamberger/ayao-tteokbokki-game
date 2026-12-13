@@ -2167,7 +2167,7 @@ document.addEventListener('DOMContentLoaded', ()=>{
   });
 });
 /* ---------------- 自動更新：發現新版就換新（遊玩中等到休息畫面才換）---------------- */
-const BUILD_ID = '20261213203950';
+const BUILD_ID = '20261213205251';
 let updateReady = false;
 async function checkUpdate(){
   try{
@@ -4320,6 +4320,20 @@ function alphaBounds(img){
   }catch(e){ return null; }
 }
 function visRect(av){
+  // 角色跳舞/發脾氣/生氣抖動時，泡泡位置改用「沒動畫時」記下的位置，不跟著角色一起抖
+  // （之前每 0.2 秒追著抖動重算 → 泡泡和耐心條亂跳）
+  const r = _visRect0(av);
+  try{
+    const cu = av.closest('.customer'); if(!cu) return r;
+    const cr = cu.getBoundingClientRect(); const k = cu.offsetWidth ? cr.width/cu.offsetWidth : 1;
+    const anim = getComputedStyle(av).animationName;
+    if(!anim || anim==='none'){ av._still = {l:(r.left-cr.left)/k, r:(r.right-cr.left)/k}; return r; }
+    if(av._still) return {left:cr.left+av._still.l*k, right:cr.left+av._still.r*k};
+    const ab = av.getBoundingClientRect(); const dx = (ab.left+ab.right)/2 - (cr.left + av.offsetLeft*k);
+    return {left:r.left-dx, right:r.right-dx};
+  }catch(e){ return r; }
+}
+function _visRect0(av){
   const img = av.querySelector('img.char-img');
   if(img){
     const ab = alphaBounds(img);
