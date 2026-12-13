@@ -2133,7 +2133,7 @@ document.addEventListener('DOMContentLoaded', ()=>{
   });
 });
 /* ---------------- 自動更新：發現新版就換新（遊玩中等到休息畫面才換）---------------- */
-const BUILD_ID = '20261213181706';
+const BUILD_ID = '20261213182003';
 let updateReady = false;
 async function checkUpdate(){
   try{
@@ -4146,7 +4146,7 @@ const ACHIEVEMENTS = [
   { id:'serve50', icon:'🍜', name:'人氣攤位', desc:'累計賣出 50 杯' },
   { id:'earn1000', icon:'💰', name:'小有積蓄', desc:'累計收入 $1000' },
   { id:'buy5', icon:'🛠️', name:'設備升級', desc:'買下 5 個升級' },
-  { id:'buyAll', icon:'🏪', name:'全套設備', desc:'買齊全部 16 個升級' },
+  { id:'buyAll', icon:'🏪', name:'全套設備', desc:'買齊商店全部升級' },
   { id:'reach7', icon:'🧀', name:'起司登場', desc:'營業到第 7 天' },
   { id:'reach15', icon:'👵', name:'阿嬤來了', desc:'營業到第 15 天' },
   { id:'reach30', icon:'⚖️', name:'決戰評審', desc:'營業到第 30 天' },
@@ -4155,7 +4155,31 @@ const ACHIEVEMENTS = [
   { id:'grandmaPerfect', icon:'❤', name:'阿嬤的肯定', desc:'讓阿嬤吃到完美的一杯' },
   { id:'deliveryPerfect', icon:'🛵', name:'外送全完美', desc:'外送員 3 杯全完美' },
   { id:'influencerPerfect', icon:'📸', name:'網紅推薦', desc:'讓美食網紅全完美滿意' },
+  { id:'serve10', icon:'🥢', name:'開張大吉', desc:'累計賣出 10 杯' },
+  { id:'serve150', icon:'🍲', name:'老字號', desc:'累計賣出 150 杯' },
+  { id:'serve300', icon:'🏮', name:'人龍不斷', desc:'累計賣出 300 杯' },
+  { id:'serve600', icon:'🎖️', name:'年糕傳奇', desc:'累計賣出 600 杯' },
+  { id:'perfect10', icon:'✨', name:'手感來了', desc:'累計做出 10 杯完美' },
+  { id:'perfect50', icon:'🌟', name:'職人手藝', desc:'累計做出 50 杯完美' },
+  { id:'perfect150', icon:'💫', name:'完美主義', desc:'累計做出 150 杯完美' },
+  { id:'combo15', icon:'⚡', name:'連擊狂人', desc:'完美連擊 ×15' },
+  { id:'combo25', icon:'🌠', name:'連擊之神', desc:'完美連擊 ×25' },
+  { id:'earn5000', icon:'💵', name:'年糕大亨', desc:'累計收入 $5000' },
+  { id:'earn15000', icon:'🏦', name:'年糕富翁', desc:'累計收入 $15000' },
+  { id:'earn40000', icon:'💎', name:'年糕首富', desc:'累計收入 $40000' },
+  { id:'coins3000', icon:'🐷', name:'存錢高手', desc:'手上同時有 $3000' },
+  { id:'buy12', icon:'🔧', name:'設備達人', desc:'買下 12 個升級' },
+  { id:'buy25', icon:'🏗️', name:'設備狂熱', desc:'買下 25 個升級' },
+  { id:'potMax', icon:'🌈', name:'彩虹鍋', desc:'年糕鍋升到最高級' },
+  { id:'fryerMax', icon:'🚀', name:'極速炸鍋', desc:'炸鍋升到最高級' },
+  { id:'reach3', icon:'🥤', name:'飲料上市', desc:'營業到第 3 天' },
+  { id:'reach10', icon:'🍜', name:'泡麵登場', desc:'營業到第 10 天' },
+  { id:'reach20', icon:'🦹', name:'風雨無阻', desc:'營業到第 20 天' },
+  { id:'reach25', icon:'📸', name:'網紅打卡', desc:'營業到第 25 天' },
+  { id:'star5', icon:'⭐', name:'五星人氣', desc:'人氣升到五顆星' },
   { id:'drink10', icon:'🥛', name:'飲料達人', desc:'累計賣出 10 瓶飲料' },
+  { id:'drink40', icon:'🧃', name:'飲料大王', desc:'累計賣出 40 瓶飲料' },
+  { id:'kimchi40', icon:'🏺', name:'泡菜大王', desc:'累計賣出 40 碟泡菜小菜' },
   { id:'kimchi10', icon:'🥬', name:'泡菜達人', desc:'累計賣出 10 碟泡菜小菜' },
   { id:'octopusPerfect', icon:'🐙',
     name:'讓'+CONFIG.regulars.octopus.name+'吃到完美',
@@ -4167,11 +4191,15 @@ const ACHIEVEMENTS = [
     name:'讓'+CONFIG.regulars.wenzhuzhu.name+'吃到完美',
     desc:'讓'+CONFIG.regulars.wenzhuzhu.name+'吃到完美，開心轉一圈' }
 ];
+const ACH_REWARD = 50;
 const toastQueue = [];
 let toastBusy = false;
 function unlockAch(id){
   if(save.achievements[id]) return;
-  save.achievements[id] = true; persist();
+  save.achievements[id] = true;
+  save.coins = (save.coins||0) + ACH_REWARD;    // 解鎖成就送金幣
+  persist();
+  try{ renderHUD(); }catch(e){}
   const ach = ACHIEVEMENTS.find(a=>a.id===id);
   if(ach){ toastQueue.push(ach); showNextToast(); }
 }
@@ -4180,7 +4208,7 @@ function showNextToast(){
   toastBusy = true;
   const ach = toastQueue.shift();
   const t = $('#toast');
-  t.textContent = ach.love ? (ach.icon + ' ' + ach.name) : ('🏆 成就解鎖：' + ach.icon + ' ' + ach.name);
+  t.textContent = ach.love ? (ach.icon + ' ' + ach.name) : ('🏆 成就解鎖：' + ach.icon + ' ' + ach.name + '　+$' + ACH_REWARD);
   t.classList.add('show');
   SFX.bell();
   setTimeout(()=>{
@@ -4191,12 +4219,34 @@ function showNextToast(){
 function checkAchievements(){
   if(G.streak>=5) unlockAch('combo5');
   if(G.streak>=10) unlockAch('combo10');
+  if(G.streak>=15) unlockAch('combo15');
+  if(G.streak>=25) unlockAch('combo25');
+  const st = save.stats;
+  if(st.servedCups>=10) unlockAch('serve10');
+  if(st.servedCups>=150) unlockAch('serve150');
+  if(st.servedCups>=300) unlockAch('serve300');
+  if(st.servedCups>=600) unlockAch('serve600');
+  if(st.perfectCups>=10) unlockAch('perfect10');
+  if(st.perfectCups>=50) unlockAch('perfect50');
+  if(st.perfectCups>=150) unlockAch('perfect150');
+  if(st.totalEarned>=5000) unlockAch('earn5000');
+  if(st.totalEarned>=15000) unlockAch('earn15000');
+  if(st.totalEarned>=40000) unlockAch('earn40000');
+  if(save.coins>=3000) unlockAch('coins3000');
+  if(st.drinks>=40) unlockAch('drink40');
+  if(st.kimchi>=40) unlockAch('kimchi40');
+  if(hasUp('fastPot4')) unlockAch('potMax');
+  if(hasUp('fastFryer4')) unlockAch('fryerMax');
+  if(stars()>=5) unlockAch('star5');
+  [3,10,20,25].forEach(d=>{ if(G.day>=d) unlockAch('reach'+d); });
   if(save.stats.servedCups>=50) unlockAch('serve50');
   if(save.stats.totalEarned>=1000) unlockAch('earn1000');
   if(save.stats.drinks>=10) unlockAch('drink10');
   if(save.stats.kimchi>=10) unlockAch('kimchi10');
   const owned = Object.keys(save.upgrades).filter(k=>save.upgrades[k]).length;
   if(owned>=5) unlockAch('buy5');
+  if(owned>=12) unlockAch('buy12');
+  if(owned>=25) unlockAch('buy25');
   if(owned>=Object.keys(CONFIG.upgrades).length) unlockAch('buyAll');
   if(G.day>=7) unlockAch('reach7');
   if(G.day>=15) unlockAch('reach15');
