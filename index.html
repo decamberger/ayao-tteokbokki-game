@@ -1249,6 +1249,11 @@ html body.lay2x2 #tray4{left:887px!important;top:calc(166px + var(--ey))!importa
 html body #pot{transform:scale(.88);transform-origin:0 100%}
 html body #ladleBtn{left:176px!important;top:calc(300px + var(--ey))!important;z-index:12!important}
 html body .bubble .extras-row{margin-top:2px}
+/* ===== v34: 泡菜組放到餃子籃右邊的空位（烤箱、餃子籃往左讓出位置，跟著籃子走） ===== */
+html body #fryer,html body #basket{translate:-26px 0}
+html body.lay2x2 #kimchiStation,html body #kimchiStation{left:calc(934px + var(--ex)*.9208)!important;right:auto!important;top:calc(308px + var(--ey))!important;flex-direction:column!important;align-items:center!important;width:70px!important;height:auto!important;gap:2px!important;transform:scale(.76);transform-origin:top left;z-index:9!important}
+html body #kimchiDish{left:calc(932px + var(--ex)*.9208)!important;right:auto!important;top:calc(392px + var(--ey))!important}
+html body #kimchiStation #kimchiDishStack{margin-top:26px!important}
 </style>
 
 </head>
@@ -2063,7 +2068,7 @@ document.addEventListener('DOMContentLoaded', ()=>{
   });
 });
 /* ---------------- 自動更新：發現新版就換新（遊玩中等到休息畫面才換）---------------- */
-const BUILD_ID = '20261213170044';
+const BUILD_ID = '20261213172326';
 let updateReady = false;
 async function checkUpdate(){
   try{
@@ -4161,6 +4166,7 @@ function visRect(av){
   return {left:cx-hw,right:cx+hw};
 }
 function fitBubbles(){
+  if(drag) return;   // 拖曳中不重算，避免卡頓
   if(!G || G.phase!=='playing') return;
   const _s=document.querySelector('#stage').getBoundingClientRect(); const stgL=_s.left, stgK=_s.width/874;
   G.customers.forEach(c=>{
@@ -4205,7 +4211,7 @@ function fitBubbles(){
     }
   });
 }
-setInterval(fitBubbles, 120);
+setInterval(fitBubbles, 200);
 /* ---------------- tutorial (day 1) ---------------- */
 let TUT_STEPS = [];
 function tutSteps(){
