@@ -1160,6 +1160,9 @@ html body #goalBar #goalFill{display:none!important}
 html body #goalBar b{position:static!important;inset:auto!important;font-size:16px!important;line-height:1!important;color:#3B2418;white-space:nowrap}
 html body #goalBar.near b{color:#E09A0B}
 html body #goalBar.met b{color:#2E9B45}
+/* ===== v27: 補料提示時標籤不被切掉 ===== */
+html body.need-refill #ayao .ayao-tag{font-size:13.5px!important;padding:1px 8px!important;left:8px!important;max-width:136px}
+html body.need-refill #ayao .ayao-tag::after{content:none!important}
 </style>
 
 </head>
@@ -1951,7 +1954,7 @@ document.addEventListener('DOMContentLoaded', ()=>{
   });
 });
 /* ---------------- 自動更新：發現新版就換新（遊玩中等到休息畫面才換）---------------- */
-const BUILD_ID = '20261213123833';
+const BUILD_ID = '20261213123949';
 let updateReady = false;
 async function checkUpdate(){
   try{
