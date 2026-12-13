@@ -1180,6 +1180,8 @@ html body #kimchiStation>*{pointer-events:auto;position:relative;z-index:3}
 /* ===== v32: 鍋子提示框不被料盤切到 ===== */
 html body #pot{z-index:11!important}
 html body #pot .pot-chip{font-size:14px!important;padding:1px 10px!important}
+
+html body .kimchi-tag{position:absolute;left:50%;top:-16px;transform:translateX(-50%);background:#fff;color:#B92E1B;border:2px solid #2E2A55;border-radius:9px;padding:0 8px;font-size:14px;font-weight:800;line-height:18px;white-space:nowrap;pointer-events:none;z-index:7}
 </style>
 
 </head>
@@ -1248,6 +1250,7 @@ html body #pot .pot-chip{font-size:14px!important;padding:1px 10px!important}
   <div id="oven" data-action="oven" aria-label="小烤箱"></div>
   <div id="fridge" data-action="fridge" aria-label="飲料冰箱"></div>
   <div id="kimchiStation">
+    <div class="kimchi-tag">泡菜</div>
     <div id="kimchiJar" data-action="kimchiJar" aria-label="泡菜罐"></div>
     <div id="kimchiDishStack" data-action="kimchiDishStack" aria-label="小碟子疊"></div>
   </div>
@@ -1971,7 +1974,7 @@ document.addEventListener('DOMContentLoaded', ()=>{
   });
 });
 /* ---------------- 自動更新：發現新版就換新（遊玩中等到休息畫面才換）---------------- */
-const BUILD_ID = '20261213131439';
+const BUILD_ID = '20261213131638';
 let updateReady = false;
 async function checkUpdate(){
   try{
@@ -4400,6 +4403,7 @@ function startDay(day){
   G.goal = goalForDay(day);
   G.maxStreakToday = 0;
   G.kimchi.jar = kimchiCap();
+  if(day>=2 || save.tutorialDone){ G.trays[1] = trayCap(); G.trays[2] = trayCap(); }   // 魚板、辣椒開局就是滿的，不用先找阿姚補
   save.day = day; persist();
   clearSceneLayers(); hideOverlays();
   const fade = $('#fadeOverlay');
