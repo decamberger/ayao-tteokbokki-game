@@ -1262,6 +1262,10 @@ html body #rawBag,html body #sauceBucket{z-index:13!important}
 /* v36: 碗的垃圾桶移到碗正下方，不蓋住碗裡的料 */
 html body .asm-trash{top:auto!important;right:auto!important;left:50%!important;bottom:-24px!important;margin-left:-16px!important;width:32px!important;height:32px!important;font-size:16px!important}
 html body #asm1,html body #asm2{z-index:12!important}
+/* v37: 標題畫面的「更新」和特別客人提示放進卡片裡面，不壓在卡片邊框上 */
+html body #updateBtn{left:36px!important;bottom:36px!important}
+html body #titleTeaser{top:46px!important;bottom:auto!important;right:34px!important;transform:scale(.8);transform-origin:top right}
+html body #titleMeta{white-space:nowrap!important;font-size:14px!important;letter-spacing:0!important}
 </style>
 
 </head>
@@ -1413,7 +1417,7 @@ html body #asm1,html body #asm2{z-index:12!important}
         <div class="rest-meta" id="titleMeta"></div>
         <div class="menu-btns">
           <button class="menu-btn" id="titleStart">開始營業</button>
-          <button class="menu-btn alt" id="titleContinue">繼續</button>
+          <button class="menu-btn alt" id="titleShop">🛒 商店</button>
           <div style="display:flex;gap:11px">
             <button class="menu-btn alt" id="titleSettings" style="width:96px;font-size:19px;letter-spacing:1px;padding-left:0;padding-right:0">設定</button>
             <button class="menu-btn alt" id="titleAch" style="width:96px;font-size:19px;letter-spacing:1px;padding-left:0;padding-right:0">🏆 成就</button>
@@ -2082,7 +2086,7 @@ document.addEventListener('DOMContentLoaded', ()=>{
   });
 });
 /* ---------------- 自動更新：發現新版就換新（遊玩中等到休息畫面才換）---------------- */
-const BUILD_ID = '20261213180617';
+const BUILD_ID = '20261213180927';
 let updateReady = false;
 async function checkUpdate(){
   try{
@@ -4775,6 +4779,7 @@ function renderLevels(){
   }
   $('#levelGrid').innerHTML = h;
 }
+let shopFromTitle = false;
 function showTitle(){
   G = freshDayState(save.day || 1);
   G.phase = 'rest';
@@ -4785,8 +4790,6 @@ function showTitle(){
   $('#titleMeta').innerHTML = hasProgress
     ? `第 <b>${save.day}</b> 天　·　金幣 <b>$${save.coins}</b>　·　人氣 ${'★'.repeat(stars())}${'☆'.repeat(5-stars())}`
     : '接下媽媽的攤位，30 天變成全市最紅！';
-  $('#titleContinue').disabled = !hasProgress;
-  $('#titleContinue').textContent = hasProgress ? '繼續 · 第 ' + save.day + ' 天' : '繼續';
   $('#titleTeaser').innerHTML = teaserHTML(save.day || 1);
   $('#titleOverlay').classList.add('show');
 }
@@ -5185,9 +5188,11 @@ function wireUI(){
     if(hasProgress){ showRest(save.day || 1); return; }   // 有進度就直接接著玩，不會誤洗掉；要重來請到 設定 > 重置存檔
     if(!save.storySeen) showStory(); else startDay(1);
   });
-  $('#titleContinue').addEventListener('click', ()=>{
+  $('#titleShop').addEventListener('click', ()=>{   // 從標題直接進商店，看金幣夠不夠買
     ensureAudio(); startMusic(); SFX.click();
-    showRest(save.day || 1);
+    shopFromTitle = true; renderShop();
+    $('#upgradeBack').textContent = '← 返回';
+    hideOverlays(); $('#upgradeOverlay').classList.add('show');
   });
   $('#titleSettings').addEventListener('click', ()=>{
     SFX.click();
@@ -5263,6 +5268,7 @@ function wireUI(){
   });
 
   $('#toUpgrade').addEventListener('click', ()=>{
+    shopFromTitle = false; $('#upgradeBack').textContent = '← 結算';
     SFX.click(); renderShop();
     $('#settleOverlay').classList.remove('show');
     $('#upgradeOverlay').classList.add('show');
@@ -5271,11 +5277,12 @@ function wireUI(){
   $('#toRest').addEventListener('click', ()=>{ SFX.click(); showRest(nextDayNumber()); });
   $('#upgradeBack').addEventListener('click', ()=>{
     SFX.click();
+    if(shopFromTitle){ shopFromTitle = false; $('#upgradeBack').textContent = '← 結算'; showTitle(); return; }
     $('#upgradeOverlay').classList.remove('show');
     $('#settleOverlay').classList.add('show');
     G.phase = 'settle';
   });
-  $('#upgradeRest').addEventListener('click', ()=>{ SFX.click(); showRest(nextDayNumber()); });
+  $('#upgradeRest').addEventListener('click', ()=>{ SFX.click(); const t = shopFromTitle; shopFromTitle = false; $('#upgradeBack').textContent = '← 結算'; showRest(t ? (save.day||1) : nextDayNumber()); });
   $('#shopGrid').addEventListener('click', e=>{
     const item = e.target.closest('[data-upgrade]');
     if(item) buyUpgrade(item.dataset.upgrade);
