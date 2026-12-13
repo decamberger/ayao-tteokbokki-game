@@ -2215,7 +2215,7 @@ document.addEventListener('DOMContentLoaded', ()=>{
   });
 });
 /* ---------------- 自動更新：發現新版就換新（遊玩中等到休息畫面才換）---------------- */
-const BUILD_ID = '20261214000828';
+const BUILD_ID = '20261214003932';
 let updateReady = false;
 async function checkUpdate(){
   try{
@@ -3822,6 +3822,7 @@ function spawnCustomer(special, regular, opts){
     cust.arrived = true;
     el.classList.remove('walking'); el.classList.add('arrived');
     renderBubble(cust);
+    if(special==='delivery'){ SFX.bell(); floatText(el, '🛵 外送員來了！3 杯，全完美有 $20', '#E8432E', 21); }   // 每次進場都提醒，不只第一次
     if(rcfg){
       SFX.bell(); burst(el, ['❤','✦'], 6);
       const hello = regular==='octopus' ? rcfg.name+'：快一點！2 杯一起給我！'
