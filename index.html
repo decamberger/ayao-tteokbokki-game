@@ -57,7 +57,7 @@ const CONFIG = {
   // 難度逐天提高：所有逐天曲線都放這裡
   difficulty: {
     spawnDay1: [5, 8], spawnDay20: [3, 5], spawnRampDays: 19, // 客人間隔：第1天8–12秒 -> 第20天3–5秒
-    patienceDay1: 30, patiencePerDay: 0, patienceMin: 14, patienceMul: 1.15, // 整體耐心 +15%（章魚仍是 2 倍消耗）
+    patienceDay1: 30, patiencePerDay: 0, patienceMin: 14, patienceMul: 1.45, // 整體耐心 +45%（章魚仍是 2 倍消耗）
     burnShrinkEveryDays: 5, burnShrinkSeconds: 0.5,             // 每5天：鍋綠->焦、炸鍋焦掉各縮短0.5秒
     potBurnMin: 14, fryBurnMin: 3,
     peakStartDay: 15, peakDuration: 30, peakSpawn: [1.2, 2.2], peakAtRatio: 0.45, // 午餐尖峰
@@ -125,7 +125,6 @@ const CONFIG = {
     bigOven:     { name:'小烤箱加大', icon:'🧀', desc:'起司一次烤、存 4 片（原本 2 片）',   price:1260, unlockDay:7 },
     apron:       { name:'阿姚圍裙',   icon:'👗', desc:'完美連擊每杯 +$8',  price:1980, },
     luckyCat:    { name:'招財貓',     icon:'🐱', desc:'每天開店送 $30',    price:2700, },
-    bigKimchiJar:{ name:'大泡菜甕',   icon:'🏺', desc:'泡菜一次夾 10 份',  price:1080, unlockDay:4 },
     // —— 高級材料：圖變精緻、每杯賣更貴（一階一階買）——
     premTteok1:  { name:'手工年糕',   icon:'🍡', desc:'年糕升級，每杯 +$3',        price:810 },
     premTteok2:  { name:'黃金年糕',   icon:'🌟', desc:'年糕再升級，每杯再 +$3',    price:1980, requires:'premTteok1' },
@@ -1292,6 +1291,13 @@ html body .bubble .extra-ask .big-kimchi svg{width:100%;height:100%}
 html body .bubble .extra-ask .big-kimchi b{position:absolute;right:-6px;top:-8px;width:20px;height:20px;border-radius:50%;background:var(--red);color:#fff;border:2px solid var(--brown);font-size:15px;line-height:16px;text-align:center}
 html body .bubble .extra-ask span{font-size:16px;font-weight:900;color:var(--red);line-height:1.15;white-space:nowrap}
 @keyframes extraPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+html body #fridge .fridge-door{gap:6px!important;justify-content:space-around!important;background:linear-gradient(#EAF6FF,#CDE6F7)!important;padding:0 2px 3px!important}
+html body #fridge .fridge-bottle{position:relative;flex:1 1 0;display:flex;align-items:flex-end;justify-content:center;height:100%;cursor:grab;touch-action:none}
+html body #fridge .fridge-bottle::before{content:"";position:absolute;left:-6px;right:-6px;top:-10px;bottom:-10px}
+html body #fridge .fridge-bottle svg{width:28px;height:44px;pointer-events:none}
+html body #fridge::before{content:"";position:absolute;left:-13px;top:5px;bottom:12px;width:14px;background:#DCE6EE;border:3px solid var(--brown);border-radius:6px 0 0 6px;transform:skewY(-10deg);pointer-events:none}
+html body #asm1,html body #asm2{z-index:9!important}
+html body #asm3,html body #asm4{z-index:8!important}
 </style>
 
 </head>
@@ -2074,6 +2080,11 @@ if(!save.upMig4){
   if(save.upgrades.fastPot3){ save.upgrades.fastPot4 = true; }
   save.upMig4 = true;
 }
+// 泡菜改成吃不完：買過「大泡菜甕」的人退還 $1080（只做一次）
+if(!save.upMig5){
+  if(save.upgrades.bigKimchiJar){ save.coins = (save.coins||0) + 1080; delete save.upgrades.bigKimchiJar; }
+  save.upMig5 = true;
+}
 save.achievements = save.achievements || {};
 save.stats = Object.assign({servedCups:0,perfectCups:0,totalEarned:0,drinks:0,kimchi:0}, save.stats||{});
 save.settings = Object.assign({musicVol:0.5,sfxVol:0.9,vibrate:true}, save.settings||{});
@@ -2154,7 +2165,7 @@ document.addEventListener('DOMContentLoaded', ()=>{
   });
 });
 /* ---------------- 自動更新：發現新版就換新（遊玩中等到休息畫面才換）---------------- */
-const BUILD_ID = '20261213194549';
+const BUILD_ID = '20261213202816';
 let updateReady = false;
 async function checkUpdate(){
   try{
@@ -2372,7 +2383,7 @@ G = freshDayState(save.day || 1);
   $('#recipeFoods').innerHTML = [0,1,2,3].map(i =>
     (i?'<span class="rc-plus">+</span>':'') + `<span class="food">${foodSVG(i)}</span>`).join('');
   // fridge / oven / noodle pot / egg plate / drink popup
-  $('#fridge').innerHTML = `<div class="fridge-door">${drinkSVG('banana')}${drinkSVG('soda')}</div><div class="obj-label">冰箱</div>`;
+  $('#fridge').innerHTML = `<div class="fridge-door">${Object.keys(DRINKS).map(k=>`<div class="fridge-bottle" data-drink="${k}">${drinkSVG(k)}</div>`).join('')}</div><div class="obj-label">冰箱</div>`;
   $('#oven').innerHTML = `<div class="oven-win" id="ovenWin"></div>
     <div class="oven-bar"><div class="oven-fill" id="ovenFill"></div></div><div class="obj-label">小烤箱</div>`;
   $('#noodlePot').innerHTML = `<div class="np-body"></div><div class="np-rim" id="noodleRim"></div>
@@ -2747,13 +2758,12 @@ function renderDrink(){
     b.style.transform = 'none';
   }else b.classList.remove('show');
 }
-const kimchiCap = () => hasUp('bigKimchiJar') ? CONFIG.kimchiJarCapUpgraded : CONFIG.kimchiJarCap;
+const kimchiCap = () => CONFIG.kimchiJarCap;
 function renderKimchi(){
   const jar = $('#kimchiJar');
-  jar.classList.toggle('big', hasUp('bigKimchiJar'));
   const fill = $('#kimchiFill'), count = $('#kimchiCount');
   if(fill) fill.style.height = (kimchiCap() ? G.kimchi.jar/kimchiCap()*100 : 0)+'%';
-  if(count) count.textContent = G.kimchi.jar;
+  if(count) count.textContent = '∞';
   const dish = $('#kimchiDish');
   if(G.kimchi.dish){
     dish.innerHTML = G.kimchi.dish==='filled' ? foodSVG(7)
@@ -3452,7 +3462,7 @@ function actFridge(){
     lockedTap('drink'); return;
   }
   pressBounce($('#fridge')); SFX.click();
-  $('#drinkPopup').classList.toggle('show');
+  floatText($('#fridge'),'直接把飲料拉給客人','#2E2A55',17);
 }
 function chooseDrink(kind){
   $('#drinkPopup').classList.remove('show');
@@ -3481,7 +3491,7 @@ function actKimchiJar(){
     shakeEl($('#kimchiJar')); shakeEl($('#ayao'));
     floatText($('#kimchiJar'),'泡菜沒了，拖阿姚去補','#E8432E',20); SFX.error(); return;
   }
-  G.kimchi.jar--;
+  G.kimchi.jar = kimchiCap();   // 泡菜吃不完，不用補
   G.kimchi.dish = 'filled'; G.selectedKimchi = true;
   SFX.plop();
   flyIcon($('#kimchiJar'), $('#kimchiDish'), foodSVG(7), 440,
@@ -4695,6 +4705,17 @@ addEventListener('pointercancel', ()=>{
 });
 $('#thief').addEventListener('pointerdown', e=>{
   e.stopPropagation(); ensureAudio(); clickThief();
+});
+$('#fridge').addEventListener('pointerdown', e=>{          // 冰箱門開著：直接從瓶子拖給客人
+  const btn = [...document.querySelectorAll('#fridge .fridge-bottle')].find(b=>{   // 用座標判斷（冰箱外圈有一層加大的點擊範圍會蓋住瓶子）
+    const r = b.getBoundingClientRect();
+    return e.clientX>=r.left-5 && e.clientX<=r.right+5 && e.clientY>=r.top-8 && e.clientY<=r.bottom+8; });
+  if(!btn || !playing() || !unlocked('drink')) return;
+  e.stopPropagation(); ensureAudio();
+  G.drinkBottle = { kind: btn.dataset.drink }; G.selectedDrink = true;
+  SFX.cup(); renderDrink();
+  drag = { action:'drink', el:$('#drinkBottle'), startX:e.clientX, startY:e.clientY,
+           active:false, ghost:null, target:null, pointerId:e.pointerId };
 });
 $('#drinkPopup').addEventListener('pointerdown', e=>{      // 直接從冰箱的瓶子拖給客人
   const btn = e.target.closest('[data-drink]');
