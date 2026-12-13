@@ -2022,7 +2022,7 @@ document.addEventListener('DOMContentLoaded', ()=>{
   });
 });
 /* ---------------- 自動更新：發現新版就換新（遊玩中等到休息畫面才換）---------------- */
-const BUILD_ID = '20261213150229';
+const BUILD_ID = '20261213153712';
 let updateReady = false;
 async function checkUpdate(){
   try{
@@ -3634,7 +3634,7 @@ function spawnCustomer(special, regular, opts){
 }
 function cupGroupHTML(cup, i, cust){
   const done = i < cust.served, current = i === cust.served;
-  const showSpice = G.day >= CONFIG.unlocks.spice;
+  const showSpice = false;   // 全部關卡統一：辣椒圖示 ×數量（不要辣就不畫）
   const minis = [0,1,2,3,4,5,6]
     .filter(t=>cup.target[t]>0 && !(t===2 && showSpice))
     .map(t=>`<div class="mini">${foodSVG(t)}${cup.target[t]>1?`<span class="x2">×${cup.target[t]}</span>`:''}</div>`)
