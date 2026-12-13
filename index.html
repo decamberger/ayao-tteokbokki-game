@@ -1273,9 +1273,10 @@ html body #titleOverlay :not(.menu-btn){text-shadow:none!important}
 html body #titleOverlay .title-logo,html body #titleOverlay .title-logo *{filter:none!important;text-shadow:none!important;box-shadow:none!important}
 html body #titleOverlay .menu-btns>div{width:100%;gap:6px!important}
 html body #titleOverlay .menu-btns>div .menu-btn{flex:1 1 0!important;width:auto!important;min-width:0;white-space:nowrap!important;font-size:15px!important;padding:0 2px!important;letter-spacing:0!important;height:38px!important;line-height:34px!important;border-radius:19px!important}
-/* v39: 標題 logo 放大，臉看得清楚 */
-html body #titleOverlay .title-logo{flex:0 0 52%!important;margin-left:-14px}
-html body #titleOverlay .title-logo img{width:100%!important;max-height:calc(100% + 40px)!important;transform:scale(1.14);transform-origin:50% 50%}
+/* v40: logo 後面墊一塊黃色圓底，讓奶油色的臉跟底色分開 */
+html body #titleOverlay .title-logo{position:relative}
+html body #titleOverlay .title-logo::before{content:"";position:absolute;left:50%;top:47%;width:88%;padding-bottom:88%;transform:translate(-50%,-50%);border-radius:50%;background:#FFC83D;z-index:0}
+html body #titleOverlay .title-logo img{position:relative;z-index:1}
 </style>
 
 </head>
@@ -2096,7 +2097,7 @@ document.addEventListener('DOMContentLoaded', ()=>{
   });
 });
 /* ---------------- 自動更新：發現新版就換新（遊玩中等到休息畫面才換）---------------- */
-const BUILD_ID = '20261213181228';
+const BUILD_ID = '20261213181323';
 let updateReady = false;
 async function checkUpdate(){
   try{
