@@ -1231,6 +1231,15 @@ html body .customer.bubble-left .bubble{top:-4px!important}
 html body .regular-avatar>*,html body .cust-avatar>*{scale:.8;transform-origin:50% 100%}
 html body .regular-avatar.wide>*,html body .cust-avatar.wide>*{scale:.66}
 html body #goalBanner{top:84px!important;z-index:5!important;font-size:15px!important;padding:3px 18px!important}
+
+#levelOverlay{background:rgba(27,16,10,.68)}
+#levelGrid{display:grid;grid-template-columns:repeat(10,1fr);gap:7px;max-height:246px;overflow-y:auto;padding:2px}
+#levelGrid .lv{position:relative;background:#FFF6E5;border:3px solid var(--brown);border-radius:12px;padding:4px 0 3px;text-align:center;font-size:19px;line-height:1.1;cursor:pointer;box-shadow:0 3px 0 rgba(59,36,24,.3)}
+#levelGrid .lv small{display:block;font-size:13px;letter-spacing:0;color:#E8A81C;margin-top:2px}
+#levelGrid .lv small i{font-style:normal;color:#D8D2C8}
+#levelGrid .lv.cur{background:#FFE08A;border-color:var(--red)}
+#levelGrid .lv.lock{opacity:.42;cursor:default;box-shadow:none}
+#levelGrid .lv.lock small{color:#9A8C7C}
 </style>
 
 </head>
@@ -1384,8 +1393,9 @@ html body #goalBanner{top:84px!important;z-index:5!important;font-size:15px!impo
           <button class="menu-btn" id="titleStart">開始營業</button>
           <button class="menu-btn alt" id="titleContinue">繼續</button>
           <div style="display:flex;gap:11px">
-            <button class="menu-btn alt" id="titleSettings" style="width:144px;font-size:21px;letter-spacing:2px">設定</button>
-            <button class="menu-btn alt" id="titleAch" style="width:144px;font-size:21px;letter-spacing:2px">🏆 成就</button>
+            <button class="menu-btn alt" id="titleSettings" style="width:96px;font-size:19px;letter-spacing:1px;padding-left:0;padding-right:0">設定</button>
+            <button class="menu-btn alt" id="titleAch" style="width:96px;font-size:19px;letter-spacing:1px;padding-left:0;padding-right:0">🏆 成就</button>
+            <button class="menu-btn alt" id="titleLevels" style="width:96px;font-size:19px;letter-spacing:1px;padding-left:0;padding-right:0">🗺 選關</button>
           </div>
         </div>
       </div>
@@ -1433,6 +1443,14 @@ html body #goalBanner{top:84px!important;z-index:5!important;font-size:15px!impo
       <h2 style="font-size:33px;margin-bottom:8px">🏆 成就 <span id="achCount" style="font-size:20px;color:#B07B4F"></span></h2>
       <div class="ach-grid" id="achGrid"></div>
       <button class="big-btn" id="achBack" style="font-size:22px;padding:8px 38px">返回</button>
+    </div>
+  </div>
+
+  <div class="overlay" id="levelOverlay">
+    <div class="panel" style="width:760px;padding:14px 24px 16px">
+      <h2 style="font-size:31px;margin-bottom:6px">🗺 選關 <span style="font-size:17px;color:#B07B4F">點已玩過的關卡可以重玩</span></h2>
+      <div id="levelGrid"></div>
+      <button class="big-btn" id="levelBack" style="font-size:22px;padding:7px 38px;margin-top:8px">返回</button>
     </div>
   </div>
 
@@ -2022,7 +2040,7 @@ document.addEventListener('DOMContentLoaded', ()=>{
   });
 });
 /* ---------------- 自動更新：發現新版就換新（遊玩中等到休息畫面才換）---------------- */
-const BUILD_ID = '20261213153712';
+const BUILD_ID = '20261213153906';
 let updateReady = false;
 async function checkUpdate(){
   try{
@@ -4505,7 +4523,7 @@ function clearSceneLayers(){
 }
 function hideOverlays(){
   ['#restOverlay','#settleOverlay','#upgradeOverlay','#pauseOverlay',
-   '#titleOverlay','#storyOverlay','#settingsOverlay','#slotsOverlay','#achOverlay','#endingOverlay']
+   '#titleOverlay','#storyOverlay','#settingsOverlay','#slotsOverlay','#achOverlay','#levelOverlay','#endingOverlay']
    .forEach(s=>$(s).classList.remove('show'));
 }
 function teaserHTML(day){
@@ -4558,7 +4576,9 @@ function startDay(day){
   G.goal = goalForDay(day);
   G.maxStreakToday = 0;
   G.kimchi.jar = kimchiCap();
-  save.day = day; persist();
+  G.replay = day < (save.day||1);                 // 重玩已通過的關卡：不倒退進度
+  if(!G.replay) save.day = day;
+  persist();
   clearSceneLayers(); hideOverlays();
   const fade = $('#fadeOverlay');
   fade.style.opacity = '1';
@@ -4659,6 +4679,7 @@ function showSettlement(goalDone){
 }
 function nextDayNumber(){
   if(G.targetMet===false) return G.day;          // 沒達到目標金額，重玩這一天
+  if(G.replay) return save.day || 1;             // 重玩完回到目前進度
   if(G.day===30 && !save.judgePassed) return 30;
   return G.day + 1;
 }
@@ -4675,6 +4696,18 @@ function showRest(day){
   $('#startBtn').textContent = '開店 · 第 ' + day + ' 天';
   $('#teaser').innerHTML = teaserHTML(day);
   $('#restOverlay').classList.add('show');
+}
+
+function renderLevels(){
+  const cur = save.day || 1, total = Math.max(30, cur);
+  const st = save.dayStars || {};
+  let h = '';
+  for(let d=1; d<=total; d++){
+    const locked = d > cur, n = st[d]||0;
+    const stars = locked ? '🔒' : (n>0 ? '★'.repeat(n)+'<i>'+'★'.repeat(3-n)+'</i>' : (d<cur ? '<i>★★★</i>' : '<i>★★★</i>'));
+    h += `<div class="lv ${locked?'lock':''} ${d===cur?'cur':''}" data-day="${d}">${d}<small>${stars}</small></div>`;
+  }
+  $('#levelGrid').innerHTML = h;
 }
 function showTitle(){
   G = freshDayState(save.day || 1);
@@ -5095,6 +5128,15 @@ function wireUI(){
     hideOverlays(); $('#achOverlay').classList.add('show');
   });
   $('#achBack').addEventListener('click', ()=>{ SFX.click(); showTitle(); });
+  $('#titleLevels').addEventListener('click', ()=>{
+    SFX.click(); renderLevels(); hideOverlays(); $('#levelOverlay').classList.add('show');
+  });
+  $('#levelBack').addEventListener('click', ()=>{ SFX.click(); showTitle(); });
+  $('#levelGrid').addEventListener('click', e=>{
+    const t = e.target.closest('.lv'); if(!t || t.classList.contains('lock')) return;
+    ensureAudio(); startMusic(); SFX.click();
+    showRest(parseInt(t.dataset.day,10));
+  });
   $('#settingsBack').addEventListener('click', ()=>{ SFX.click(); showTitle(); });
   $('#setMusicVol').addEventListener('input', e=>{
     save.settings.musicVol = e.target.value/100;
