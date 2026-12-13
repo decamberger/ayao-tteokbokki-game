@@ -1128,6 +1128,12 @@ body.no-labels .obj-label, body.no-labels .mat-label{display:none!important}
 /* ===== v22: 成就橫幅平常完全隱藏（避免從主畫面開啟時露出黃色一條） ===== */
 #toast{visibility:hidden!important;opacity:0;transform:translate(-50%,-200px)!important;transition:transform .45s cubic-bezier(.34,1.6,.5,1),opacity .2s}
 #toast.show{visibility:visible!important;opacity:1;transform:translate(-50%,0)!important}
+
+/* ===== v23: 每日進度條 ===== */
+#goalBar{position:absolute;left:calc(var(--ox) + 98px);top:52px;width:262px;height:15px;border:3px solid var(--brown);border-radius:9px;background:#fff;overflow:hidden;z-index:12;display:none;pointer-events:none}
+#goalBar #goalFill{position:absolute;left:0;top:0;bottom:0;width:0;background:linear-gradient(#F7C948,#EBA52B);transition:width .4s}
+#goalBar.met #goalFill{background:linear-gradient(#5CC26B,#3E9B4F)}
+#goalBar b{position:absolute;inset:0;font-size:11px;line-height:11px;text-align:center;color:var(--brown);font-weight:700}
 </style>
 
 </head>
@@ -1148,6 +1154,7 @@ body.no-labels .obj-label, body.no-labels .mat-label{display:none!important}
   <button class="hud round-btn" id="musicBtn" aria-label="音樂開關">♪</button>
   <button class="hud round-btn" id="sfxBtn" aria-label="音效開關">🔊</button>
   <div class="hud" id="starsBox" aria-label="人氣星等"></div>
+  <div id="goalBar"><i id="goalFill"></i><b id="goalTxt"></b></div>
   <div class="hud" id="goalBanner"></div>
   <div class="hud" id="peakBanner">🍜 午餐尖峰！客人湧進來了</div>
   <div class="hud" id="combo">完美連擊 ×3</div>
@@ -1305,6 +1312,8 @@ body.no-labels .obj-label, body.no-labels .mat-label{display:none!important}
       <div class="set-row"><label>🎵 音樂音量</label><input type="range" id="setMusicVol" min="0" max="100" value="50"></div>
       <div class="set-row"><label>🔊 音效音量</label><input type="range" id="setSfxVol" min="0" max="100" value="90"></div>
       <div class="set-row"><label>📳 震動</label><button class="toggle on" id="setVibrate" aria-label="震動開關"></button></div>
+      <div class="set-row"><label>💾 備份存檔</label><button class="big-btn" id="setExport" style="font-size:16px;padding:4px 14px">匯出</button><button class="big-btn" id="setImport" style="font-size:16px;padding:4px 14px">匯入</button></div>
+      <div id="saveBox" style="display:none;margin:4px 0"><textarea id="saveText" rows="3" style="width:100%;font-size:13px;border:3px solid var(--brown);border-radius:10px;padding:6px" placeholder="貼上存檔代碼"></textarea><div style="display:flex;gap:10px;justify-content:center;margin-top:4px"><button class="big-btn" id="saveCopy" style="font-size:16px;padding:4px 14px">複製</button><button class="big-btn" id="saveApply" style="font-size:16px;padding:4px 14px">套用</button></div></div>
       <div class="set-row"><label>🗑 重置存檔</label><button class="danger-btn" id="setReset">重置存檔</button></div>
       <div class="settle-btns"><button class="big-btn" id="settingsBack" style="font-size:22px;padding:8px 38px">完成</button></div>
     </div>
@@ -1824,8 +1833,28 @@ document.addEventListener('visibilitychange', ()=>{ if(document.hidden) persist(
 
 
 setInterval(()=>{ try{ document.body.classList.toggle('no-labels', !G.tutorial); }catch(e){} }, 250);
+
+/* ---- 存檔匯出／匯入 ---- */
+function exportSaveCode(){ return 'AYAO1:' + btoa(unescape(encodeURIComponent(JSON.stringify(save)))); }
+function importSaveCode(code){
+  code = String(code||'').trim();
+  if(!code.startsWith('AYAO1:')) return false;
+  try{
+    const p = JSON.parse(decodeURIComponent(escape(atob(code.slice(6)))));
+    if(!p || typeof p!=='object' || typeof p.day!=='number') return false;
+    localStorage.setItem(CONFIG.saveKey, JSON.stringify(p)); localStorage.setItem(CONFIG.saveKey+'-bak', JSON.stringify(p));
+    return true;
+  }catch(e){ return false; }
+}
+document.addEventListener('DOMContentLoaded', ()=>{
+  const box=$('#saveBox'), ta=$('#saveText');
+  $('#setExport').addEventListener('click', ()=>{ box.style.display='block'; ta.value=exportSaveCode(); ta.select(); });
+  $('#setImport').addEventListener('click', ()=>{ box.style.display='block'; ta.value=''; ta.focus(); });
+  $('#saveCopy').addEventListener('click', ()=>{ ta.select(); try{ navigator.clipboard.writeText(ta.value); }catch(e){ document.execCommand('copy'); } });
+  $('#saveApply').addEventListener('click', ()=>{ if(importSaveCode(ta.value)) location.reload(); else ta.value='代碼不正確，請重新貼上'; });
+});
 /* ---------------- 自動更新：發現新版就換新（遊玩中等到休息畫面才換）---------------- */
-const BUILD_ID = '20261213120603';
+const BUILD_ID = '20261213120906';
 let updateReady = false;
 async function checkUpdate(){
   try{
@@ -1881,7 +1910,8 @@ function diffForDay(day){
     target: Math.round(d.targetDay1 + d.targetPerDay*(Math.min(day,30)-1) + d.targetPerDay*0.35*Math.max(0,day-30))
   };
 }
-const isHardDay = d => d>=5 && d%5===0;   // 困難關卡：第 5、10、15、20、25、30 天，客人耐心 ×0.75
+const isHardDay = d => d>=5 && d%5===0;
+const isChallengeDay = d => d>=7 && d%7===0;   // 挑戰日：客人更多、小費 ×1.5、達標 +$100   // 困難關卡：第 5、10、15、20、25、30 天，客人耐心 ×0.75
 const curDiff = () => diffForDay(G ? G.day : 1);
 const potYellowAt = () => curDiff().potYellowAt;
 const potBurnAt = () => curDiff().potBurnAt;
@@ -2230,7 +2260,18 @@ function renderStars(){
   $('#starsBox').innerHTML = '★★★★★'.split('').map((c,i)=>
     i<n ? c : '<span class="dim">★</span>').join('');
 }
+function renderGoalBar(){
+  const bar = $('#goalBar'); if(!bar) return;
+  const show = !G.tutorial && (G.phase==='playing'||G.phase==='closing') && G.targetIncome>0;
+  bar.style.display = show ? 'block' : 'none';
+  if(!show) return;
+  const p = Math.max(0, Math.min(1, G.todayIncome / G.targetIncome));
+  $('#goalFill').style.width = (p*100)+'%';
+  $('#goalTxt').textContent = '$' + G.todayIncome + ' / $' + G.targetIncome;
+  bar.classList.toggle('met', p>=1);
+}
 function renderHUD(){
+  renderGoalBar();
   $('#coinNum').textContent = save.coins;
   $('#calDay').textContent = '第 ' + G.day + ' 天';
   const t = Math.max(0, Math.ceil(G.timeLeft));
@@ -2943,6 +2984,7 @@ function actFryer(){
 const WASTE = { pot:6, fryer:8, tray:6, oven:8, bowl:5 };   // 丟掉燒焦／做錯的東西要扣錢
 function wasteFine(el, amt){
   if(G.tutorial) return;
+  if(G.day<=3) amt = Math.ceil(amt/2);   // 前三天新手期，罰款減半
   const a = Math.min(amt, save.coins);
   if(a<=0) return;
   save.coins -= a; persist(); renderHUD();
@@ -3497,6 +3539,19 @@ function evaluateCup(fin, cust){
   else tier = 'perfect';
   return { tier, errors, burnt, soggy, over, price };
 }
+const LOVE_LV = [3, 8, 15], LOVE_GIFT = [50, 100, 200];
+function addLove(cust){
+  save.love = save.love || {};
+  const k = cust.regular, before = save.love[k]||0, after = before+1;
+  save.love[k] = after;
+  const lv = a => LOVE_LV.filter(n=>a>=n).length;
+  if(lv(after) > lv(before)){
+    const gift = LOVE_GIFT[lv(after)-1];
+    save.coins += gift; renderHUD(); persist();
+    toastQueue.push({ icon:'💖', name: regularCfg(k).name + ' 好感 Lv.' + lv(after) + '，送你 $' + gift, love:true });
+    showNextToast();
+  }
+}
 function wrongBowl(items, cust){
   const ev = evaluateCup({items:items}, cust);
   return ev.errors > 0;
@@ -3522,6 +3577,7 @@ function serveCup(fin, cust){
     if(hasUp('tipJar')) tipMul *= 1.2;
     if(stars()>=4) tipMul *= 1.1;
     if(cust.special==='grandma') tipMul *= 2;
+    if(isChallengeDay(G.day)) tipMul *= 1.5;
     tip = Math.round(tip * tipMul);
     payout = ev.price + tip;
     if(G.streak >= CONFIG.payout.comboStart){ payout += comboBonusAmt(); tip += comboBonusAmt(); }
@@ -3574,6 +3630,7 @@ function serveCup(fin, cust){
     if(G.tutorial) endTutorial();
     return;
   }
+  if(cust.regular && (ev.tier==='perfect' || ev.tier==='good')) addLove(cust);
   cust.pending += payout; cust.pendingTip += tip;
   ratingEl.animate([
     { transform:'translateX(-50%) scale(.4)', opacity:0 },
@@ -3813,7 +3870,7 @@ function showNextToast(){
   toastBusy = true;
   const ach = toastQueue.shift();
   const t = $('#toast');
-  t.textContent = '🏆 成就解鎖：' + ach.icon + ' ' + ach.name;
+  t.textContent = ach.love ? (ach.icon + ' ' + ach.name) : ('🏆 成就解鎖：' + ach.icon + ' ' + ach.name);
   t.classList.add('show');
   SFX.bell();
   setTimeout(()=>{
@@ -4199,6 +4256,7 @@ function startDay(day){
   SFX.bell();
   const banner = $('#goalBanner');
   banner.innerHTML = '💰 今日目標金額 <b>$' + G.targetIncome + '</b> · 🎯 ' + G.goal.text + '（達成 +$' + CONFIG.goalReward + '）'
+  if(isChallengeDay(day)) banner.innerHTML = '⭐ <b>挑戰日</b> 客人更多、小費 ×1.5、達標 +$100 · ' + banner.innerHTML;
   if(isHardDay(day)) banner.innerHTML = '🔥 <b>困難關卡</b> 客人超沒耐心！ · ' + banner.innerHTML;
   banner.classList.add('show');
   setTimeout(()=>banner.classList.remove('show'), 4200);
@@ -4227,6 +4285,8 @@ function closeDay(judgeWin){
   if(G.burntToday===0 && G.todayGuests>=3) unlockAch('noBurntDay');
   save.bestDayIncome = Math.max(save.bestDayIncome||0, G.todayIncome);
   G.targetMet = !!judgeWin || G.todayIncome >= G.targetIncome;
+  G.challengeBonus = (isChallengeDay(G.day) && G.targetMet) ? 100 : 0;
+  if(G.challengeBonus){ save.coins += G.challengeBonus; }
   if(!G.targetMet) ayaoReact('sad');
   let goalDone = false;
   if(G.goal && G.goal.check(G)){
@@ -4265,7 +4325,7 @@ function showSettlement(goalDone){
     ? 'drop-shadow(0 4px 0 rgba(59,36,24,.25))'
     : 'grayscale(.55) drop-shadow(0 4px 0 rgba(59,36,24,.25))';
   $('#settleAyao').style.transform = met ? 'rotate(-3deg)' : 'translateY(8px) rotate(4deg)';
-  $('#setTargetLabel').textContent = '今日目標金額 $' + G.targetIncome;
+  $('#setTargetLabel').textContent = '今日目標金額 $' + G.targetIncome + (G.challengeBonus ? '（挑戰日 +$'+G.challengeBonus+'）' : '');
   $('#setTarget').textContent = '收入 $' + G.todayIncome + (met ? ' 達標 ✔' : ' 未達標');
   $('#setTarget').style.color = met ? '#3E9B4F' : '#E8432E';
   $('#setTarget').style.fontSize = '23px';
@@ -4418,6 +4478,7 @@ function spawnFactor(){
   if(stars()===1) f *= 1.4;
   if(stars()>=4) f *= 0.82;
   if(hasUp('neon')) f *= 0.72;
+  if(isChallengeDay(G.day)) f *= 0.8;
   return f;
 }
 function updateClock(){
