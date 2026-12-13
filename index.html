@@ -1286,6 +1286,12 @@ html body.kim-narrow #kimchiStation{left:870px!important;top:calc(256px + var(--
 html body.kim-narrow #kimchiStation #kimchiDishStack{margin-top:0!important}
 html body.kim-narrow #kimchiStation .kimchi-tag{display:none!important}
 html body.kim-narrow #kimchiDish{left:802px!important;top:calc(252px + var(--ey))!important}
+html body .bubble .extra-ask{display:flex;align-items:center;gap:6px;padding:2px 4px;animation:extraPulse 1s ease-in-out infinite}
+html body .bubble .extra-ask .big-kimchi{position:relative;width:44px;height:44px;flex:0 0 44px}
+html body .bubble .extra-ask .big-kimchi svg{width:100%;height:100%}
+html body .bubble .extra-ask .big-kimchi b{position:absolute;right:-6px;top:-8px;width:20px;height:20px;border-radius:50%;background:var(--red);color:#fff;border:2px solid var(--brown);font-size:15px;line-height:16px;text-align:center}
+html body .bubble .extra-ask span{font-size:16px;font-weight:900;color:var(--red);line-height:1.15;white-space:nowrap}
+@keyframes extraPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
 </style>
 
 </head>
@@ -2148,7 +2154,7 @@ document.addEventListener('DOMContentLoaded', ()=>{
   });
 });
 /* ---------------- 自動更新：發現新版就換新（遊玩中等到休息畫面才換）---------------- */
-const BUILD_ID = '20261213193626';
+const BUILD_ID = '20261213194549';
 let updateReady = false;
 async function checkUpdate(){
   try{
@@ -3791,6 +3797,10 @@ function cupGroupHTML(cup, i, cust){
 function renderBubble(cust){
   const bubble = cust.el.querySelector('.bubble');
   const o = cust.order;
+  if(cust.extraKimchi){   // 吃完想再加一碟泡菜：泡泡只顯示一個大泡菜碟＋文字，不再顯示整份點單，避免被誤會成要再一碗年糕
+    bubble.innerHTML = `<div class="extra-ask"><div class="big-kimchi">${foodSVG(7)}<b>＋</b></div><span>再一碟<br>泡菜！</span></div>`;
+    return;
+  }
   let groups = '', judgeLabel = '';
   if(cust.special==='judge' && G.judgeCombos){
     const idx = Math.min(cust.served, 4);
