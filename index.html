@@ -1165,6 +1165,8 @@ html body.need-refill #ayao .ayao-tag{font-size:13.5px!important;padding:1px 8px
 html body.need-refill #ayao .ayao-tag::after{content:none!important}
 /* ===== v28: 阿姚左右晃動不被裁切，身體一路到檯面 ===== */
 html body #ayao{overflow:visible!important;clip-path:inset(-90px -90px -34px -90px)}
+/* ===== v29: 阿姚站在鍋子後面（鍋蓋住她的下半身）===== */
+html body #ayao{z-index:6!important}
 </style>
 
 </head>
@@ -1956,7 +1958,7 @@ document.addEventListener('DOMContentLoaded', ()=>{
   });
 });
 /* ---------------- 自動更新：發現新版就換新（遊玩中等到休息畫面才換）---------------- */
-const BUILD_ID = '20261213124142';
+const BUILD_ID = '20261213124406';
 let updateReady = false;
 async function checkUpdate(){
   try{
