@@ -1204,6 +1204,19 @@ html body .customer[data-last="1"].bubble-right.arrived .bubble:has(.cup-group +
 
 html body #kimchiJar{flex:0 0 48px!important;width:48px!important;min-width:48px!important}
 html body #kimchiDishStack{flex:0 0 38px!important;width:38px!important}
+
+/* ===== 最終版面（固定標準）：客人在 3 格，訂單卡在客人左邊的固定框 ===== */
+html body .customer.bubble-left .bubble{left:auto!important;right:142px!important;top:6px!important;width:max-content!important;max-width:none!important;bottom:auto!important}
+html body .customer.bubble-left .bubble::after{display:block}
+html body .customer.bubble-left .patience{right:-6px!important;left:auto!important}
+html body #radio{left:318px!important;top:4px!important;width:52px!important;height:40px!important;z-index:8!important}
+html body #luckyCat{left:508px!important;top:2px!important;width:48px!important;height:50px!important;font-size:34px!important;z-index:8!important}
+
+html body #peakBanner{left:215px!important;top:44px!important;font-size:13px!important;padding:2px 10px!important;pointer-events:none!important;z-index:30!important}
+
+html body #drinkSpot{pointer-events:none!important}
+
+html body #goalBanner,html body #tipBanner{pointer-events:none!important}
 </style>
 
 </head>
@@ -1995,7 +2008,7 @@ document.addEventListener('DOMContentLoaded', ()=>{
   });
 });
 /* ---------------- 自動更新：發現新版就換新（遊玩中等到休息畫面才換）---------------- */
-const BUILD_ID = '20261213134904';
+const BUILD_ID = '20261213140720';
 let updateReady = false;
 async function checkUpdate(){
   try{
@@ -2030,8 +2043,8 @@ const DRINKS = {
   banana:{ name:'香蕉牛奶', price:CONFIG.prices.bananaMilk },
   soda:{ name:'汽水', price:CONFIG.prices.soda }
 };
-const SLOT_X = [214, 436, 658];            // 3 位客人位置
-const SLOT_X4 = [190, 370, 550, 730];      // 霓虹燈 4 位客人位置
+const SLOT_X = [260, 493, 725];            // 3 位客人位置
+const SLOT_X4 = [260, 493, 725, 725];      // 霓虹燈 4 位客人位置
 const finX = () => document.body.classList.contains('lay2x2') ? [752,832] : (document.body.classList.contains('no-prep') ? [672,752] : [712,790]);
 
 /* ---- difficulty curve (CONFIG.difficulty): harder every day ---- */
@@ -2408,7 +2421,7 @@ function renderGoalBar(){
   if(!show) return;
   const p = Math.max(0, Math.min(1, G.todayIncome / G.targetIncome));
   $('#goalFill').style.width = (p*100)+'%';
-  $('#goalTxt').textContent = '$' + G.todayIncome + ' / $' + G.targetIncome;
+  $('#goalTxt').textContent = (G.day===30 && !save.endless) ? '評審 5 杯' : '$' + G.todayIncome + ' / $' + G.targetIncome;
   bar.classList.toggle('met', p>=1);
   bar.classList.toggle('near', p>=.7 && p<1);
 }
@@ -3239,7 +3252,17 @@ function actOven(){
     G.burntToday++;
     SFX.error(); steamPuffs($('#oven'), true, 3);
     floatText($('#oven'),'起司焦了，倒掉','#E8432E',20); wasteFine($('#oven'), WASTE.oven);
-  }else{ shakeEl($('#oven')); return; }
+  }else{
+    if(unlocked('cheese')){
+      const cap = hasUp('bigOven') ? 3 : 1;
+      if(G.cheese.oven.length >= cap){ shakeEl($('#oven')); floatText($('#oven'),'烤箱滿了','#E8432E',20); SFX.error(); return; }
+      G.cheese.oven.push({ t:0, state:'melting' });
+      SFX.plop(); flyIcon($('#tray4'), $('#oven'), foodSVG(4), 420);
+      floatText($('#oven'),'烤起司…','#B07B4F',19);
+      pressBounce($('#oven')); renderOven(); return;
+    }
+    shakeEl($('#oven')); return;
+  }
   pressBounce($('#oven')); renderOven(); renderTrays();
 }
 function actNoodle(){
@@ -3536,7 +3559,7 @@ function spawnCustomer(special, regular, opts){
     allPerfect:true, el:null
   };
   const el = document.createElement('div');
-  el.className = 'customer walking ' + 'bubble-right'
+  el.className = 'customer walking ' + 'bubble-left'
     + (rcfg ? ' regular regular-'+regular : '');
   el.dataset.action = 'customer'; el.dataset.id = cust.id;
   el.setAttribute('role','button');
@@ -4037,26 +4060,22 @@ function checkAchievements(){
 }
 
 
-/* 訂單泡泡自動縮放：永遠不超過自己的位置，不蓋到旁邊的客人和泡菜甕 */
+/* 訂單泡泡：固定框（寬 108 / 高 142 視窗像素），內容太長就等比縮小，絕不超出自己的格子 */
 function fitBubbles(){
   if(!G || G.phase!=='playing') return;
-  const list = G.customers.filter(c=>c.el && c.arrived && !c.leaving);
-  list.forEach(c=>{
+  G.customers.forEach(c=>{
+    if(!c.el || !c.arrived || c.leaving) return;
     const b = c.el.querySelector('.bubble'); if(!b) return;
     const cr = c.el.getBoundingClientRect(); if(!cr.width) return;
     const k = cr.width / c.el.offsetWidth;
     const natW = b.offsetWidth * k, natH = b.offsetHeight * k;
-    const left = cr.x + b.offsetLeft * k;
-    let limit = 770;                                  // 最右邊那位：不超過泡菜甕
-    list.forEach(o=>{ if(o!==c){ const r=o.el.getBoundingClientRect(); if(r.x>cr.x+20) limit=Math.min(limit, r.x+38); } });
-    const availW = limit - left - 4, availH = 142;
-    let sc = Math.min(1, availW/natW, availH/natH);
-    sc = Math.max(.5, Math.round(sc*100)/100);
-    b.style.setProperty('transform-origin','left top','important');
+    let sc = Math.min(1, 120/natW, 128/natH);
+    sc = Math.max(.4, Math.round(sc*100)/100);
+    b.style.setProperty('transform-origin','right top','important');
     b.style.setProperty('transform','scale('+sc+')','important');
   });
 }
-setInterval(fitBubbles, 350);
+setInterval(fitBubbles, 120);
 /* ---------------- tutorial (day 1) ---------------- */
 let TUT_STEPS = [];
 function tutSteps(){
@@ -4410,7 +4429,8 @@ function hideOverlays(){
    .forEach(s=>$(s).classList.remove('show'));
 }
 function teaserHTML(day){
-  const left = Math.max(1, CONFIG.unlocks.grandma - day);
+  const nextSp = [CONFIG.unlocks.delivery, CONFIG.unlocks.grandma, CONFIG.unlocks.thief, CONFIG.unlocks.influencer, CONFIG.unlocks.judge].find(d=>d>=day) || CONFIG.unlocks.judge;
+  const left = Math.max(1, nextSp - day);
   return `<svg viewBox="0 0 80 96" style="width:74px;height:86px;opacity:.85"><path d="M16 96 q-2 -40 16 -50 q-8 -34 8 -42 q16 8 8 42 q18 10 16 50 Z" fill="#2E2A55"/><text x="40" y="52" text-anchor="middle" font-size="30" font-weight="900" fill="#FFF6E5">?</text></svg>
     <div style="font-size:14px;background:#fff;border:2.5px solid var(--brown);border-radius:11px;padding:1px 4px;margin-top:-8px;position:relative">特別客人還有 ${left} 天</div>`;
 }
@@ -4714,7 +4734,8 @@ function loop(ts){
   lastTs = ts;
   updateTutRing();
   if(!playing()) return;
-  G.timeLeft = Math.max(0, G.timeLeft - dt);
+  G._tutT = (G._tutT||0) + dt;
+  if(!(G.tutorial && G._tutT < 180)) G.timeLeft = Math.max(0, G.timeLeft - dt);   // 教學中不扣營業時間
   updateClock();
   const elapsed = G.dayTotal - G.timeLeft;
 
