@@ -1304,13 +1304,18 @@ html,body{overscroll-behavior:none}
 html body #aboutBtn{position:absolute;left:188px;bottom:36px;z-index:5;font-size:13px;padding:3px 10px;border:2.5px solid var(--brown);border-radius:14px;background:#fff;color:var(--brown);box-shadow:0 3px 0 rgba(59,36,24,.3);opacity:.9;font-family:inherit;font-weight:900;cursor:pointer}
 html body #aboutModal{display:none;position:absolute;inset:0;z-index:60;background:rgba(30,18,12,.72);align-items:center;justify-content:center}
 html body #aboutModal.show{display:flex}
-html body #aboutModal .about-card{width:560px;max-width:92%;max-height:86%;background:#FFF7E6;border:4px solid var(--brown);border-radius:18px;padding:14px 18px;box-shadow:0 6px 0 rgba(0,0,0,.35);display:flex;flex-direction:column;gap:8px;color:var(--brown)}
-html body #aboutModal h3{margin:0;font-size:20px;text-align:center}
-html body #aboutModal .about-body{overflow-y:auto;font-size:13.5px;line-height:1.55;text-align:left;touch-action:pan-y!important}
+html body #aboutModal .about-card{width:560px;max-width:92%;max-height:calc(100% - 28px);overflow:hidden;background:#FFF7E6;border:4px solid var(--brown);border-radius:18px;padding:14px 18px;box-shadow:0 6px 0 rgba(0,0,0,.35);display:flex;flex-direction:column;gap:8px;color:var(--brown)}
+html body #aboutModal h3{margin:0;flex:0 0 auto;font-size:18px;text-align:center}
+html body #aboutModal .about-body{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;font-size:12.5px;line-height:1.45;text-align:left;touch-action:pan-y!important;padding-right:6px}
 html body #aboutModal .about-body *{touch-action:pan-y!important}
 html body #aboutModal .about-body p{margin:0 0 8px;font-weight:500}
 html body #aboutModal .about-body b{font-weight:900}
-html body #aboutModal #aboutClose{align-self:center;font-size:17px;padding:6px 26px;width:auto}
+html body #aboutModal #aboutClose{flex:0 0 auto;align-self:center;font-size:16px;padding:4px 24px;width:auto}
+html body .overlay .panel,html body .overlay .rest-panel,html body .overlay .story-panel,html body .overlay .panel *,html body .overlay .rest-panel *,html body .overlay .story-panel *{touch-action:pan-y!important}
+html body .overlay .panel,html body .overlay .rest-panel,html body .overlay .story-panel{-webkit-overflow-scrolling:touch;overscroll-behavior:contain;min-height:0}
+html body .overlay .panel{justify-content:flex-start}
+html body .overlay .rest-panel,html body .overlay .story-panel{justify-content:safe center}
+html body #aboutModal{z-index:300}
 </style>
 
 </head>
@@ -1510,6 +1515,7 @@ html body #aboutModal #aboutClose{align-self:center;font-size:17px;padding:6px 2
       <div class="set-row"><label>📂 存檔管理</label><button class="big-btn" id="setSlots" style="font-size:16px;padding:4px 14px">開啟</button></div>
       <div class="set-row"><label>💾 備份存檔</label><button class="big-btn" id="setExport" style="font-size:16px;padding:4px 14px">匯出</button><button class="big-btn" id="setImport" style="font-size:16px;padding:4px 14px">匯入</button></div>
       <div id="saveBox" style="display:none;margin:4px 0"><textarea id="saveText" rows="3" style="width:100%;font-size:13px;border:3px solid var(--brown);border-radius:10px;padding:6px" placeholder="貼上存檔代碼"></textarea><div style="display:flex;gap:10px;justify-content:center;margin-top:4px"><button class="big-btn" id="saveCopy" style="font-size:16px;padding:4px 14px">複製</button><button class="big-btn" id="saveApply" style="font-size:16px;padding:4px 14px">套用</button></div></div>
+      <div class="set-row"><label>ℹ️ 關於與隱私</label><button class="big-btn" id="setAbout" style="font-size:16px;padding:4px 14px">查看</button></div>
       <div class="set-row"><label>🗑 重置存檔</label><button class="danger-btn" id="setReset">重置存檔</button></div>
       <div class="settle-btns"><button class="big-btn" id="settingsBack" style="font-size:22px;padding:8px 38px">完成</button></div>
     </div>
@@ -2238,7 +2244,7 @@ document.addEventListener('DOMContentLoaded', ()=>{
   });
 });
 /* ---------------- 自動更新：發現新版就換新（遊玩中等到休息畫面才換）---------------- */
-const BUILD_ID = '20261214031412';
+const BUILD_ID = '20261214032032';
 let updateReady = false;
 async function checkUpdate(){
   try{
@@ -5459,7 +5465,10 @@ function wireUI(){
   const FEEDBACK_URL = 'https://docs.google.com/forms/d/e/1FAIpQLSfcU8Ab11J28LVcNxTd5xtz86avu53VYP6S7hN1ipf9OJEUpw/viewform';
   const openFeedback = ()=>{ SFX.click(); try{ window.open(FEEDBACK_URL, '_blank', 'noopener'); }catch(e){ location.href = FEEDBACK_URL; } };
   $('#feedbackBtn').addEventListener('click', openFeedback);
-  $('#aboutBtn').addEventListener('click', ()=>{ $('#aboutModal').classList.add('show'); SFX.click(); });
+  { const m = $('#aboutModal'), host = $('#settingsOverlay') && $('#settingsOverlay').parentNode; if(m && host) host.appendChild(m); }   // 放到最上層，設定頁也能開
+  const openAbout = ()=>{ $('#aboutModal').classList.add('show'); SFX.click(); };
+  $('#aboutBtn').addEventListener('click', openAbout);
+  $('#setAbout').addEventListener('click', openAbout);
   $('#aboutClose').addEventListener('click', ()=>{ $('#aboutModal').classList.remove('show'); SFX.click(); });
   $('#pauseFeedback').addEventListener('click', openFeedback);
   $('#titleShop').addEventListener('click', ()=>{   // 從標題直接進商店，看金幣夠不夠買
