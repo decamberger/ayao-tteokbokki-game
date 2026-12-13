@@ -1152,7 +1152,8 @@ html,body{position:fixed;inset:0;background:#2B1A12}
 
 #updateBtn{position:absolute;left:22px;bottom:18px;z-index:5;font-size:13px;padding:3px 10px;border:2.5px solid var(--brown);border-radius:14px;background:#fff;color:var(--brown);box-shadow:0 3px 0 rgba(59,36,24,.3);opacity:.9}
 /* ===== v25: 泡菜甕移到右下空位，不壓客人訂單 ===== */
-html body.lay2x2 #kimchiStation,html body #kimchiStation{left:766px!important;top:calc(452px + var(--ey))!important;transform:scale(.8);transform-origin:top left;z-index:6!important}
+html body.lay2x2 #kimchiStation,html body #kimchiStation{left:auto!important;right:8px!important;top:calc(166px + var(--ey))!important;transform:scale(.72);transform-origin:top right;z-index:6!important}
+html body #kimchiDish{left:auto!important;right:4px!important;top:calc(232px + var(--ey))!important}
 .edge-deco,html body .edge-deco{display:none!important}
 /* ===== v26: 目標金額小框（時間旁）===== */
 html body #goalBar{left:678px!important;top:6px!important;width:108px!important;height:42px!important;border:3.5px solid var(--brown)!important;border-radius:24px!important;background:#fff!important;display:none;align-items:center;justify-content:center;box-shadow:0 3px 0 rgba(59,36,24,.25);z-index:30}
@@ -1176,6 +1177,9 @@ html body #kimchiStation>*{pointer-events:auto;position:relative;z-index:3}
 #tipBanner.show{opacity:1;transform:translateX(-50%)}
 .tip-pulse{animation:tipPulse .7s ease-in-out infinite alternate;filter:drop-shadow(0 0 10px #FFD23C)}
 @keyframes tipPulse{from{transform:scale(1)}to{transform:scale(1.08)}}
+/* ===== v32: 鍋子提示框不被料盤切到 ===== */
+html body #pot{z-index:11!important}
+html body #pot .pot-chip{font-size:14px!important;padding:1px 10px!important}
 </style>
 
 </head>
@@ -1967,7 +1971,7 @@ document.addEventListener('DOMContentLoaded', ()=>{
   });
 });
 /* ---------------- 自動更新：發現新版就換新（遊玩中等到休息畫面才換）---------------- */
-const BUILD_ID = '20261213124751';
+const BUILD_ID = '20261213130210';
 let updateReady = false;
 async function checkUpdate(){
   try{
@@ -4369,7 +4373,13 @@ const FEATURE_TIPS = [
   { key:'kimchi', day:4,  sel:'#kimchiJar',   text:'🥬 新增泡菜！點泡菜罐夾一份，再把小碟子拖給客人' },
   { key:'cheese', day:7,  sel:'#oven',        text:'🧀 新增起司！點烤箱烤起司，烤好像其他料一樣拖進碗裡' },
   { key:'noodle', day:10, sel:'#noodlePot',   text:'🍜 新增泡麵！點泡麵鍋煮，煮好拖進碗裡（煮太久會爛）' },
-  { key:'egg',    day:12, sel:'#eggPlate',    text:'🥚 新增水煮蛋！點蛋盤煮蛋，再拖進碗裡' }
+  { key:'egg',    day:12, sel:'#eggPlate',    text:'🥚 新增水煮蛋！點蛋盤煮蛋，再拖進碗裡' },
+  { key:'spice',  day:5,  sel:'#tray2',       text:'🌶 新增辣度！看訂單的辣椒數：1 顆＝辣醬 1 份、3 顆＝辣醬 3 份，「不要辣」就別放辣醬' },
+  { key:'delivery', day:8, sel:null,          text:'🛵 今天會來外送員！很趕時間，一次要 3 杯，全做完美有獎勵' },
+  { key:'grandma',  day:15, sel:null,          text:'👵 今天會有阿嬤光臨！讓她吃到完美的一杯會有驚喜' },
+  { key:'thief',    day:20, sel:null,          text:'🦹 今天有小偷！檯面上的金幣沒收會被偷，看到他就點他嚇跑' },
+  { key:'influencer', day:25, sel:null,        text:'📸 今天會來美食網紅！全部做完美就能被推薦' },
+  { key:'judge',    day:30, sel:null,          text:'🧑‍⚖️ 評審來了！他會連續點 5 杯，每杯都要做好' }
 ];
 function showFeatureTip(){
   if(G.phase!=='playing' || G.tutorial) return;
@@ -4465,7 +4475,7 @@ function countUp(el, target, prefix, suffix){
 function showSettlement(goalDone){
   const met = G.targetMet !== false;
   const ratio = G.targetIncome>0 ? G.todayIncome/G.targetIncome : 0;
-  const starN = !met ? 0 : ratio>=1.9 ? 3 : ratio>=1.4 ? 2 : 1;
+  const starN = !met ? 0 : (ratio>=1.9 && !G.todayAngry) ? 3 : ratio>=1.4 ? 2 : 1;
   G.dayStars = starN;
   if(met){ save.dayStars = save.dayStars || {}; if((save.dayStars[G.day]||0) < starN) save.dayStars[G.day] = starN; persist(); }
   document.querySelector('#settleOverlay h2').innerHTML =
@@ -4767,6 +4777,10 @@ function loop(ts){
       G.todayAngry++; G.streak = 0; renderCombo(); ayaoReact('sad');
       addPopularity(-4); SFX.angry(); vibrate(70);
       floatText(cust.el, '等太久了！', '#E8432E', 24);
+      { const pen = Math.min(40, 8 + Math.floor(G.day*1.5));          // 客人氣走：扣今天收入和金幣
+        const real = Math.min(pen, Math.max(0, G.todayIncome));
+        G.todayIncome -= real; save.coins = Math.max(0, save.coins - pen);
+        setTimeout(()=>floatText(cust.el, '客人氣走 -$'+pen, '#E8432E', 22), 350); renderHUD(); }
       customerLeave(cust, 'angry');
     }
   });
