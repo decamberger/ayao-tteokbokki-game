@@ -1254,6 +1254,8 @@ html body #fryer,html body #basket{translate:-26px 0}
 html body.lay2x2 #kimchiStation,html body #kimchiStation{left:calc(930px + var(--ex)*.9208)!important;right:auto!important;top:calc(308px + var(--ey))!important;flex-direction:column!important;align-items:center!important;width:70px!important;height:auto!important;gap:2px!important;transform:scale(.92);transform-origin:top left;z-index:9!important}
 html body #kimchiDish{left:calc(932px + var(--ex)*.9208)!important;right:auto!important;top:calc(392px + var(--ey))!important}
 html body #kimchiStation #kimchiDishStack{margin-top:26px!important}
+/* v35: 生年糕袋/醬汁桶疊在鍋子上面，整個袋子都點得到 */
+html body #rawBag,html body #sauceBucket{z-index:13!important}
 </style>
 
 </head>
@@ -2068,7 +2070,7 @@ document.addEventListener('DOMContentLoaded', ()=>{
   });
 });
 /* ---------------- 自動更新：發現新版就換新（遊玩中等到休息畫面才換）---------------- */
-const BUILD_ID = '20261213172946';
+const BUILD_ID = '20261213173218';
 let updateReady = false;
 async function checkUpdate(){
   try{
