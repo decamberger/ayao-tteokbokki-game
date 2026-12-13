@@ -1971,7 +1971,7 @@ document.addEventListener('DOMContentLoaded', ()=>{
   });
 });
 /* ---------------- 自動更新：發現新版就換新（遊玩中等到休息畫面才換）---------------- */
-const BUILD_ID = '20261213130210';
+const BUILD_ID = '20261213130438';
 let updateReady = false;
 async function checkUpdate(){
   try{
@@ -4777,7 +4777,7 @@ function loop(ts){
       G.todayAngry++; G.streak = 0; renderCombo(); ayaoReact('sad');
       addPopularity(-4); SFX.angry(); vibrate(70);
       floatText(cust.el, '等太久了！', '#E8432E', 24);
-      { const pen = Math.min(40, 8 + Math.floor(G.day*1.5));          // 客人氣走：扣今天收入和金幣
+      { const pen = 15;          // 客人氣走：扣今天收入和金幣
         const real = Math.min(pen, Math.max(0, G.todayIncome));
         G.todayIncome -= real; save.coins = Math.max(0, save.coins - pen);
         setTimeout(()=>floatText(cust.el, '客人氣走 -$'+pen, '#E8432E', 22), 350); renderHUD(); }
