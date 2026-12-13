@@ -1281,6 +1281,11 @@ html body #feedbackBtn{position:absolute;left:112px;bottom:36px;z-index:5;font-s
 html body #tipBanner{top:40px!important;font-size:15px!important;padding:4px 16px!important;border-width:3px!important;border-radius:14px!important}
 html body #oven .oven-win{gap:2px!important;padding:0 2px}
 html body #oven .oven-win .food{flex:1 1 0!important;min-width:0!important;max-width:34px!important;width:auto!important;height:34px!important}
+html body.lay2x2 #kimchiStation,html body #kimchiStation{transform:scale(var(--ks,.92))!important}
+html body.kim-narrow #kimchiStation{left:870px!important;top:calc(256px + var(--ey))!important;flex-direction:row!important;align-items:flex-end!important;width:auto!important;gap:6px!important;transform:scale(.88)!important}
+html body.kim-narrow #kimchiStation #kimchiDishStack{margin-top:0!important}
+html body.kim-narrow #kimchiStation .kimchi-tag{display:none!important}
+html body.kim-narrow #kimchiDish{left:802px!important;top:calc(252px + var(--ey))!important}
 </style>
 
 </head>
@@ -1579,6 +1584,10 @@ function fitStage(force){
   stage.style.setProperty('--sideR', Math.max(0, sideR) + 'px');
   stage.classList.toggle('side-l', sideL >= 56);
   stage.classList.toggle('side-r', sideR >= 56);
+  // 泡菜區：窄一點的畫面（16:9、4:3、電腦視窗）右邊放不下，依剩餘寬度縮小，確保整組在畫面內、點得到
+  const kimRoom = w - ox - 12 - 930;
+  document.body.classList.toggle('kim-narrow', kimRoom < 60);   // 右邊放不下：改成橫排，放到飲料盤上方的空位
+  stage.style.setProperty('--ks', Math.max(.8, Math.min(.92, kimRoom / 70)).toFixed(3));
   $('#rotateOverlay').classList.toggle('show', vh > vw);
 }
 function scheduleFit(){ clearTimeout(_fitTimer); _fitTimer = setTimeout(()=>fitStage(), 300); } // 等 iPhone Safari 工具列伸縮動畫結束、高度穩定才套用，避免跟著抖
@@ -2139,7 +2148,7 @@ document.addEventListener('DOMContentLoaded', ()=>{
   });
 });
 /* ---------------- 自動更新：發現新版就換新（遊玩中等到休息畫面才換）---------------- */
-const BUILD_ID = '20261213192224';
+const BUILD_ID = '20261213192906';
 let updateReady = false;
 async function checkUpdate(){
   try{
@@ -4701,9 +4710,9 @@ function hideOverlays(){
 }
 function teaserHTML(day){
   const nextSp = [CONFIG.unlocks.delivery, CONFIG.unlocks.grandma, CONFIG.unlocks.thief, CONFIG.unlocks.influencer, CONFIG.unlocks.judge].find(d=>d>=day) || CONFIG.unlocks.judge;
-  const left = Math.max(1, nextSp - day);
+  const left = Math.max(0, nextSp - day);
   return `<svg viewBox="0 0 80 96" style="width:74px;height:86px;opacity:.85"><path d="M16 96 q-2 -40 16 -50 q-8 -34 8 -42 q16 8 8 42 q18 10 16 50 Z" fill="#2E2A55"/><text x="40" y="52" text-anchor="middle" font-size="30" font-weight="900" fill="#FFF6E5">?</text></svg>
-    <div style="font-size:14px;background:#fff;border:2.5px solid var(--brown);border-radius:11px;padding:1px 4px;margin-top:-8px;position:relative">特別客人還有 ${left} 天</div>`;
+    <div style="font-size:14px;background:#fff;border:2.5px solid var(--brown);border-radius:11px;padding:1px 4px;margin-top:-8px;position:relative">${left===0 ? '特別客人今天會來' : '特別客人還有 '+left+' 天'}</div>`;
 }
 const FEATURE_TIPS = [
   { key:'multiCup', day:2, sel:null, text:'💡 客人點多杯時，哪杯先做好就先送哪杯；送出一杯，耐心會恢復 ♥' },
