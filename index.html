@@ -1604,6 +1604,23 @@ function fitStage(force,hard){
   stage.style.setProperty('--ks', Math.max(.8, Math.min(.92, kimRoom / 70)).toFixed(3));
   $('#rotateOverlay').classList.toggle('show', vh > vw);
 }
+// 手機瀏覽器（Safari/Chrome 網頁）會因為網址列、手勢或縮放把「可視區」平移，造成整個畫面被推上去或一直跳：
+// 一發現可視區有位移就把頁面捲回 0，並把整個遊戲外框跟著可視區對齊
+function pinView(){
+  try{
+    if(window.scrollX || window.scrollY) scrollTo(0,0);
+    const de = document.scrollingElement; if(de && (de.scrollTop||de.scrollLeft)){ de.scrollTop=0; de.scrollLeft=0; }
+    const vv = window.visualViewport, w = $('#wrap'); if(!w) return;
+    const ox = vv ? Math.round(vv.offsetLeft) : 0, oy = vv ? Math.round(vv.offsetTop) : 0;
+    const t = (ox||oy) ? 'translate('+ox+'px,'+oy+'px)' : '';
+    if(w._pinT !== t){ w._pinT = t; w.style.transform = t; }
+  }catch(e){}
+}
+addEventListener('scroll', pinView, {passive:true});
+if(window.visualViewport){ visualViewport.addEventListener('scroll', pinView); visualViewport.addEventListener('resize', pinView); }
+document.addEventListener('touchmove', e=>{ if(e.touches && e.touches.length>1) e.preventDefault(); }, {passive:false});
+document.addEventListener('gesturestart', e=>e.preventDefault());
+setInterval(pinView, 400);
 function scheduleFit(){ clearTimeout(_fitTimer); _fitTimer = setTimeout(()=>fitStage(), 300); } // 等 iPhone Safari 工具列伸縮動畫結束、高度穩定才套用，避免跟著抖
 addEventListener('resize', scheduleFit);
 [100,300,700,1500,3000].forEach(t=>setTimeout(()=>fitStage(true),t));
@@ -2167,7 +2184,7 @@ document.addEventListener('DOMContentLoaded', ()=>{
   });
 });
 /* ---------------- 自動更新：發現新版就換新（遊玩中等到休息畫面才換）---------------- */
-const BUILD_ID = '20261213205251';
+const BUILD_ID = '20261213205423';
 let updateReady = false;
 async function checkUpdate(){
   try{
