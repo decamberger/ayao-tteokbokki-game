@@ -84,7 +84,7 @@ const CONFIG = {
   stirWindow: 3.5,                            // 翻炒提示後 2.5 秒內可點，沒翻燒焦進度 +1 格
   scorchMax: 3,                               // 燒焦進度滿 3 格直接燒焦
   scorchTimePenalty: 1.5,                       // 每漏翻炒一次，熟度計時再快進 1 秒
-  frySeconds: 5.5, frySecondsFast: 3.8, frySecondsFast2: 2.6,         // 快速炸鍋 2.5 秒
+  frySeconds: 5.5, frySecondsFast: 3.6, frySecondsFast2: 1.8,         // 快速炸鍋 2.5 秒
   burnAfterSeconds: 7,                        // 炸好後 6 秒沒撈就焦
   fryBatch: 4, fryBatchUpgraded: 8,           // 雙槽炸鍋一次 8 顆
   cheeseMeltSeconds: 4.5, cheeseBurnAfterSeconds: 6,
@@ -114,7 +114,7 @@ const CONFIG = {
   upgrades: {
     bigPot:      { name:'大湯鍋',     icon:'🍲', desc:'年糕鍋一鍋煮 10 份', price:720 },
     doubleFryer: { name:'雙槽炸鍋',   icon:'🍳', desc:'一次炸 8 顆餃子',   price:1080, unlockDay:3 },
-    fastFryer:   { name:'快速炸鍋',   icon:'🔥', desc:'餃子炸得更快（3.8 秒）',   price:1350, unlockDay:5 },
+    fastFryer:   { name:'快速炸鍋',   icon:'🔥', desc:'餃子炸得更快（3.6 秒）',   price:1350, unlockDay:5 },
     bigTray:     { name:'加大料盤',   icon:'🧺', desc:'料盤裝 8 份',       price:900 },
     autoRefill:  { name:'自動補料箱', icon:'📦', desc:'魚板辣醬自動補',    price:1800, unlockDay:8 },
     autoCollect: { name:'自動收錢',   icon:'🧲', desc:'硬幣自己飛進金幣',  price:1620, unlockDay:5 },
@@ -135,16 +135,16 @@ const CONFIG = {
     premSauce2:  { name:'秘傳辣醬',   icon:'🔥', desc:'辣醬再升級，每杯再 +$2',    price:1710, unlockDay:5, requires:'premSauce1' },
     // —— 設備升級：越高級煮越快 ——
     fastPot1:    { name:'銅鍋',       icon:'🥘', desc:'年糕煮到剛好快 20%',        price:1080, unlockDay:3 },
-    fastPot2:    { name:'黃金鍋',     icon:'👑', desc:'年糕煮到剛好再快 20%',      price:2520, unlockDay:12, requires:'fastPot1' },
+    fastPot2:    { name:'黃金鍋',     icon:'👑', desc:'年糕煮到剛好再快（約 3 秒）',      price:2520, unlockDay:12, requires:'fastPot1' },
     // —— 進階等級：一階一階慢慢買，價格往上爬 ——
     bigTray2:    { name:'超大料盤',   icon:'🧺', desc:'料盤裝 11 份',        price:1530, unlockDay:5,  requires:'bigTray' },
     tipJar2:     { name:'金色小費罐', icon:'🫙', desc:'小費再 +20%',         price:1350, unlockDay:4,  requires:'tipJar' },
     tipJar3:     { name:'鑽石小費罐', icon:'💎', desc:'小費再 +20%',         price:2430, unlockDay:9,  requires:'tipJar2' },
     radio2:      { name:'立體聲收音機', icon:'🎶', desc:'客人耐心再慢 20%',  price:1800, unlockDay:6,  requires:'radio' },
     bigPot2:     { name:'特大湯鍋',   icon:'🍲', desc:'年糕鍋一鍋煮 14 份',  price:1620, unlockDay:6,  requires:'bigPot' },
-    fastFryer2:  { name:'極速炸鍋',   icon:'⚡', desc:'餃子 2.6 秒炸好',     price:2025, unlockDay:8,  requires:'fastFryer' },
+    fastFryer2:  { name:'極速炸鍋',   icon:'⚡', desc:'餃子 1.8 秒就好',     price:2025, unlockDay:8,  requires:'fastFryer' },
     apron2:      { name:'金牌圍裙',   icon:'🏅', desc:'完美連擊每杯 +$12',   price:3150, unlockDay:10, requires:'apron' },
-    fastPot3:    { name:'鑽石鍋',     icon:'💠', desc:'年糕煮到剛好再快 20%', price:3600, unlockDay:16, requires:'fastPot2' },
+    fastPot3:    { name:'鑽石鍋',     icon:'💠', desc:'年糕只要約 2.2 秒就剛好', price:3600, unlockDay:16, requires:'fastPot2' },
     luckyCat2:   { name:'黃金招財貓', icon:'😺', desc:'每天開店再送 $40',    price:4500, unlockDay:20, requires:'luckyCat' }
   },
   kimchiJarCap: 5, kimchiJarCapUpgraded: 10, kimchiExtraTip: 6,
@@ -1950,7 +1950,7 @@ document.addEventListener('DOMContentLoaded', ()=>{
   });
 });
 /* ---------------- 自動更新：發現新版就換新（遊玩中等到休息畫面才換）---------------- */
-const BUILD_ID = '20261213123658';
+const BUILD_ID = '20261213123716';
 let updateReady = false;
 async function checkUpdate(){
   try{
@@ -2317,7 +2317,7 @@ const trayCap = () => Math.max(hasUp('bigTray2') ? 11 : hasUp('bigTray') ? CONFI
 const finishedCap = () => asmCap();
 const asmCap = () => 2 + (hasUp('slot3')?1:0) + (hasUp('slot4')?1:0);
 const tierLv = n => hasUp(n+'3') ? 3 : hasUp(n+'2') ? 2 : hasUp(n+'1') ? 1 : 0;
-const potHead = () => CONFIG.potGreenAt * (tierLv('fastPot')*0.2);   // 鍋子升級：直接少煮這段時間
+const potHead = () => CONFIG.potGreenAt * [0,0.2,0.42,0.72][tierLv('fastPot')];   // 鍋子升級：直接少煮這段時間
 const fryTime = () => hasUp('fastFryer2') ? CONFIG.frySecondsFast2 : hasUp('fastFryer') ? CONFIG.frySecondsFast : CONFIG.frySeconds;
 const fryBatchSize = () => hasUp('doubleFryer') ? CONFIG.fryBatchUpgraded : CONFIG.fryBatch;
 const potBatchSize = () => hasUp('bigPot2') ? 14 : hasUp('bigPot') ? CONFIG.potBatchUpgraded : CONFIG.potBatch;
