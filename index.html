@@ -1051,8 +1051,8 @@ html body.lay2x2 #asm4{left:648px!important;top:calc(402px + var(--ey))!importan
 html body.lay2x2 .finished-slot.slot1{left:752px!important}
 html body.lay2x2 .finished-slot.slot2{left:832px!important}
 html body.lay2x2 #fryer{left:770px!important;top:calc(300px + var(--ey))!important}
-html body.lay2x2 #rawBag{left:14px!important;top:calc(452px + var(--ey))!important;width:84px!important;height:84px!important}
-html body.lay2x2 #sauceBucket{left:122px!important;top:calc(452px + var(--ey))!important;width:84px!important;height:84px!important}
+html body.lay2x2 #rawBag{left:14px!important;top:calc(420px + var(--ey))!important;width:84px!important;height:84px!important}
+html body.lay2x2 #sauceBucket{left:122px!important;top:calc(420px + var(--ey))!important;width:84px!important;height:84px!important}
 html body.lay2x2 #stirPrompt{left:104px!important;top:calc(218px + var(--ey))!important;width:86px!important;height:86px!important}
 html body.lay2x2 #stirPrompt svg{width:38px;height:38px}
 
@@ -1088,8 +1088,8 @@ html body.lay2x2 #oven{left:752px!important;top:calc(452px + var(--ey))!importan
 html body.lay2x2 #drinkSpot{left:824px!important;top:calc(438px + var(--ey))!important;transform:scale(.7);transform-origin:0 0}
 html body.lay2x2 #fridge{left:872px!important;top:calc(448px + var(--ey))!important;width:76px!important;height:80px!important}
 html body.lay2x2 #kimchiStation{left:790px!important;top:calc(150px + var(--ey))!important}
-html body.lay-late #rawBag{left:-2px!important;top:calc(462px + var(--ey))!important;transform:scale(.7);transform-origin:0 0}
-html body.lay-late #sauceBucket{left:52px!important;top:calc(466px + var(--ey))!important;transform:scale(.7);transform-origin:0 0}
+html body.lay-late #rawBag{left:-2px!important;top:calc(432px + var(--ey))!important;transform:scale(.7);transform-origin:0 0}
+html body.lay-late #sauceBucket{left:52px!important;top:calc(436px + var(--ey))!important;transform:scale(.7);transform-origin:0 0}
 html body.lay-late #eggPlate{left:108px!important;top:calc(452px + var(--ey))!important;transform:scale(.68);transform-origin:0 0}
 html body.lay-late #noodlePot{left:164px!important;top:calc(450px + var(--ey))!important;transform:scale(.66);transform-origin:0 0}
 
@@ -1117,6 +1117,9 @@ html body .customer.bubble-right.arrived .bubble:has(.cup-group + .cup-group){to
 /* ===== v17: 點餐泡泡不被小胖擋住 ===== */
 #content>#customers,#customers{z-index:7!important}
 #xiaopang{display:none!important}
+
+/* ===== v21: 教學結束後，設備／料盤上的文字標籤全部隱藏 ===== */
+body.no-labels .obj-label, body.no-labels .mat-label{display:none!important}
 </style>
 
 </head>
@@ -1811,8 +1814,10 @@ try{ if(navigator.storage && navigator.storage.persist) navigator.storage.persis
 addEventListener('pagehide', persist);
 document.addEventListener('visibilitychange', ()=>{ if(document.hidden) persist(); });
 
+
+setInterval(()=>{ try{ document.body.classList.toggle('no-labels', !G.tutorial); }catch(e){} }, 250);
 /* ---------------- 自動更新：發現新版就換新（遊玩中等到休息畫面才換）---------------- */
-const BUILD_ID = '20261213113853';
+const BUILD_ID = '20261213115058';
 let updateReady = false;
 async function checkUpdate(){
   try{
