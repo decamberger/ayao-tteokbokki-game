@@ -2020,7 +2020,7 @@ document.addEventListener('DOMContentLoaded', ()=>{
   });
 });
 /* ---------------- 自動更新：發現新版就換新（遊玩中等到休息畫面才換）---------------- */
-const BUILD_ID = '20261213143616';
+const BUILD_ID = '20261213144049';
 let updateReady = false;
 async function checkUpdate(){
   try{
@@ -2055,8 +2055,8 @@ const DRINKS = {
   banana:{ name:'香蕉牛奶', price:CONFIG.prices.bananaMilk },
   soda:{ name:'汽水', price:CONFIG.prices.soda }
 };
-const SLOT_X = [260, 493, 725];            // 3 位客人位置
-const SLOT_X4 = [260, 493, 725, 725];      // 霓虹燈 4 位客人位置
+const SLOT_X = [262, 508, 748];            // 3 位客人位置
+const SLOT_X4 = [262, 508, 748, 748];      // 霓虹燈 4 位客人位置
 const finX = () => document.body.classList.contains('lay2x2') ? [752,832] : (document.body.classList.contains('no-prep') ? [672,752] : [712,790]);
 
 /* ---- difficulty curve (CONFIG.difficulty): harder every day ---- */
@@ -4075,13 +4075,24 @@ function checkAchievements(){
 /* 訂單泡泡：固定框（寬 108 / 高 142 視窗像素），內容太長就等比縮小，絕不超出自己的格子 */
 function fitBubbles(){
   if(!G || G.phase!=='playing') return;
+  const _s=document.querySelector('#stage').getBoundingClientRect(); const stgL=_s.left, stgK=_s.width/874;
   G.customers.forEach(c=>{
     if(!c.el || !c.arrived || c.leaving) return;
     const b = c.el.querySelector('.bubble'); if(!b) return;
     const cr = c.el.getBoundingClientRect(); if(!cr.width) return;
     const k = cr.width / c.el.offsetWidth;
     const natW = b.offsetWidth * k, natH = b.offsetHeight * k;
-    let sc = Math.min(1, 106/natW, 128/natH);
+    const brr = b.getBoundingClientRect();
+    const cardRight = cr.left + (cr.width/c.el.offsetWidth) * (c.el.offsetWidth - 142);
+    let leftLimit = stgL + 192*stgK;           // Ayao's right edge
+    G.customers.forEach(o=>{
+      if(o===c || !o.el || !o.arrived || o.leaving) return;
+      const av = o.el.querySelector('.cust-avatar, .regular-avatar'); if(!av) return;
+      const ar = av.getBoundingClientRect();
+      if(ar.right <= cardRight + 2 && ar.right > leftLimit) leftLimit = ar.right;
+    });
+    const availW = Math.max(46, cardRight - leftLimit - 2);
+    let sc = Math.min(1, Math.min(106, availW)/natW, 128/natH);
     sc = Math.max(.4, Math.round(sc*100)/100);
     b.style.setProperty('transform-origin','right top','important');
     b.style.setProperty('transform','scale('+sc+')','important');
