@@ -1191,6 +1191,10 @@ html body .tip-arrow.below{transform:translate(-50%,0);flex-direction:column-rev
 html body .tip-arrow b{background:#FFD23C;color:#2E2A55;border:2.5px solid #2E2A55;border-radius:11px;padding:1px 9px;font-size:15px;white-space:nowrap}
 html body .tip-arrow i{font-style:normal;font-size:26px;line-height:1}
 @keyframes tipBob{from{margin-top:0}to{margin-top:-8px}}
+
+html body #kimchiJar{overflow:visible}
+html body #kimchiJar::before{content:"";position:absolute;left:-30px;right:-6px;top:-14px;bottom:-14px;background:transparent;pointer-events:auto;z-index:0}
+html body #kimchiJar>*{position:relative;z-index:1}
 </style>
 
 </head>
@@ -1982,7 +1986,7 @@ document.addEventListener('DOMContentLoaded', ()=>{
   });
 });
 /* ---------------- 自動更新：發現新版就換新（遊玩中等到休息畫面才換）---------------- */
-const BUILD_ID = '20261213132321';
+const BUILD_ID = '20261213132437';
 let updateReady = false;
 async function checkUpdate(){
   try{
