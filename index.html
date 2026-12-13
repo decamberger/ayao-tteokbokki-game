@@ -2070,7 +2070,7 @@ document.addEventListener('DOMContentLoaded', ()=>{
   });
 });
 /* ---------------- 自動更新：發現新版就換新（遊玩中等到休息畫面才換）---------------- */
-const BUILD_ID = '20261213173218';
+const BUILD_ID = '20261213174521';
 let updateReady = false;
 async function checkUpdate(){
   try{
@@ -3651,6 +3651,7 @@ function spawnCustomer(special, regular, opts){
   el.style.opacity = '0';
   $('#customers').appendChild(el);
   G.customers.push(cust);
+  G._lastArrive = G.dayTotal - G.timeLeft;   // 記錄上一位客人進場時間（錯開進場用）
   requestAnimationFrame(()=>requestAnimationFrame(()=>{
     el.style.transform = 'translateX(0)'; el.style.opacity = '1';
   }));
@@ -4930,12 +4931,14 @@ function loop(ts){
   const inPeak = G.peakUntil && elapsed < G.peakUntil;
   // spawning (interval shrinks every day, see CONFIG.difficulty)
   const tutGate = !G.tutorial || G.tutorial.step >= TUT_STEPS.length - 2;
-  if(G.timeLeft>0 && tutGate && G.customers.length < maxCust()){
+  // 客人錯開進場：任兩位之間至少隔 arriveGap 秒（尖峰縮短），不會兩三個同時走進來
+  const arriveGap = inPeak ? 1.5 : 4.5;
+  const arriveOK = (elapsed - (G._lastArrive==null ? -99 : G._lastArrive)) >= arriveGap;
+  if(G.timeLeft>0 && tutGate && G.customers.length < maxCust() && arriveOK){
     // 沒客人就馬上來；前 1–2 組之後，一次來好幾組
     if(G.customers.length===0 && G.spawnTimer>1.2) G.spawnTimer = 1.2;
     G.spawnTimer -= dt;
     if(G.spawnTimer<=0){
-      if(G.servedToday>=2 && G.customers.length < maxCust()-1 && Math.random()<0.5){ spawnCustomer(null); }
       if(G.day===CONFIG.unlocks.judge && !G.specialSpawned.judge && !save.endless){
         G.specialSpawned.judge = true;
         spawnCustomer('judge');
@@ -4943,6 +4946,8 @@ function loop(ts){
       G.spawnTimer = inPeak
         ? rand(D.peakSpawn[0], D.peakSpawn[1])
         : rand(curDiff().spawnMin, curDiff().spawnMax) * spawnFactor();
+      // 店裡還沒坐滿就別等太久：最多 6 秒內補下一位，保證有客人持續進來
+      if(G.customers.length < maxCust()) G.spawnTimer = Math.min(Math.max(G.spawnTimer, arriveGap), 6);
     }
   }
   // special guests
@@ -4952,7 +4957,7 @@ function loop(ts){
     ['influencer', CONFIG.unlocks.influencer, 18]
   ];
   specials.forEach(([kind, day, at])=>{
-    if(G.day===day && elapsed>=at && !G.specialSpawned[kind] && freeSlot()>=0){
+    if(G.day===day && elapsed>=at && !G.specialSpawned[kind] && freeSlot()>=0 && arriveOK){
       G.specialSpawned[kind] = true;
       spawnCustomer(kind);
     }
@@ -4960,7 +4965,7 @@ function loop(ts){
   // regulars: 1-2 of them drop by every day from day 2
   (G.regularPlan||[]).forEach(plan=>{
     if(plan.spawned || elapsed < plan.at || !tutGate) return;
-    if(freeSlot()<0) return;
+    if(freeSlot()<0 || !arriveOK) return;
     if(G.customers.some(c=>c.regular===plan.key && !c.leaving)) return;
     if(spawnCustomer(null, plan.key)) plan.spawned = true;
   });
