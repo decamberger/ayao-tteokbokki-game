@@ -1266,6 +1266,13 @@ html body #asm1,html body #asm2{z-index:12!important}
 html body #updateBtn{left:36px!important;bottom:36px!important}
 html body #titleTeaser{top:46px!important;bottom:auto!important;right:34px!important;transform:scale(.8);transform-origin:top right}
 html body #titleMeta{white-space:nowrap!important;font-size:14px!important;letter-spacing:0!important}
+/* v38: 標題畫面乾淨版：不顯示天數/金幣/人氣；logo 與文字不要陰影（按鈕保留） */
+html body #titleMeta{display:none!important}
+html body .title-logo img{filter:none!important}
+html body #titleOverlay :not(.menu-btn){text-shadow:none!important}
+html body #titleOverlay .title-logo,html body #titleOverlay .title-logo *{filter:none!important;text-shadow:none!important;box-shadow:none!important}
+html body #titleOverlay .menu-btns>div{width:100%;gap:6px!important}
+html body #titleOverlay .menu-btns>div .menu-btn{flex:1 1 0!important;width:auto!important;min-width:0;white-space:nowrap!important;font-size:15px!important;padding:0 2px!important;letter-spacing:0!important;height:38px!important;line-height:34px!important;border-radius:19px!important}
 </style>
 
 </head>
@@ -1417,11 +1424,11 @@ html body #titleMeta{white-space:nowrap!important;font-size:14px!important;lette
         <div class="rest-meta" id="titleMeta"></div>
         <div class="menu-btns">
           <button class="menu-btn" id="titleStart">開始營業</button>
-          <button class="menu-btn alt" id="titleShop">🛒 商店</button>
-          <div style="display:flex;gap:11px">
-            <button class="menu-btn alt" id="titleSettings" style="width:96px;font-size:19px;letter-spacing:1px;padding-left:0;padding-right:0">設定</button>
-            <button class="menu-btn alt" id="titleAch" style="width:96px;font-size:19px;letter-spacing:1px;padding-left:0;padding-right:0">🏆 成就</button>
-            <button class="menu-btn alt" id="titleLevels" style="width:96px;font-size:19px;letter-spacing:1px;padding-left:0;padding-right:0">🗺 選關</button>
+          <div style="display:flex;gap:8px">
+            <button class="menu-btn alt" id="titleShop" style="width:78px;font-size:17px;letter-spacing:0;padding-left:0;padding-right:0">🛒 商店</button>
+            <button class="menu-btn alt" id="titleSettings" style="width:78px;font-size:17px;letter-spacing:0;padding-left:0;padding-right:0">設定</button>
+            <button class="menu-btn alt" id="titleAch" style="width:78px;font-size:17px;letter-spacing:0;padding-left:0;padding-right:0">🏆 成就</button>
+            <button class="menu-btn alt" id="titleLevels" style="width:78px;font-size:17px;letter-spacing:0;padding-left:0;padding-right:0">🗺 選關</button>
           </div>
         </div>
       </div>
@@ -2086,7 +2093,7 @@ document.addEventListener('DOMContentLoaded', ()=>{
   });
 });
 /* ---------------- 自動更新：發現新版就換新（遊玩中等到休息畫面才換）---------------- */
-const BUILD_ID = '20261213180927';
+const BUILD_ID = '20261213181033';
 let updateReady = false;
 async function checkUpdate(){
   try{
