@@ -1995,7 +1995,7 @@ document.addEventListener('DOMContentLoaded', ()=>{
   });
 });
 /* ---------------- 自動更新：發現新版就換新（遊玩中等到休息畫面才換）---------------- */
-const BUILD_ID = '20261213134452';
+const BUILD_ID = '20261213134904';
 let updateReady = false;
 async function checkUpdate(){
   try{
@@ -4036,6 +4036,27 @@ function checkAchievements(){
   if(G.day>=30) unlockAch('reach30');
 }
 
+
+/* 訂單泡泡自動縮放：永遠不超過自己的位置，不蓋到旁邊的客人和泡菜甕 */
+function fitBubbles(){
+  if(!G || G.phase!=='playing') return;
+  const list = G.customers.filter(c=>c.el && c.arrived && !c.leaving);
+  list.forEach(c=>{
+    const b = c.el.querySelector('.bubble'); if(!b) return;
+    const cr = c.el.getBoundingClientRect(); if(!cr.width) return;
+    const k = cr.width / c.el.offsetWidth;
+    const natW = b.offsetWidth * k, natH = b.offsetHeight * k;
+    const left = cr.x + b.offsetLeft * k;
+    let limit = 770;                                  // 最右邊那位：不超過泡菜甕
+    list.forEach(o=>{ if(o!==c){ const r=o.el.getBoundingClientRect(); if(r.x>cr.x+20) limit=Math.min(limit, r.x+38); } });
+    const availW = limit - left - 4, availH = 142;
+    let sc = Math.min(1, availW/natW, availH/natH);
+    sc = Math.max(.5, Math.round(sc*100)/100);
+    b.style.setProperty('transform-origin','left top','important');
+    b.style.setProperty('transform','scale('+sc+')','important');
+  });
+}
+setInterval(fitBubbles, 350);
 /* ---------------- tutorial (day 1) ---------------- */
 let TUT_STEPS = [];
 function tutSteps(){
