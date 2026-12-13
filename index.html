@@ -1201,6 +1201,9 @@ html body #kimchiDish{z-index:41!important}
 
 html body .customer[data-last="1"].bubble-right .bubble{left:52px!important}
 html body .customer[data-last="1"].bubble-right.arrived .bubble:has(.cup-group + .cup-group){transform:scale(.58)!important}
+
+html body #kimchiJar{flex:0 0 48px!important;width:48px!important;min-width:48px!important}
+html body #kimchiDishStack{flex:0 0 38px!important;width:38px!important}
 </style>
 
 </head>
@@ -1992,7 +1995,7 @@ document.addEventListener('DOMContentLoaded', ()=>{
   });
 });
 /* ---------------- 自動更新：發現新版就換新（遊玩中等到休息畫面才換）---------------- */
-const BUILD_ID = '20261213133101';
+const BUILD_ID = '20261213134452';
 let updateReady = false;
 async function checkUpdate(){
   try{
