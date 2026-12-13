@@ -1906,9 +1906,45 @@ function ayaoSVG(){
 
 /* ---------------- audio: synthesized SFX + theme music ---------------- */
 let audioCtx = null, sfxGain = null;
-const music = new Audio(CONFIG.musicSrc);
-music.loop = true; music.volume = CONFIG.musicVolume; music.preload = 'auto';
-music.addEventListener('error', () => {}, true);
+/* 背景音樂改用 WebAudio 播放（不是 <audio> 標籤）：
+   iPhone 對 <audio> 會在動態島 / 鎖定畫面顯示「正在播放音樂」，用 WebAudio 就不會。
+   對外介面維持跟 Audio 一樣：music.volume / music.paused / music.play() / music.pause() */
+const music = {
+  _vol: CONFIG.musicVolume, _buf: null, _src: null, _gain: null, _loading: false, paused: true,
+  get volume(){ return this._vol; },
+  set volume(v){ this._vol = v; if(this._gain) this._gain.gain.value = v; },
+  _load(){
+    if(this._buf || this._loading || !audioCtx) return;
+    this._loading = true;
+    try{
+      const b64 = CONFIG.musicSrc.split(',')[1], bin = atob(b64), u8 = new Uint8Array(bin.length);
+      for(let i=0;i<bin.length;i++) u8[i] = bin.charCodeAt(i);
+      const done = buf => { this._buf = buf; this._loading = false; if(!this.paused) this._start(); };
+      const fail = () => { this._loading = false; };
+      const p = audioCtx.decodeAudioData(u8.buffer, done, fail);
+      if(p && p.catch) p.catch(fail);
+    }catch(e){ this._loading = false; }
+  },
+  _start(){
+    if(!audioCtx || !this._buf || this._src) return;
+    try{
+      this._gain = this._gain || audioCtx.createGain();
+      this._gain.gain.value = this._vol; this._gain.connect(audioCtx.destination);
+      const src = audioCtx.createBufferSource();
+      src.buffer = this._buf; src.loop = true; src.connect(this._gain); src.start(0);
+      this._src = src;
+    }catch(e){}
+  },
+  play(){
+    this.paused = false; ensureAudio();
+    if(this._buf) this._start(); else this._load();
+    return Promise.resolve();
+  },
+  pause(){
+    this.paused = true;
+    if(this._src){ try{ this._src.stop(); }catch(e){} try{ this._src.disconnect(); }catch(e){} this._src = null; }
+  }
+};
 
 function ensureAudio(){
   if(!audioCtx){
@@ -2097,7 +2133,7 @@ document.addEventListener('DOMContentLoaded', ()=>{
   });
 });
 /* ---------------- 自動更新：發現新版就換新（遊玩中等到休息畫面才換）---------------- */
-const BUILD_ID = '20261213181433';
+const BUILD_ID = '20261213181706';
 let updateReady = false;
 async function checkUpdate(){
   try{
