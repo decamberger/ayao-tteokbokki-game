@@ -1982,7 +1982,7 @@ document.addEventListener('DOMContentLoaded', ()=>{
   });
 });
 /* ---------------- 自動更新：發現新版就換新（遊玩中等到休息畫面才換）---------------- */
-const BUILD_ID = '20261213132113';
+const BUILD_ID = '20261213132321';
 let updateReady = false;
 async function checkUpdate(){
   try{
@@ -3586,12 +3586,12 @@ function cupGroupHTML(cup, i, cust){
   const done = i < cust.served, current = i === cust.served;
   const showSpice = G.day >= CONFIG.unlocks.spice;
   const minis = [0,1,2,3,4,5,6]
-    .filter(t=>cup.target[t]>0 && !(t===2 && showSpice))
+    .filter(t=>cup.target[t]>0)
     .map(t=>`<div class="mini">${foodSVG(t)}${cup.target[t]>1?`<span class="x2">×${cup.target[t]}</span>`:''}</div>`)
     .join('');
   const spiceChip = !showSpice ? ''
     : cup.spice>0
-      ? `<div class="spice-chip">${'🌶'.repeat(cup.spice)} ${['','小辣','中辣','大辣'][cup.spice]}</div>`
+      ? `<div class="spice-chip">${'🌶'.repeat(cup.spice)} ${['','小辣','中辣','大辣'][cup.spice]} = 辣椒×${cup.spice}</div>`
       : `<div class="spice-chip none">🚫🌶 不要辣</div>`;
   return `<div class="cup-group ${done?'done':''} ${current?'current':''}">
     <div class="cup-head"><div class="order-cup">${orderCupSVG()}</div><span>第${i+1}杯</span></div>
