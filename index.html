@@ -1228,7 +1228,8 @@ html body .customer.bubble-left .bubble{padding-right:30px!important}
 html body .customer.bubble-left .patience{left:auto!important;pointer-events:none;z-index:12!important}
 html body .bubble .cup-head{display:none!important}
 html body .customer.bubble-left .bubble{top:-4px!important}
-html body .regular-avatar,html body .cust-avatar{zoom:.86}
+html body .regular-avatar>*,html body .cust-avatar>*{scale:.8;transform-origin:50% 100%}
+html body .regular-avatar.wide>*,html body .cust-avatar.wide>*{scale:.66}
 </style>
 
 </head>
@@ -2020,7 +2021,7 @@ document.addEventListener('DOMContentLoaded', ()=>{
   });
 });
 /* ---------------- 自動更新：發現新版就換新（遊玩中等到休息畫面才換）---------------- */
-const BUILD_ID = '20261213144049';
+const BUILD_ID = '20261213144750';
 let updateReady = false;
 async function checkUpdate(){
   try{
@@ -2055,8 +2056,8 @@ const DRINKS = {
   banana:{ name:'香蕉牛奶', price:CONFIG.prices.bananaMilk },
   soda:{ name:'汽水', price:CONFIG.prices.soda }
 };
-const SLOT_X = [262, 508, 748];            // 3 位客人位置
-const SLOT_X4 = [262, 508, 748, 748];      // 霓虹燈 4 位客人位置
+const SLOT_X = [255, 504, 752];            // 3 位客人位置
+const SLOT_X4 = [255, 504, 752, 752];      // 霓虹燈 4 位客人位置
 const finX = () => document.body.classList.contains('lay2x2') ? [752,832] : (document.body.classList.contains('no-prep') ? [672,752] : [712,790]);
 
 /* ---- difficulty curve (CONFIG.difficulty): harder every day ---- */
@@ -4073,6 +4074,12 @@ function checkAchievements(){
 
 
 /* 訂單泡泡：固定框（寬 108 / 高 142 視窗像素），內容太長就等比縮小，絕不超出自己的格子 */
+function visRect(av){
+  const b=av.getBoundingClientRect(); const cx=(b.left+b.right)/2;
+  const wide = av.classList.contains('wide');
+  const hw = (wide?158*.66:132*.8)/2 * (b.width/(wide?158:132));
+  return {left:cx-hw,right:cx+hw};
+}
 function fitBubbles(){
   if(!G || G.phase!=='playing') return;
   const _s=document.querySelector('#stage').getBoundingClientRect(); const stgL=_s.left, stgK=_s.width/874;
@@ -4082,17 +4089,21 @@ function fitBubbles(){
     const cr = c.el.getBoundingClientRect(); if(!cr.width) return;
     const k = cr.width / c.el.offsetWidth;
     const natW = b.offsetWidth * k, natH = b.offsetHeight * k;
+    const av0s = c.el.querySelector('.cust-avatar, .regular-avatar');
+    const myV = visRect(av0s);
+    const anchorRight = c.el.offsetWidth - (myV.left - cr.left)/k + 3;   // card right edge hugs the avatar
+    b.style.setProperty('right', anchorRight+'px','important');
     const brr = b.getBoundingClientRect();
-    const cardRight = cr.left + (cr.width/c.el.offsetWidth) * (c.el.offsetWidth - 142);
-    let leftLimit = stgL + 192*stgK;           // Ayao's right edge
+    const cardRight = myV.left - 3*k;
+    let leftLimit = stgL + 156*stgK;           // Ayao's right edge
     G.customers.forEach(o=>{
       if(o===c || !o.el || !o.arrived || o.leaving) return;
-      const av = o.el.querySelector('.cust-avatar, .regular-avatar'); if(!av) return;
-      const ar = av.getBoundingClientRect();
+      const av0 = o.el.querySelector('.cust-avatar, .regular-avatar'); if(!av0) return;
+      const ar = visRect(av0);
       if(ar.right <= cardRight + 2 && ar.right > leftLimit) leftLimit = ar.right;
     });
     const availW = Math.max(46, cardRight - leftLimit - 2);
-    let sc = Math.min(1, Math.min(106, availW)/natW, 128/natH);
+    let sc = Math.min(1, Math.min(98, availW)/natW, 128/natH);
     sc = Math.max(.4, Math.round(sc*100)/100);
     b.style.setProperty('transform-origin','right top','important');
     b.style.setProperty('transform','scale('+sc+')','important');
@@ -4104,7 +4115,7 @@ function fitBubbles(){
     const p = c.el.querySelector('.patience');
     if(p){
       p.style.setProperty('height',Math.max(40,b.offsetHeight-16)+'px','important');
-      p.style.setProperty('right',(142+6*sc)+'px','important');
+      p.style.setProperty('right',(anchorRight+6*sc)+'px','important');
       p.style.setProperty('top',(-4+dy+8*sc)+'px','important');
       p.style.setProperty('transform-origin','right top','important');
       p.style.setProperty('transform','scale('+sc+')','important');
