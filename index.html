@@ -1227,6 +1227,7 @@ html body .bubble .cup-group{padding:4px 5px!important}
 html body .customer.bubble-left .bubble{padding-right:30px!important}
 html body .customer.bubble-left .patience{left:auto!important;pointer-events:none;z-index:12!important}
 html body .bubble .cup-head{display:none!important}
+html body #asm3,html body #asm4{display:none!important}
 </style>
 
 </head>
@@ -2018,7 +2019,7 @@ document.addEventListener('DOMContentLoaded', ()=>{
   });
 });
 /* ---------------- 自動更新：發現新版就換新（遊玩中等到休息畫面才換）---------------- */
-const BUILD_ID = '20261213141820';
+const BUILD_ID = '20261213142825';
 let updateReady = false;
 async function checkUpdate(){
   try{
@@ -4079,7 +4080,7 @@ function fitBubbles(){
     const cr = c.el.getBoundingClientRect(); if(!cr.width) return;
     const k = cr.width / c.el.offsetWidth;
     const natW = b.offsetWidth * k, natH = b.offsetHeight * k;
-    let sc = Math.min(1, 120/natW, 118/natH);
+    let sc = Math.min(1, 72/natW, 118/natH);
     sc = Math.max(.4, Math.round(sc*100)/100);
     b.style.setProperty('transform-origin','right top','important');
     b.style.setProperty('transform','scale('+sc+')','important');
