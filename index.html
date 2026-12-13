@@ -2215,7 +2215,7 @@ document.addEventListener('DOMContentLoaded', ()=>{
   });
 });
 /* ---------------- 自動更新：發現新版就換新（遊玩中等到休息畫面才換）---------------- */
-const BUILD_ID = '20261214000416';
+const BUILD_ID = '20261214000828';
 let updateReady = false;
 async function checkUpdate(){
   try{
@@ -3448,6 +3448,10 @@ function actCheeseTray(){
   }
   pressBounce($('#tray4'));
   if(G.cheese.melted>0){ floatText($('#tray4'), '拖到碗裡 👇', '#2E2A55', 20); SFX.click(); return; }   // 和其他食材一樣：點一下只提示，要拖進碗裡才會放
+  bakeCheese();
+}
+function bakeCheese(){   // 把一片起司放進烤箱（點起司盤、或把起司盤拖到烤箱都會用到）
+  if(!unlocked('cheese')){ lockedTap('cheese'); return; }
   const cap = ovenCap();
   if(G.cheese.oven.length >= cap){ shakeEl($('#oven')); floatText($('#oven'),'烤箱滿了','#E8432E',20); SFX.error(); return; }
   G.cheese.oven.push({ t:0, state:'melting' });
@@ -4670,7 +4674,7 @@ function dispatchDrop2(action, el, target){
   }
   if(action==='tray'){
     const i = parseInt(el.dataset.index,10);
-    if(target.id==='oven' && i===4){ actCheeseTray(); return; }
+    if(target.id==='oven' && i===4){ bakeCheese(); return; }
     if(i===4){ if(G.cheese.melted>0) addIngredient(4, el); else actCheeseTray(); return; }
     addIngredient(i, el); return;
   }
