@@ -1992,7 +1992,7 @@ document.addEventListener('DOMContentLoaded', ()=>{
   });
 });
 /* ---------------- 自動更新：發現新版就換新（遊玩中等到休息畫面才換）---------------- */
-const BUILD_ID = '20261213132904';
+const BUILD_ID = '20261213133012';
 let updateReady = false;
 async function checkUpdate(){
   try{
@@ -4044,11 +4044,11 @@ function tutSteps(){
     { event:'scoop',     text:'計時環變綠就剛好，點一下鍋子，年糕自動進料盤', target:()=>$('#pot') },
     { event:'fryCollect',text:'餃子炸好了，點一下炸鍋，自動進餃子盤', target:()=>$('#fryer') },
     { event:'refill',    text:'把阿姚拖到魚板盤，補魚板和辣椒', target:()=>$('#ayao') },
-    { event:'cup',       text:'看客人泡泡點單！把紙杯拖到放碗處', target:()=>$('#cupStack') }
+    { event:'cup',       text:'看客人泡泡點單！辣度：小辣＝1份辣椒、中辣＝2份、大辣＝3份、不要辣＝不放。先把紙杯拖到放碗處', target:()=>$('#cupStack') }
   ];
   [0,1,2,3].forEach(t=>{
     if(target[t]>0) steps.push({ event:'tray'+t,
-      text:'照泡泡放料：把'+ING[t].name+'盤拖進碗裡',
+      text: t===2 ? '照辣度放辣椒：小辣 1 份、中辣 2 份、大辣 3 份，把辣椒盤拖進碗裡' : '照泡泡放料：把'+ING[t].name+'盤拖進碗裡',
       target:()=>$('#tray'+t) });
   });
   steps.push(
@@ -4435,7 +4435,6 @@ function startDay(day){
   G.goal = goalForDay(day);
   G.maxStreakToday = 0;
   G.kimchi.jar = kimchiCap();
-  if(day>=2 || save.tutorialDone){ G.trays[1] = trayCap(); G.trays[2] = trayCap(); }   // 魚板、辣椒開局就是滿的，不用先找阿姚補
   save.day = day; persist();
   clearSceneLayers(); hideOverlays();
   const fade = $('#fadeOverlay');
