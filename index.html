@@ -1032,8 +1032,8 @@ body.no-prep .finished-slot.slot1{left:672px!important}body.no-prep .finished-sl
 body.no-prep #warmRackFrame{left:664px!important}
 
 /* v9: 阿姚補料更明顯 */
-@keyframes ayaoNeed{from{transform:translateY(0)}to{transform:translateY(-6px)}}
-body.need-refill #ayao{filter:drop-shadow(0 0 10px #FFD23C) drop-shadow(0 0 3px #fff);animation:ayaoNeed .6s ease-in-out infinite alternate}
+@keyframes ayaoNeed{from{transform:translateY(0)}to{transform:translateY(0)}}
+body.need-refill #ayao{filter:drop-shadow(0 0 10px #FFD23C) drop-shadow(0 0 3px #fff);animation:none}
 body.need-refill #ayao .ayao-tag{font-size:17px;padding:3px 12px;background:#E8432E}
 body.need-refill #ayao::before{content:"👆 拖我去補料";position:absolute;left:50%;top:6px;transform:translateX(-50%);z-index:6;background:#FFD23C;color:var(--brown);border:3px solid var(--brown);border-radius:14px;padding:1px 10px;font-size:15px;white-space:nowrap}
 body:has(#tutPill.show) #goalBanner{display:none!important}
@@ -2165,7 +2165,7 @@ document.addEventListener('DOMContentLoaded', ()=>{
   });
 });
 /* ---------------- 自動更新：發現新版就換新（遊玩中等到休息畫面才換）---------------- */
-const BUILD_ID = '20261213202816';
+const BUILD_ID = '20261213203808';
 let updateReady = false;
 async function checkUpdate(){
   try{
