@@ -1576,7 +1576,9 @@ function fitStage(force,hard){
   // iPad Safari 工具列收合會讓高度小幅跳動；變化太小就不重算，避免畫面抖動
   if(!force && _fitVW && Math.abs(vw-_fitVW) < 3 && Math.abs(vh-_fitVH) < 8) return;
   // 遊玩中：高度只小幅跳動（iPhone 工具列/手勢區造成）就不重排，避免整個畫面跟著抖
-  try{ if(!hard && _fitVW && typeof G!=='undefined' && G && G.phase==='playing' && Math.abs(vw-_fitVW) < 60 && Math.abs(vh-_fitVH) < 60) return; }catch(e){}
+  try{ if(!hard && _fitVW && typeof G!=='undefined' && G && G.phase==='playing' && Math.abs(vw-_fitVW) < 60 && Math.abs(vh-_fitVH) < 60){
+    // 小幅變動（工具列伸縮）先不立刻重排，等尺寸穩定 0.7 秒後一定完整校正一次，不會永遠停在舊尺寸
+    clearTimeout(window._fitLate); window._fitLate = setTimeout(()=>fitStage(true,true), 700); return; } }catch(e){}
   _fitVW = vw; _fitVH = vh;
   const safe = safeInsets();
   const contentW = Math.max(1, vw - safe.left - safe.right - SAFE_PAD * 2);
@@ -2086,10 +2088,17 @@ let save = { day:1, coins:0, upgrades:{}, musicMuted:false, sfxMuted:false,
   popularity:50, achievements:{}, stats:{servedCups:0,perfectCups:0,totalEarned:0,drinks:0,kimchi:0},
   bestDayIncome:0, storySeen:false, endless:false, judgePassed:false,
   settings:{ musicVol:0.5, sfxVol:0.9, vibrate:true } };
-try{
-  const raw = localStorage.getItem(CONFIG.saveKey) || localStorage.getItem(CONFIG.saveKey+'-bak');
-  if(raw){ const p = JSON.parse(raw); if(p && typeof p==='object') save = Object.assign(save, p); }
-}catch(e){}
+{ // 主存檔壞掉（讀不出來）時，改讀備份，不要直接回到第 1 天
+  let loaded = null;
+  for(const k of [CONFIG.saveKey, CONFIG.saveKey+'-bak']){
+    try{
+      const raw = localStorage.getItem(k); if(!raw) continue;
+      const p = JSON.parse(raw);
+      if(p && typeof p==='object' && !Array.isArray(p)){ loaded = p; break; }
+    }catch(e){}
+  }
+  if(loaded) save = Object.assign(save, loaded);
+}
 save.upgrades = save.upgrades || {};
 if(save.upgrades.ladle && !save.upgrades.bigPot) save.upgrades.bigPot = true; // 舊版大湯勺 -> 大湯鍋
 delete save.upgrades.ladle;
@@ -2177,14 +2186,15 @@ document.addEventListener('DOMContentLoaded', ()=>{
     b.textContent = '檢查中…';
     let latest = null;
     try{ const r = await fetch('version.json?t='+Date.now(), {cache:'no-store'}); latest = (await r.json()).build; }catch(e){}
-    if(latest && latest === BUILD_ID){ b.textContent = '已是最新 ✓'; setTimeout(()=>{ b.textContent='🔄 更新'; }, 2000); return; }
+    if(!latest){ b.textContent = '檢查失敗，請稍後再試'; setTimeout(()=>{ b.textContent='🔄 更新'; }, 2500); return; }   // 抓不到版本就不要硬重整
+    if(latest === BUILD_ID){ b.textContent = '已是最新 ✓'; setTimeout(()=>{ b.textContent='🔄 更新'; }, 2000); return; }
     try{ persist(); }catch(e){}
     b.textContent = '更新中…';
     location.replace(location.pathname + '?v=' + Date.now());
   });
 });
 /* ---------------- 自動更新：發現新版就換新（遊玩中等到休息畫面才換）---------------- */
-const BUILD_ID = '20261213205423';
+const BUILD_ID = '20261213232552';
 let updateReady = false;
 async function checkUpdate(){
   try{
@@ -3922,11 +3932,13 @@ function addLove(cust){
   }
 }
 function wrongBowl(items, cust){
+  if(cust.order && cust.order.cups && cust.served >= cust.order.cups) return true;   // 杯數已收滿，不能再多收
   const ev = evaluateCup({items:items}, cust);
   return ev.errors > 0;
 }
 function serveCup(fin, cust){
   if(cust.leaving || !cust.arrived) return;
+  if(cust.order && cust.order.cups && cust.served >= cust.order.cups){ SFX.error(); shakeEl(cust.el); return; }   // 已收滿，成品留在原處
   const ev = evaluateCup(fin, cust);
   flyIcon(fin.el || asmEl(), cust.el, cupSVG(true), 460);
   removeFinished(fin);
@@ -4047,6 +4059,24 @@ function giveDrink(cust){
   checkAchievements();
   checkComplete(cust);
 }
+function applySpecialResult(cust){   // 外送員／網紅的完成結果：正常完成與「再一碟泡菜」逾時共用，只結算一次
+  if(cust._specialDone) return; cust._specialDone = true;
+  if(cust.special==='delivery' && cust.allPerfect){
+    cust.pending += 20;
+    floatText(cust.el,'全完美 +$20','#E8A81C',24);
+    unlockAch('deliveryPerfect');
+  }
+  if(cust.special==='influencer'){
+    if(cust.allPerfect){
+      G.patienceFactor = 1.2;
+      floatText(cust.el,'好評！今天客人更有耐心','#3E9B4F',20);
+      unlockAch('influencerPerfect');
+    }else{
+      G.patienceFactor = 0.8;
+      floatText(cust.el,'負評…今天客人比較急','#E8432E',20);
+    }
+  }
+}
 function checkComplete(cust){
   const combo = currentTarget(cust);
   const drinkOk = cust.special==='judge'
@@ -4067,21 +4097,7 @@ function checkComplete(cust){
     renderBubble(cust);
     return;
   }
-  if(cust.special==='delivery' && cust.allPerfect){
-    cust.pending += 20;
-    floatText(cust.el,'全完美 +$20','#E8A81C',24);
-    unlockAch('deliveryPerfect');
-  }
-  if(cust.special==='influencer'){
-    if(cust.allPerfect){
-      G.patienceFactor = 1.2;
-      floatText(cust.el,'好評！今天客人更有耐心','#3E9B4F',20);
-      unlockAch('influencerPerfect');
-    }else{
-      G.patienceFactor = 0.8;
-      floatText(cust.el,'負評…今天客人比較急','#E8432E',20);
-    }
-  }
+  applySpecialResult(cust);
   G.todayIncome += cust.pending;
   G.todayTip += cust.pendingTip;
   save.stats.totalEarned += cust.pending;
@@ -4134,9 +4150,9 @@ function collectCoin(coin){
   const idx = G.coinsOnCounter.indexOf(coin);
   if(idx<0) return;
   G.coinsOnCounter.splice(idx,1);
+  save.coins += coin.amount; persist();      // 點到就入帳並存檔，飛的動畫只是效果（動畫中離開也不會漏記）
   flyIcon(coin.el, $('#coinBox'), '<div class="coin-ico" style="width:44px;height:44px;font-size:22px">$</div>', 560, ()=>{
-    save.coins += coin.amount;
-    renderHUD(); persist();
+    renderHUD();
     const box = $('#coinBox');
     box.classList.remove('bump'); void box.offsetWidth; box.classList.add('bump');
   });
@@ -4653,6 +4669,7 @@ stage.addEventListener('pointerdown', e=>{
   const el = e.target.closest('[data-action]');
   if(!el) return;
   const action = el.dataset.action;
+  if(drag && e.pointerId!==drag.pointerId){ if(drag.active) return; clearDrag(); }   // 第二根手指不能蓋掉正在拖的那一根
   pressBounce(el);
   drag = { action, el, startX:e.clientX, startY:e.clientY,
            active:false, ghost:null, target:null, pointerId:e.pointerId };
@@ -4731,11 +4748,14 @@ addEventListener('pointerup', e=>{
     dispatchClick(d.action, d.el);
   }
 });
-addEventListener('pointercancel', ()=>{
+function clearDrag(){
   if(drag && drag.ghost) drag.ghost.remove();
   if(drag && drag.target) drag.target.classList.remove('drop-glow');
   drag = null;
-});
+}
+addEventListener('pointercancel', e=>{ if(drag && e && e.pointerId!=null && e.pointerId!==drag.pointerId) return; clearDrag(); });
+document.addEventListener('visibilitychange', ()=>{ if(document.hidden) clearDrag(); });   // 切 App 時清掉拖曳殘留
+addEventListener('blur', clearDrag);
 $('#thief').addEventListener('pointerdown', e=>{
   e.stopPropagation(); ensureAudio(); clickThief();
 });
@@ -4805,7 +4825,9 @@ const FEATURE_TIPS = [
 function showFeatureTip(){
   if(G.phase!=='playing' || G.tutorial) return;
   save.tips = save.tips || {};
-  const t = FEATURE_TIPS.find(x=>(x.key==='multiCup' ? G.day>=x.day : G.day===x.day) && !save.tips[x.key]);
+  // 當天限定的提示（外送員、新食材…）優先，通用的多杯提示往後排，避免把外送員提示蓋掉
+  const t = FEATURE_TIPS.find(x=>x.key!=='multiCup' && G.day===x.day && !save.tips[x.key])
+         || FEATURE_TIPS.find(x=>x.key==='multiCup' && G.day>=x.day && !save.tips[x.key]);
   if(!t) return;
   save.tips[t.key] = true; persist();
   let box = $('#tipBanner');
@@ -4878,7 +4900,9 @@ function closeDay(judgeWin){
   G.coinsOnCounter = [];
   if(G.burntToday===0 && G.todayGuests>=3) unlockAch('noBurntDay');
   save.bestDayIncome = Math.max(save.bestDayIncome||0, G.todayIncome);
-  G.targetMet = !!judgeWin || G.todayIncome >= G.targetIncome;
+  // 第 30 天首次挑戰：只看評審有沒有通過，不能靠一般收入蒙混過關
+  const _judgeDay = G.day===CONFIG.unlocks.judge && !save.judgePassed && !save.endless && !G.replay;
+  G.targetMet = !!judgeWin || (!_judgeDay && G.todayIncome >= G.targetIncome);
   G.challengeBonus = (isChallengeDay(G.day) && G.targetMet) ? 100 : 0;
   if(G.challengeBonus){ save.coins += G.challengeBonus; }
   if(!G.targetMet) ayaoReact('sad');
@@ -4916,7 +4940,10 @@ function showSettlement(goalDone){
   const ratio = G.targetIncome>0 ? G.todayIncome/G.targetIncome : 0;
   const starN = !met ? 0 : (ratio>=1.9 && !G.todayAngry) ? 3 : ratio>=1.4 ? 2 : 1;
   G.dayStars = starN;
-  if(met){ save.dayStars = save.dayStars || {}; if((save.dayStars[G.day]||0) < starN) save.dayStars[G.day] = starN; persist(); }
+  if(met){ save.dayStars = save.dayStars || {}; if((save.dayStars[G.day]||0) < starN) save.dayStars[G.day] = starN;
+    // 過關當下就把下一天的進度存起來（以前要等開店才存，休息時更新會退回剛打完的那天）
+    if(!G.replay){ const nd = nextDayNumber(); if(nd > (save.day||1)) save.day = nd; }
+    persist(); }
   document.querySelector('#settleOverlay h2').innerHTML =
     (met ? '今天打烊囉！' : '差一點！沒達到目標金額') + '<br><span style="font-size:30px;letter-spacing:4px;color:#F2B01E">' + '★'.repeat(starN) + '<span style="color:#D9CDBF">' + '★'.repeat(3-starN) + '</span></span>';
   $('#settleAyao').style.filter = met
@@ -5076,7 +5103,7 @@ function resetSaveAll(){
   save = { day:1, coins:0, upgrades:{}, musicMuted:false, sfxMuted:false,
     popularity:50, achievements:{}, stats:{servedCups:0,perfectCups:0,totalEarned:0,drinks:0,kimchi:0},
     bestDayIncome:0, storySeen:false, endless:false, judgePassed:false,
-    settings:{ musicVol:0.5, sfxVol:0.9, vibrate:true } };
+    settings:{ musicVol:0.5, sfxVol:0.9, vibrate:true }, upMig4:true, upMig5:true };   // 新存檔標記遷移已完成，才不會被當舊版送升級
   music.volume = save.settings.musicVol;
   persist();
 }
@@ -5163,14 +5190,14 @@ function loop(ts){
     ['influencer', CONFIG.unlocks.influencer, 18]
   ];
   specials.forEach(([kind, day, at])=>{
-    if(G.day===day && elapsed>=at && !G.specialSpawned[kind] && freeSlot()>=0 && arriveOK){
+    if(G.timeLeft>0 && G.day===day && elapsed>=at && !G.specialSpawned[kind] && freeSlot()>=0 && arriveOK){   // 打烊後不再進場
       G.specialSpawned[kind] = true;
       spawnCustomer(kind);
     }
   });
   // regulars: 1-2 of them drop by every day from day 2
   (G.regularPlan||[]).forEach(plan=>{
-    if(plan.spawned || elapsed < plan.at || !tutGate) return;
+    if(plan.spawned || elapsed < plan.at || !tutGate || G.timeLeft<=0) return;
     if(freeSlot()<0 || !arriveOK) return;
     if(G.customers.some(c=>c.regular===plan.key && !c.leaving)) return;
     if(spawnCustomer(null, plan.key)) plan.spawned = true;
@@ -5223,6 +5250,7 @@ function loop(ts){
     if(cust.patience<=0){
       if(cust.extraKimchi){
         cust.extraKimchi = false;
+        applySpecialResult(cust);
         G.todayIncome += cust.pending; G.todayTip += cust.pendingTip;
         save.stats.totalEarned += cust.pending; G.todayGuests++;
         if(cust.pending>0) spawnCoin(cust.pending, cust.slot);
