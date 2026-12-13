@@ -1134,6 +1134,10 @@ body.no-labels .obj-label, body.no-labels .mat-label{display:none!important}
 #goalBar #goalFill{position:absolute;left:0;top:0;bottom:0;width:0;background:linear-gradient(#F7C948,#EBA52B);transition:width .4s}
 #goalBar.met #goalFill{background:linear-gradient(#5CC26B,#3E9B4F)}
 #goalBar b{position:absolute;inset:0;font-size:11px;line-height:11px;text-align:center;color:var(--brown);font-weight:700}
+
+/* ===== v24: 存檔管理、主畫面頂端底色 ===== */
+html,body{position:fixed;inset:0;background:#2B1A12}
+#slotsOverlay .big-btn#slotsBack{align-self:center;width:auto}
 </style>
 
 </head>
@@ -1312,10 +1316,20 @@ body.no-labels .obj-label, body.no-labels .mat-label{display:none!important}
       <div class="set-row"><label>🎵 音樂音量</label><input type="range" id="setMusicVol" min="0" max="100" value="50"></div>
       <div class="set-row"><label>🔊 音效音量</label><input type="range" id="setSfxVol" min="0" max="100" value="90"></div>
       <div class="set-row"><label>📳 震動</label><button class="toggle on" id="setVibrate" aria-label="震動開關"></button></div>
+      <div class="set-row"><label>📂 存檔管理</label><button class="big-btn" id="setSlots" style="font-size:16px;padding:4px 14px">開啟</button></div>
       <div class="set-row"><label>💾 備份存檔</label><button class="big-btn" id="setExport" style="font-size:16px;padding:4px 14px">匯出</button><button class="big-btn" id="setImport" style="font-size:16px;padding:4px 14px">匯入</button></div>
       <div id="saveBox" style="display:none;margin:4px 0"><textarea id="saveText" rows="3" style="width:100%;font-size:13px;border:3px solid var(--brown);border-radius:10px;padding:6px" placeholder="貼上存檔代碼"></textarea><div style="display:flex;gap:10px;justify-content:center;margin-top:4px"><button class="big-btn" id="saveCopy" style="font-size:16px;padding:4px 14px">複製</button><button class="big-btn" id="saveApply" style="font-size:16px;padding:4px 14px">套用</button></div></div>
       <div class="set-row"><label>🗑 重置存檔</label><button class="danger-btn" id="setReset">重置存檔</button></div>
       <div class="settle-btns"><button class="big-btn" id="settingsBack" style="font-size:22px;padding:8px 38px">完成</button></div>
+    </div>
+  </div>
+
+  <div class="overlay" id="slotsOverlay">
+    <div class="panel" style="width:600px;padding:14px 22px 16px">
+      <h2 style="font-size:30px;margin-bottom:6px">💾 存檔管理</h2>
+      <div id="slotList"></div>
+      <div style="font-size:14px;color:#B07B4F;margin:4px 0">最多 4 個存檔。存檔會記下目前的天數、金幣和升級。</div>
+      <button class="big-btn" id="slotsBack" style="font-size:20px;padding:6px 34px">返回</button>
     </div>
   </div>
 
@@ -1375,7 +1389,14 @@ function safeInsets(){
   };
 }
 function fitStage(){
-  const vw = innerWidth, vh = innerHeight;
+  let vw = innerWidth, vh = innerHeight;
+  // 主畫面全螢幕 App 有時開啟時高度少算一截（上方露出一條底色），用 visualViewport／螢幕尺寸補足
+  try{
+    const vv = window.visualViewport;
+    if(vv && vv.height > vh) vh = vv.height;
+    const st = navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
+    if(st && vw > vh){ const sh = Math.min(screen.width, screen.height); if(sh > vh && sh - vh < 80) vh = sh; }
+  }catch(e){}
   if(!vw || !vh) return;
   const safe = safeInsets();
   const contentW = Math.max(1, vw - safe.left - safe.right - SAFE_PAD * 2);
@@ -1399,6 +1420,9 @@ function fitStage(){
   $('#rotateOverlay').classList.toggle('show', vh > vw);
 }
 addEventListener('resize', fitStage);
+[100,300,700,1500,3000].forEach(t=>setTimeout(fitStage,t));
+addEventListener('pageshow', ()=>{ fitStage(); setTimeout(fitStage,150); setTimeout(fitStage,600); });
+document.addEventListener('visibilitychange', ()=>{ if(!document.hidden){ fitStage(); setTimeout(fitStage,150); setTimeout(fitStage,600); } });
 addEventListener('orientationchange', ()=>{ fitStage(); setTimeout(fitStage, 120); setTimeout(fitStage, 450); });
 if(window.visualViewport) visualViewport.addEventListener('resize', fitStage);
 document.addEventListener('fullscreenchange', ()=>{
@@ -1826,7 +1850,7 @@ save.stats = Object.assign({servedCups:0,perfectCups:0,totalEarned:0,drinks:0,ki
 save.settings = Object.assign({musicVol:0.5,sfxVol:0.9,vibrate:true}, save.settings||{});
 if(typeof save.popularity!=='number') save.popularity = 50;
 music.volume = save.settings.musicVol;
-function persist(){ try{ const j=JSON.stringify(save); localStorage.setItem(CONFIG.saveKey, j); localStorage.setItem(CONFIG.saveKey+'-bak', j); }catch(e){} }
+function persist(){ if(window.__noPersist) return; try{ const j=JSON.stringify(save); localStorage.setItem(CONFIG.saveKey, j); localStorage.setItem(CONFIG.saveKey+'-bak', j); }catch(e){} }
 try{ if(navigator.storage && navigator.storage.persist) navigator.storage.persist(); }catch(e){}
 addEventListener('pagehide', persist);
 document.addEventListener('visibilitychange', ()=>{ if(document.hidden) persist(); });
@@ -1851,10 +1875,43 @@ document.addEventListener('DOMContentLoaded', ()=>{
   $('#setExport').addEventListener('click', ()=>{ box.style.display='block'; ta.value=exportSaveCode(); ta.select(); });
   $('#setImport').addEventListener('click', ()=>{ box.style.display='block'; ta.value=''; ta.focus(); });
   $('#saveCopy').addEventListener('click', ()=>{ ta.select(); try{ navigator.clipboard.writeText(ta.value); }catch(e){ document.execCommand('copy'); } });
-  $('#saveApply').addEventListener('click', ()=>{ if(importSaveCode(ta.value)) location.reload(); else ta.value='代碼不正確，請重新貼上'; });
+  $('#saveApply').addEventListener('click', ()=>{ if(importSaveCode(ta.value)){ window.__noPersist = true; location.reload(); } else ta.value='代碼不正確，請重新貼上'; });
+});
+
+/* ---- 手動存檔（最多 4 格）---- */
+const SLOT_KEY = 'ayao-slots-v1', SLOT_MAX = 4;
+function readSlots(){ try{ const a = JSON.parse(localStorage.getItem(SLOT_KEY)||'[]'); return Array.isArray(a)?a:[]; }catch(e){ return []; } }
+function writeSlots(a){ try{ localStorage.setItem(SLOT_KEY, JSON.stringify(a)); }catch(e){} }
+let slotArm = null;
+function renderSlots(){
+  const slots = readSlots(), list = $('#slotList'); list.innerHTML = '';
+  for(let i=0;i<SLOT_MAX;i++){
+    const sl = slots[i], row = document.createElement('div');
+    row.className = 'set-row'; row.style.cssText = 'padding:6px 4px;gap:8px';
+    const info = document.createElement('div'); info.style.cssText = 'flex:1;text-align:left;font-size:17px;line-height:1.25';
+    info.innerHTML = sl ? ('存檔 '+(i+1)+'：第 '+sl.day+' 天 · $'+sl.coins+'<br><small style="color:#B07B4F">'+sl.time+'</small>')
+                        : ('存檔 '+(i+1)+'：<span style="color:#B07B4F">（空）</span>');
+    row.appendChild(info);
+    const mk = (txt, fn, arm)=>{ const b=document.createElement('button'); b.className='big-btn'; b.style.cssText='font-size:15px;padding:3px 12px';
+      b.textContent = (slotArm===arm) ? '確定？' : txt;
+      b.addEventListener('click', ()=>{ SFX.click(); if(arm){ if(slotArm!==arm){ slotArm=arm; renderSlots(); setTimeout(()=>{ if(slotArm===arm){ slotArm=null; renderSlots(); } },3000); return; } slotArm=null; } fn(); });
+      row.appendChild(b); };
+    const snap = ()=>{ const a=readSlots(); a[i] = { day:save.day, coins:save.coins, time:new Date().toLocaleString('zh-TW',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false}), data:JSON.parse(JSON.stringify(save)) }; writeSlots(a); renderSlots(); };
+    if(!sl) mk('存檔', snap);
+    else{
+      mk('讀取', ()=>{ const d=readSlots()[i]; if(!d) return; window.__noPersist = true; localStorage.setItem(CONFIG.saveKey, JSON.stringify(d.data)); localStorage.setItem(CONFIG.saveKey+'-bak', JSON.stringify(d.data)); location.reload(); }, 'L'+i);
+      mk('覆蓋', snap, 'O'+i);
+      mk('刪除', ()=>{ const a=readSlots(); a[i]=null; writeSlots(a); renderSlots(); }, 'D'+i);
+    }
+    list.appendChild(row);
+  }
+}
+document.addEventListener('DOMContentLoaded', ()=>{
+  $('#setSlots').addEventListener('click', ()=>{ SFX.click(); slotArm=null; renderSlots(); hideOverlays(); $('#slotsOverlay').classList.add('show'); });
+  $('#slotsBack').addEventListener('click', ()=>{ SFX.click(); hideOverlays(); $('#settingsOverlay').classList.add('show'); });
 });
 /* ---------------- 自動更新：發現新版就換新（遊玩中等到休息畫面才換）---------------- */
-const BUILD_ID = '20261213120906';
+const BUILD_ID = '20261213121441';
 let updateReady = false;
 async function checkUpdate(){
   try{
@@ -4232,7 +4289,7 @@ function clearSceneLayers(){
 }
 function hideOverlays(){
   ['#restOverlay','#settleOverlay','#upgradeOverlay','#pauseOverlay',
-   '#titleOverlay','#storyOverlay','#settingsOverlay','#achOverlay','#endingOverlay']
+   '#titleOverlay','#storyOverlay','#settingsOverlay','#slotsOverlay','#achOverlay','#endingOverlay']
    .forEach(s=>$(s).classList.remove('show'));
 }
 function teaserHTML(day){
@@ -4736,19 +4793,7 @@ function wireUI(){
     ensureAudio(); startMusic(); SFX.click();
     const hasProgress = (save.day>1) || save.coins>0 ||
       Object.keys(save.upgrades).some(k=>save.upgrades[k]);
-    if(hasProgress && !startArmed){
-      startArmed = true;
-      $('#titleStart').textContent = '確定重新開始？';
-      setTimeout(()=>{ startArmed=false; $('#titleStart').textContent='開始營業'; }, 3000);
-      return;
-    }
-    startArmed = false;
-    $('#titleStart').textContent = '開始營業';
-    if(hasProgress){
-      const keepSettings = save.settings, keepAch = save.achievements;
-      resetSaveAll();
-      save.settings = keepSettings; save.achievements = keepAch; persist();
-    }
+    if(hasProgress){ showRest(save.day || 1); return; }   // 有進度就直接接著玩，不會誤洗掉；要重來請到 設定 > 重置存檔
     if(!save.storySeen) showStory(); else startDay(1);
   });
   $('#titleContinue').addEventListener('click', ()=>{
