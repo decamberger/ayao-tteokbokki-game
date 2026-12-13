@@ -1167,6 +1167,15 @@ html body.need-refill #ayao .ayao-tag::after{content:none!important}
 html body #ayao{overflow:visible!important;clip-path:inset(-90px -90px -26px -90px)}
 /* ===== v29: 阿姚站在鍋子後面（鍋蓋住她的下半身）===== */
 html body #ayao{z-index:6!important}
+/* ===== v30: 泡菜罐點得到 ===== */
+html body #kimchiStation::after{pointer-events:none!important;display:none!important}
+html body #kimchiStation{pointer-events:none}
+html body #kimchiStation>*{pointer-events:auto;position:relative;z-index:3}
+/* ===== v31: 新配料教學提示 ===== */
+#tipBanner{position:absolute;left:50%;top:140px;transform:translateX(-50%) translateY(-14px);opacity:0;pointer-events:none;z-index:40;background:#FFF3B0;border:3.5px solid var(--brown);border-radius:18px;padding:7px 20px;font-size:18px;font-weight:700;color:var(--brown);box-shadow:0 4px 0 rgba(59,36,24,.35);transition:all .4s;white-space:nowrap}
+#tipBanner.show{opacity:1;transform:translateX(-50%)}
+.tip-pulse{animation:tipPulse .7s ease-in-out infinite alternate;filter:drop-shadow(0 0 10px #FFD23C)}
+@keyframes tipPulse{from{transform:scale(1)}to{transform:scale(1.08)}}
 </style>
 
 </head>
@@ -1958,7 +1967,7 @@ document.addEventListener('DOMContentLoaded', ()=>{
   });
 });
 /* ---------------- 自動更新：發現新版就換新（遊玩中等到休息畫面才換）---------------- */
-const BUILD_ID = '20261213124436';
+const BUILD_ID = '20261213124751';
 let updateReady = false;
 async function checkUpdate(){
   try{
@@ -3256,10 +3265,7 @@ function actKimchiJar(){
     lockedTap('kimchi'); return;
   }
   pressBounce($('#kimchiJar'));
-  if(!G.kimchi.dish){
-    shakeEl($('#kimchiDishStack'));
-    floatText($('#kimchiDishStack'),'先點小碟子','#E8432E',20); SFX.error(); return;
-  }
+  if(!G.kimchi.dish){ G.kimchi.dish = 'empty'; G.selectedKimchi = false; }   // 一點泡菜罐就自動拿碟子，不用先點碟子疊
   if(G.kimchi.dish==='filled'){ shakeEl($('#kimchiDish')); floatText($('#kimchiDish'),'夾好了，給客人','#3E9B4F',19); return; }
   if(G.kimchi.jar<=0){
     shakeEl($('#kimchiJar')); shakeEl($('#ayao'));
@@ -4320,6 +4326,16 @@ addEventListener('pointercancel', ()=>{
 $('#thief').addEventListener('pointerdown', e=>{
   e.stopPropagation(); ensureAudio(); clickThief();
 });
+$('#drinkPopup').addEventListener('pointerdown', e=>{      // 直接從冰箱的瓶子拖給客人
+  const btn = e.target.closest('[data-drink]');
+  if(!btn || !playing()) return;
+  e.stopPropagation(); ensureAudio();
+  G.drinkBottle = { kind: btn.dataset.drink }; G.selectedDrink = true;
+  $('#drinkPopup').classList.remove('show');
+  SFX.cup(); renderDrink();
+  drag = { action:'drink', el:$('#drinkBottle'), startX:e.clientX, startY:e.clientY,
+           active:false, ghost:null, target:null, pointerId:e.pointerId };
+});
 $('#drinkPopup').addEventListener('click', e=>{
   const btn = e.target.closest('[data-drink]');
   if(btn){ ensureAudio(); chooseDrink(btn.dataset.drink); }
@@ -4348,6 +4364,25 @@ function teaserHTML(day){
   return `<svg viewBox="0 0 80 96" style="width:74px;height:86px;opacity:.85"><path d="M16 96 q-2 -40 16 -50 q-8 -34 8 -42 q16 8 8 42 q18 10 16 50 Z" fill="#2E2A55"/><text x="40" y="52" text-anchor="middle" font-size="30" font-weight="900" fill="#FFF6E5">?</text></svg>
     <div style="font-size:14px;background:#fff;border:2.5px solid var(--brown);border-radius:11px;padding:1px 4px;margin-top:-8px;position:relative">特別客人還有 ${left} 天</div>`;
 }
+const FEATURE_TIPS = [
+  { key:'drink',  day:3,  sel:'#fridge',      text:'🥤 新增飲料！點冰箱，直接把瓶子拖給客人' },
+  { key:'kimchi', day:4,  sel:'#kimchiJar',   text:'🥬 新增泡菜！點泡菜罐夾一份，再把小碟子拖給客人' },
+  { key:'cheese', day:7,  sel:'#oven',        text:'🧀 新增起司！點烤箱烤起司，烤好像其他料一樣拖進碗裡' },
+  { key:'noodle', day:10, sel:'#noodlePot',   text:'🍜 新增泡麵！點泡麵鍋煮，煮好拖進碗裡（煮太久會爛）' },
+  { key:'egg',    day:12, sel:'#eggPlate',    text:'🥚 新增水煮蛋！點蛋盤煮蛋，再拖進碗裡' }
+];
+function showFeatureTip(){
+  if(G.phase!=='playing' || G.tutorial) return;
+  save.tips = save.tips || {};
+  const t = FEATURE_TIPS.find(x=>G.day===x.day && !save.tips[x.key]);
+  if(!t) return;
+  save.tips[t.key] = true; persist();
+  let box = $('#tipBanner');
+  if(!box){ box = document.createElement('div'); box.id='tipBanner'; $('#content').appendChild(box); }
+  box.textContent = t.text; box.classList.add('show');
+  const el = $(t.sel); if(el) el.classList.add('tip-pulse');
+  setTimeout(()=>{ box.classList.remove('show'); if(el) el.classList.remove('tip-pulse'); }, 9000);
+}
 function startDay(day){
   G = freshDayState(day);
   G.phase = 'playing';
@@ -4368,6 +4403,7 @@ function startDay(day){
   if(isHardDay(day)) banner.innerHTML = '🔥 <b>困難關卡</b> 客人超沒耐心！ · ' + banner.innerHTML;
   banner.classList.add('show');
   setTimeout(()=>banner.classList.remove('show'), 4200);
+  setTimeout(()=>showFeatureTip(), 4600);
   if(hasUp('luckyCat')){
     save.coins += 30; persist(); renderHUD();
     setTimeout(()=>floatText($('#luckyCat'),'招財貓 +$30','#E8A81C',23), 600);
