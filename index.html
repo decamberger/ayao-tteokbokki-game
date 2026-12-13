@@ -1138,6 +1138,8 @@ body.no-labels .obj-label, body.no-labels .mat-label{display:none!important}
 /* ===== v24: 存檔管理、主畫面頂端底色 ===== */
 html,body{position:fixed;inset:0;background:#2B1A12}
 #slotsOverlay .big-btn#slotsBack{align-self:center;width:auto}
+
+#updateBtn{position:absolute;left:22px;bottom:18px;z-index:5;font-size:13px;padding:3px 10px;border:2.5px solid var(--brown);border-radius:14px;background:#fff;color:var(--brown);box-shadow:0 3px 0 rgba(59,36,24,.3);opacity:.9}
 </style>
 
 </head>
@@ -1278,6 +1280,7 @@ html,body{position:fixed;inset:0;background:#2B1A12}
   </div>
 
   <div class="overlay" id="titleOverlay">
+    <button id="updateBtn" aria-label="更新到最新版">🔄 更新</button>
     <div id="titleSignGlow">✦ ✦ ✦</div>
     <div class="menu-panel">
       <h1>阿姚辣炒年糕攤</h1>
@@ -1411,6 +1414,8 @@ function fitStage(){
   stage.style.setProperty('--ey', (h - CONFIG.baseHeight) + 'px');
   stage.style.transform = 'scale(' + stageScale + ')';
   const wrap = $('#wrap');
+  wrap.style.width = vw + 'px'; wrap.style.height = vh + 'px'; wrap.style.top = '0'; wrap.style.left = '0';   // 不靠 dvh，避免主畫面 App 高度算錯
+  try{ scrollTo(0,0); }catch(e){}
   wrap.style.setProperty('--ss', stageScale);
   const sideL = ox, sideR = w - CONFIG.canvasWidth - ox;
   stage.style.setProperty('--sideL', Math.max(0, sideL) + 'px');
@@ -1420,6 +1425,7 @@ function fitStage(){
   $('#rotateOverlay').classList.toggle('show', vh > vw);
 }
 addEventListener('resize', fitStage);
+addEventListener('scroll', ()=>{ if(scrollY||scrollX) scrollTo(0,0); }, {passive:true});
 [100,300,700,1500,3000].forEach(t=>setTimeout(fitStage,t));
 addEventListener('pageshow', ()=>{ fitStage(); setTimeout(fitStage,150); setTimeout(fitStage,600); });
 document.addEventListener('visibilitychange', ()=>{ if(!document.hidden){ fitStage(); setTimeout(fitStage,150); setTimeout(fitStage,600); } });
@@ -1910,8 +1916,22 @@ document.addEventListener('DOMContentLoaded', ()=>{
   $('#setSlots').addEventListener('click', ()=>{ SFX.click(); slotArm=null; renderSlots(); hideOverlays(); $('#slotsOverlay').classList.add('show'); });
   $('#slotsBack').addEventListener('click', ()=>{ SFX.click(); hideOverlays(); $('#settingsOverlay').classList.add('show'); });
 });
+
+/* ---- 「更新」按鈕：一鍵換成最新版，進度保留 ---- */
+document.addEventListener('DOMContentLoaded', ()=>{
+  const b = $('#updateBtn'); if(!b) return;
+  b.addEventListener('click', async ()=>{
+    b.textContent = '檢查中…';
+    let latest = null;
+    try{ const r = await fetch('version.json?t='+Date.now(), {cache:'no-store'}); latest = (await r.json()).build; }catch(e){}
+    if(latest && latest === BUILD_ID){ b.textContent = '已是最新 ✓'; setTimeout(()=>{ b.textContent='🔄 更新'; }, 2000); return; }
+    try{ persist(); }catch(e){}
+    b.textContent = '更新中…';
+    location.replace(location.pathname + '?v=' + Date.now());
+  });
+});
 /* ---------------- 自動更新：發現新版就換新（遊玩中等到休息畫面才換）---------------- */
-const BUILD_ID = '20261213121441';
+const BUILD_ID = '20261213121613';
 let updateReady = false;
 async function checkUpdate(){
   try{
