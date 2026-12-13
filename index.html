@@ -1277,6 +1277,7 @@ html body #titleOverlay .menu-btns>div .menu-btn{flex:1 1 0!important;width:auto
 html body #titleOverlay .title-logo{position:relative}
 html body #titleOverlay .title-logo::before{content:"";position:absolute;left:50%;top:47%;width:88%;padding-bottom:88%;transform:translate(-50%,-50%);border-radius:50%;background:#FFC83D;z-index:0}
 html body #titleOverlay .title-logo img{position:relative;z-index:1}
+html body #feedbackBtn{position:absolute;left:112px;bottom:36px;z-index:5;font-size:13px;padding:3px 10px;border:2.5px solid var(--brown);border-radius:14px;background:#fff;color:var(--brown);box-shadow:0 3px 0 rgba(59,36,24,.3);opacity:.9;font-family:inherit;font-weight:900;cursor:pointer}
 </style>
 
 </head>
@@ -1406,19 +1407,21 @@ html body #titleOverlay .title-logo img{position:relative;z-index:1}
   </div>
 
   <div class="overlay" id="pauseOverlay">
-    <div class="panel" style="width:420px">
+    <div class="panel" style="width:560px">
       <h2>休息一下</h2>
       <div class="settle-btns" style="margin-top:6px">
         <button class="icon-btn" id="resumeBtn" aria-label="繼續">▶<span>繼續</span></button>
         <button class="icon-btn house" id="restartDayBtn" aria-label="重開今天">↺<span>重開今天</span></button>
         <button class="icon-btn house" id="pauseMenuBtn" aria-label="回主選單">🏠<span>主選單</span></button>
         <button class="icon-btn house" id="pauseFullscreen" aria-label="全螢幕">⛶<span>全螢幕</span></button>
+        <button class="icon-btn house" id="pauseFeedback" aria-label="回饋">💬<span>回饋</span></button>
       </div>
     </div>
   </div>
 
   <div class="overlay" id="titleOverlay">
     <button id="updateBtn" aria-label="更新到最新版">🔄 更新</button>
+    <button id="feedbackBtn" aria-label="玩家回饋">💬 回饋</button>
     <div id="titleSignGlow">✦ ✦ ✦</div>
     <div class="menu-panel">
       <h1>阿姚辣炒年糕攤</h1>
@@ -2133,7 +2136,7 @@ document.addEventListener('DOMContentLoaded', ()=>{
   });
 });
 /* ---------------- 自動更新：發現新版就換新（遊玩中等到休息畫面才換）---------------- */
-const BUILD_ID = '20261213182003';
+const BUILD_ID = '20261213183420';
 let updateReady = false;
 async function checkUpdate(){
   try{
@@ -5285,6 +5288,10 @@ function wireUI(){
     if(hasProgress){ showRest(save.day || 1); return; }   // 有進度就直接接著玩，不會誤洗掉；要重來請到 設定 > 重置存檔
     if(!save.storySeen) showStory(); else startDay(1);
   });
+  const FEEDBACK_URL = 'https://docs.google.com/forms/d/e/1FAIpQLSfcU8Ab11J28LVcNxTd5xtz86avu53VYP6S7hN1ipf9OJEUpw/viewform';
+  const openFeedback = ()=>{ SFX.click(); try{ window.open(FEEDBACK_URL, '_blank', 'noopener'); }catch(e){ location.href = FEEDBACK_URL; } };
+  $('#feedbackBtn').addEventListener('click', openFeedback);
+  $('#pauseFeedback').addEventListener('click', openFeedback);
   $('#titleShop').addEventListener('click', ()=>{   // 從標題直接進商店，看金幣夠不夠買
     ensureAudio(); startMusic(); SFX.click();
     shopFromTitle = true; renderShop();
