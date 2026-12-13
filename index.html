@@ -1230,6 +1230,7 @@ html body .bubble .cup-head{display:none!important}
 html body .customer.bubble-left .bubble{top:-4px!important}
 html body .regular-avatar>*,html body .cust-avatar>*{scale:.8;transform-origin:50% 100%}
 html body .regular-avatar.wide>*,html body .cust-avatar.wide>*{scale:.66}
+html body #goalBanner{top:84px!important;z-index:5!important;font-size:15px!important;padding:3px 18px!important}
 </style>
 
 </head>
@@ -2021,7 +2022,7 @@ document.addEventListener('DOMContentLoaded', ()=>{
   });
 });
 /* ---------------- 自動更新：發現新版就換新（遊玩中等到休息畫面才換）---------------- */
-const BUILD_ID = '20261213144750';
+const BUILD_ID = '20261213150229';
 let updateReady = false;
 async function checkUpdate(){
   try{
@@ -4074,7 +4075,27 @@ function checkAchievements(){
 
 
 /* 訂單泡泡：固定框（寬 108 / 高 142 視窗像素），內容太長就等比縮小，絕不超出自己的格子 */
+const _alphaCache = {};
+function alphaBounds(img){
+  const key = img.src.length+':'+img.src.slice(-40);
+  if(_alphaCache[key]) return _alphaCache[key];
+  if(!img.complete || !img.naturalWidth) return null;
+  try{
+    const W=80, H=Math.max(8,Math.round(80*img.naturalHeight/img.naturalWidth));
+    const cv=document.createElement('canvas'); cv.width=W; cv.height=H;
+    const cx=cv.getContext('2d',{willReadFrequently:true}); cx.drawImage(img,0,0,W,H);
+    const d=cx.getImageData(0,0,W,H).data; let l=W,r=-1;
+    for(let y=0;y<H;y++) for(let x=0;x<W;x++) if(d[(y*W+x)*4+3]>40){ if(x<l)l=x; if(x>r)r=x; }
+    if(r<l) return null;
+    return _alphaCache[key] = {l:l/W, r:(r+1)/W};
+  }catch(e){ return null; }
+}
 function visRect(av){
+  const img = av.querySelector('img.char-img');
+  if(img){
+    const ab = alphaBounds(img);
+    if(ab){ const b=img.getBoundingClientRect(); return {left:b.left+ab.l*b.width, right:b.left+ab.r*b.width}; }
+  }
   const b=av.getBoundingClientRect(); const cx=(b.left+b.right)/2;
   const wide = av.classList.contains('wide');
   const hw = (wide?158*.66:132*.8)/2 * (b.width/(wide?158:132));
@@ -4091,10 +4112,10 @@ function fitBubbles(){
     const natW = b.offsetWidth * k, natH = b.offsetHeight * k;
     const av0s = c.el.querySelector('.cust-avatar, .regular-avatar');
     const myV = visRect(av0s);
-    const anchorRight = c.el.offsetWidth - (myV.left - cr.left)/k + 3;   // card right edge hugs the avatar
+    const anchorRight = c.el.offsetWidth - (myV.left - cr.left)/k + 2;   // card right edge hugs the avatar
     b.style.setProperty('right', anchorRight+'px','important');
     const brr = b.getBoundingClientRect();
-    const cardRight = myV.left - 3*k;
+    const cardRight = myV.left - 2*k;
     let leftLimit = stgL + 156*stgK;           // Ayao's right edge
     G.customers.forEach(o=>{
       if(o===c || !o.el || !o.arrived || o.leaving) return;
@@ -4406,7 +4427,19 @@ addEventListener('pointermove', e=>{
       const d = Math.hypot(c.x-p.x, c.y-p.y);
       if(d < bestDist){ bestDist = d; best = t; }
     });
-    const snap = best && bestDist < 115 ? best : null;
+    let snap = best && bestDist < 115 ? best : null;
+    {   // 客人列：指針在客人那一排時，一律對最近的「客人本人」（用真正畫出來的身體中心），不會被旁邊的訂單卡搶走
+      const ts = dragTargets(drag.action, drag.el).filter(t=>t.classList && t.classList.contains('customer'));
+      if(ts.length){
+        const rs = ts.map(t=>t.getBoundingClientRect());
+        const top = Math.min(...rs.map(r=>r.top)) - 110, bot = Math.max(...rs.map(r=>r.bottom)) + 14;
+        if(e.clientY > top && e.clientY < bot){
+          let bt=null, bd=1e9;
+          ts.forEach(t=>{ const av=t.querySelector('.cust-avatar,.regular-avatar'); const v=visRect(av||t); const d=Math.abs(e.clientX-(v.left+v.right)/2); if(d<bd){bd=d;bt=t;} });
+          if(bt && bd < 150) snap = bt;
+        }
+      }
+    }
     if(drag.target && drag.target!==snap) drag.target.classList.remove('drop-glow');
     drag.target = snap;
     if(snap) snap.classList.add('drop-glow');
@@ -4537,8 +4570,8 @@ function startDay(day){
   if(isChallengeDay(day)) banner.innerHTML = '⭐ <b>挑戰日</b> 客人更多、小費 ×1.5、達標 +$100 · ' + banner.innerHTML;
   if(isHardDay(day)) banner.innerHTML = '🔥 <b>困難關卡</b> 客人超沒耐心！ · ' + banner.innerHTML;
   banner.classList.add('show');
-  setTimeout(()=>banner.classList.remove('show'), 4200);
-  setTimeout(()=>showFeatureTip(), 4600);
+  setTimeout(()=>banner.classList.remove('show'), 2200);
+  setTimeout(()=>showFeatureTip(), 2600);
   if(hasUp('luckyCat')){
     save.coins += 30; persist(); renderHUD();
     setTimeout(()=>floatText($('#luckyCat'),'招財貓 +$30','#E8A81C',23), 600);
