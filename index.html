@@ -1562,7 +1562,7 @@ function safeInsets(){
   };
 }
 let _fitVW = 0, _fitVH = 0, _fitTimer = 0;
-function fitStage(force){
+function fitStage(force,hard){
   let vw = Math.round(innerWidth), vh = Math.round(innerHeight);
   // 主畫面全螢幕 App 有時開啟時高度少算一截（上方露出一條底色），用 visualViewport／螢幕尺寸補足
   try{
@@ -1575,6 +1575,8 @@ function fitStage(force){
   if(!vw || !vh) return;
   // iPad Safari 工具列收合會讓高度小幅跳動；變化太小就不重算，避免畫面抖動
   if(!force && _fitVW && Math.abs(vw-_fitVW) < 3 && Math.abs(vh-_fitVH) < 8) return;
+  // 遊玩中：高度只小幅跳動（iPhone 工具列/手勢區造成）就不重排，避免整個畫面跟著抖
+  try{ if(!hard && _fitVW && typeof G!=='undefined' && G && G.phase==='playing' && Math.abs(vw-_fitVW) < 60 && Math.abs(vh-_fitVH) < 60) return; }catch(e){}
   _fitVW = vw; _fitVH = vh;
   const safe = safeInsets();
   const contentW = Math.max(1, vw - safe.left - safe.right - SAFE_PAD * 2);
@@ -1607,10 +1609,10 @@ addEventListener('resize', scheduleFit);
 [100,300,700,1500,3000].forEach(t=>setTimeout(()=>fitStage(true),t));
 addEventListener('pageshow', ()=>{ fitStage(true); setTimeout(()=>fitStage(true),150); setTimeout(()=>fitStage(true),600); });
 document.addEventListener('visibilitychange', ()=>{ if(!document.hidden){ fitStage(true); setTimeout(()=>fitStage(true),150); setTimeout(()=>fitStage(true),600); } });
-addEventListener('orientationchange', ()=>{ setTimeout(()=>fitStage(true), 120); setTimeout(()=>fitStage(true), 450); });
+addEventListener('orientationchange', ()=>{ setTimeout(()=>fitStage(true,true), 120); setTimeout(()=>fitStage(true,true), 450); });
 if(window.visualViewport) visualViewport.addEventListener('resize', scheduleFit);
 document.addEventListener('fullscreenchange', ()=>{
-  fitStage(true); setTimeout(()=>fitStage(true), 120); setTimeout(()=>fitStage(true), 450);
+  fitStage(true,true); setTimeout(()=>fitStage(true,true), 120); setTimeout(()=>fitStage(true,true), 450);
   const on = !!document.fullscreenElement;
   const t = $('#titleFullscreen'); if(t) t.textContent = on ? '⛶ 離開全螢幕' : '⛶ 全螢幕';
   const pf = $('#pauseFullscreen span'); if(pf) pf.textContent = on ? '離開全螢幕' : '全螢幕';
@@ -2165,7 +2167,7 @@ document.addEventListener('DOMContentLoaded', ()=>{
   });
 });
 /* ---------------- 自動更新：發現新版就換新（遊玩中等到休息畫面才換）---------------- */
-const BUILD_ID = '20261213203808';
+const BUILD_ID = '20261213203950';
 let updateReady = false;
 async function checkUpdate(){
   try{
