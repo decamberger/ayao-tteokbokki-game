@@ -1298,6 +1298,8 @@ html body #fridge .fridge-bottle svg{width:28px;height:44px;pointer-events:none}
 html body #fridge::before{content:"";position:absolute;left:-13px;top:5px;bottom:12px;width:14px;background:#DCE6EE;border:3px solid var(--brown);border-radius:6px 0 0 6px;transform:skewY(-10deg);pointer-events:none}
 html body #asm1,html body #asm2{z-index:9!important}
 html body #asm3,html body #asm4{z-index:8!important}
+html,body,body *{touch-action:manipulation!important;-webkit-tap-highlight-color:transparent}
+html body #fridge .fridge-bottle,html body .drag-ghost{touch-action:none!important}
 </style>
 
 </head>
@@ -1610,6 +1612,7 @@ function fitStage(force,hard){
 // 一發現可視區有位移就把頁面捲回 0，並把整個遊戲外框跟著可視區對齊
 function pinView(){
   try{
+    resetZoomIfNeeded();
     if(window.scrollX || window.scrollY) scrollTo(0,0);
     const de = document.scrollingElement; if(de && (de.scrollTop||de.scrollLeft)){ de.scrollTop=0; de.scrollLeft=0; }
     const vv = window.visualViewport, w = $('#wrap'); if(!w) return;
@@ -1622,6 +1625,23 @@ addEventListener('scroll', pinView, {passive:true});
 if(window.visualViewport){ visualViewport.addEventListener('scroll', pinView); visualViewport.addEventListener('resize', pinView); }
 document.addEventListener('touchmove', e=>{ if(e.touches && e.touches.length>1) e.preventDefault(); }, {passive:false});
 document.addEventListener('gesturestart', e=>e.preventDefault());
+document.addEventListener('gesturechange', e=>e.preventDefault());
+// iPhone Safari 網頁會無視 user-scalable=no，連點兩下就「雙擊放大」把整個畫面放大／推走：攔掉第二下
+let _lastTE = 0;
+document.addEventListener('touchend', e=>{ const n = Date.now(); if(n - _lastTE < 420 && e.cancelable) e.preventDefault(); _lastTE = n; }, {passive:false});
+document.addEventListener('dblclick', e=>e.preventDefault(), {passive:false});
+// 萬一已經被放大了，改一下 viewport 讓瀏覽器縮回 1 倍
+let _zoomFix = 0;
+function resetZoomIfNeeded(){
+  try{
+    const vv = window.visualViewport; if(!vv || Math.abs(vv.scale-1) < 0.02 || Date.now()-_zoomFix < 800) return;
+    _zoomFix = Date.now();
+    const m = document.querySelector('meta[name=viewport]'); if(!m) return;
+    const base = 'width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover';
+    m.setAttribute('content','width=device-width, initial-scale=1.0, maximum-scale=0.99, user-scalable=no, viewport-fit=cover');
+    setTimeout(()=>{ m.setAttribute('content', base); fitStage(true,true); }, 60);
+  }catch(e){}
+}
 setInterval(pinView, 400);
 function scheduleFit(){ clearTimeout(_fitTimer); _fitTimer = setTimeout(()=>fitStage(), 300); } // 等 iPhone Safari 工具列伸縮動畫結束、高度穩定才套用，避免跟著抖
 addEventListener('resize', scheduleFit);
@@ -2194,7 +2214,7 @@ document.addEventListener('DOMContentLoaded', ()=>{
   });
 });
 /* ---------------- 自動更新：發現新版就換新（遊玩中等到休息畫面才換）---------------- */
-const BUILD_ID = '20261213232552';
+const BUILD_ID = '20261213233738';
 let updateReady = false;
 async function checkUpdate(){
   try{
