@@ -2214,7 +2214,7 @@ document.addEventListener('DOMContentLoaded', ()=>{
   });
 });
 /* ---------------- 自動更新：發現新版就換新（遊玩中等到休息畫面才換）---------------- */
-const BUILD_ID = '20261213233738';
+const BUILD_ID = '20261213235537';
 let updateReady = false;
 async function checkUpdate(){
   try{
@@ -4158,7 +4158,7 @@ function spawnCoin(amount, slot){
   el.className = 'counter-coin';
   el.dataset.action = 'coin';
   el.setAttribute('role','button'); el.setAttribute('aria-label','櫃台上的硬幣');
-  el.style.left = spreadX(x); el.style.top = spreadY(268);
+  el.style.left = spreadX(x); el.style.top = spreadY(222);   // 放在客人腳邊、櫃台上緣之上，不蓋住食材和碗
   el.innerHTML = `<div class="amt">$${amount}</div><div class="coin-ico">$</div>`;
   $('#coinsLayer').appendChild(el);
   const coin = { id:G.nextId++, amount, el, autoTimer: hasUp('autoCollect') ? 0.7 : -1 };
