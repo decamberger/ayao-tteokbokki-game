@@ -114,7 +114,7 @@ const CONFIG = {
   upgrades: {
     bigPot:      { name:'大湯鍋',     icon:'🍲', desc:'年糕鍋一鍋煮 10 份', price:720 },
     doubleFryer: { name:'雙槽炸鍋',   icon:'🍳', desc:'一次炸 8 顆餃子',   price:1080, unlockDay:3 },
-    fastFryer:   { name:'快速炸鍋',   icon:'🔥', desc:'餃子炸得更快（4.4 秒）',   price:1350, unlockDay:5 },
+    fastFryer:   { name:'快速炸鍋',   icon:'🔥', desc:'餃子炸得更快（4.4 秒）',   price:1350, },
     bigTray:     { name:'加大料盤',   icon:'🧺', desc:'料盤裝 8 份',       price:900 },
     autoRefill:  { name:'自動補料箱', icon:'📦', desc:'魚板辣椒自動補',    price:1800, unlockDay:8 },
     autoCollect: { name:'自動收錢',   icon:'🧲', desc:'硬幣自己飛進金幣',  price:1620, unlockDay:5 },
@@ -134,19 +134,19 @@ const CONFIG = {
     premSauce1:  { name:'特調辣椒',   icon:'🌶️', desc:'辣椒升級，加醬每杯 +$2',   price:720 },
     premSauce2:  { name:'秘傳辣椒',   icon:'🔥', desc:'辣椒再升級，每杯再 +$2',    price:1710, unlockDay:5, requires:'premSauce1' },
     // —— 設備升級：越高級煮越快 ——
-    fastPot1:    { name:'銅鍋',       icon:'🥘', desc:'年糕煮到剛好快 20%',        price:1080, unlockDay:3 },
-    fastPot2:    { name:'黃金鍋',     icon:'👑', desc:'年糕煮到剛好再快（約 4 秒）',      price:1800, unlockDay:7, requires:'fastPot1' },
-    fastPot3:    { name:'鑽石鍋',     icon:'💠', desc:'年糕煮到剛好更快（約 2.5 秒）', price:2700, unlockDay:12, requires:'fastPot2' },
-    fastPot4:    { name:'彩虹鍋',     icon:'🌈', desc:'年糕下鍋加醬馬上就剛好，不用等', price:3600, unlockDay:18, requires:'fastPot3' },
+    fastPot1:    { name:'銅鍋',       icon:'🥘', desc:'年糕煮到剛好快 20%',        price:1080, },
+    fastPot2:    { name:'黃金鍋',     icon:'👑', desc:'年糕煮到剛好再快（約 4 秒）',      price:1800, requires:'fastPot1' },
+    fastPot3:    { name:'鑽石鍋',     icon:'💠', desc:'年糕煮到剛好更快（約 2.5 秒）', price:2700, requires:'fastPot2' },
+    fastPot4:    { name:'彩虹鍋',     icon:'🌈', desc:'年糕下鍋加醬馬上就剛好，不用等', price:3600, requires:'fastPot3' },
     // —— 進階等級：一階一階慢慢買，價格往上爬 ——
     bigTray2:    { name:'超大料盤',   icon:'🧺', desc:'料盤裝 11 份',        price:1530, unlockDay:5,  requires:'bigTray' },
     tipJar2:     { name:'金色小費罐', icon:'🫙', desc:'小費再 +20%',         price:1350, unlockDay:4,  requires:'tipJar' },
     tipJar3:     { name:'鑽石小費罐', icon:'💎', desc:'小費再 +20%',         price:2430, unlockDay:9,  requires:'tipJar2' },
     radio2:      { name:'立體聲收音機', icon:'🎶', desc:'客人耐心再慢 20%',  price:1800, unlockDay:6,  requires:'radio' },
     bigPot2:     { name:'特大湯鍋',   icon:'🍲', desc:'年糕鍋一鍋煮 14 份',  price:1620, unlockDay:6,  requires:'bigPot' },
-    fastFryer2:  { name:'高速炸鍋',   icon:'⚡', desc:'餃子再快一點（3.3 秒）',     price:1800, unlockDay:7,  requires:'fastFryer' },
-    fastFryer3:  { name:'渦輪炸鍋',   icon:'🌀', desc:'餃子更快（2 秒）',     price:2500, unlockDay:11, requires:'fastFryer2' },
-    fastFryer4:  { name:'極速炸鍋',   icon:'🚀', desc:'餃子一下就炸好，不用等',     price:3300, unlockDay:16, requires:'fastFryer3' },
+    fastFryer2:  { name:'高速炸鍋',   icon:'⚡', desc:'餃子再快一點（3.3 秒）',     price:1800, requires:'fastFryer' },
+    fastFryer3:  { name:'渦輪炸鍋',   icon:'🌀', desc:'餃子更快（2 秒）',     price:2500, requires:'fastFryer2' },
+    fastFryer4:  { name:'極速炸鍋',   icon:'🚀', desc:'餃子一下就炸好，不用等',     price:3300, requires:'fastFryer3' },
     apron2:      { name:'金牌圍裙',   icon:'🏅', desc:'完美連擊每杯 +$12',   price:3150, unlockDay:10, requires:'apron' },
     autoCook:    { name:'全自動料理機', icon:'🤖', desc:'年糕、餃子、魚板、辣椒用完自動補，完美品質', price:5400, unlockDay:22, requires:'autoRefill' },
     luckyCat2:   { name:'黃金招財貓', icon:'😺', desc:'每天開店再送 $40',    price:4500, unlockDay:20, requires:'luckyCat' }
@@ -2082,7 +2082,7 @@ document.addEventListener('DOMContentLoaded', ()=>{
   });
 });
 /* ---------------- 自動更新：發現新版就換新（遊玩中等到休息畫面才換）---------------- */
-const BUILD_ID = '20261213180101';
+const BUILD_ID = '20261213180550';
 let updateReady = false;
 async function checkUpdate(){
   try{
