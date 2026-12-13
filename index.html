@@ -2148,7 +2148,7 @@ document.addEventListener('DOMContentLoaded', ()=>{
   });
 });
 /* ---------------- 自動更新：發現新版就換新（遊玩中等到休息畫面才換）---------------- */
-const BUILD_ID = '20261213192906';
+const BUILD_ID = '20261213193626';
 let updateReady = false;
 async function checkUpdate(){
   try{
@@ -2221,7 +2221,7 @@ function freshDayState(day){
     dayTotal: dayTotal,
     paused:false,
     trays:[0,0,0,0], burntInTray:0,
-    tray0Quality:null,                      // perfect|over|burnt（第 1 個料盤整盤同品質）
+    tray0Quality:null, tray0Over:0,                      // perfect|over|burnt（第 1 個料盤整盤同品質）
     pot:{ state:'empty', t:0, batch:0, scorch:0, // empty|raw|cooking|burnt
           stirTimer:0, prompt:false, promptT:0, scrub:0,
           lastPhase:'empty', warned:false, fxTimer:0 },
@@ -2659,9 +2659,9 @@ function renderTrays(){
       const count = G.trays[i];
       const burntN = i===3 ? Math.min(G.burntInTray, count)
         : i===0 && G.tray0Quality==='burnt' ? count : 0;
-      const over = i===0 && G.tray0Quality==='over';
+      const overN = i===0 ? (G.tray0Quality==='over' ? count : Math.min(G.tray0Over||0, count)) : 0;
       for(let k=0;k<Math.min(count,10);k++)
-        html += `<div class="food" style="left:${PILE_POS[k][0]}px;top:${PILE_POS[k][1]}px">${foodSVG(i, k<burntN, over)}</div>`;
+        html += `<div class="food" style="left:${PILE_POS[k][0]}px;top:${PILE_POS[k][1]}px">${foodSVG(i, k<burntN, i===0 && k>=count-overN)}</div>`;
       tray.classList.toggle('empty', count===0 && G.phase==='playing');
       if(i===2) document.body.classList.toggle('need-refill', G.phase==='playing' && (G.trays[1]<=0 || G.trays[2]<=0));
       tray.classList.toggle('has-burnt',
@@ -3070,10 +3070,8 @@ function actLadle(){
     floatText($('#pot'), '還沒熟，等計時環變綠', '#2E2A55', 20); return;
   }
   let quality = phase==='green' ? 'perfect' : phase==='yellow' ? 'over' : 'burnt';
-  if(G.trays[0] > 0 && G.tray0Quality){            // 料盤還有年糕也能補：品質取較差的
-    const rank = {perfect:0, over:1, burnt:2};
-    if(rank[G.tray0Quality] > rank[quality]) quality = G.tray0Quality;
-  }
+  const batchQ = quality;                            // 這一鍋自己的品質（偏硬的不會拖累新煮的剛好）
+  if(G.trays[0] > 0 && G.tray0Quality==='burnt') quality = 'burnt';   // 料盤有焦的：整盤還是要倒掉
   if(G.trays[0] >= tteokTrayCap()){
     shakeEl($('#tray0')); SFX.error();
     floatText($('#tray0'), '料盤滿了', '#E8432E', 20); return;
@@ -3081,8 +3079,14 @@ function actLadle(){
   const batch = p.batch || potBatchSize();
   ladle.classList.remove('scooping'); void ladle.offsetWidth; ladle.classList.add('scooping');
   ayaoReact('scoop'); SFX.scoop();
+  const before0 = G.trays[0];
   G.trays[0] = Math.min(tteokTrayCap(), G.trays[0] + batch);
-  G.tray0Quality = quality;
+  if(quality==='burnt' || batchQ==='burnt'){ quality = 'burnt'; G.tray0Quality = 'burnt'; }
+  else{
+    if(batchQ==='over') G.tray0Over = (G.tray0Over||0) + (G.trays[0] - before0);
+    if(before0<=0 && batchQ!=='over') G.tray0Over = 0;
+    recalcTray0();
+  }
   flyIcon($('#pot'), $('#tray0'), foodSVG(0, quality==='burnt', quality==='over'), 500,
     ()=>burst($('#tray0'), quality==='perfect' ? ['❤','✦'] : ['✦'], 6));
   if(quality==='perfect'){
@@ -3095,6 +3099,12 @@ function actLadle(){
     steamPuffs($('#tray0'), true, 4); vibrate(60);
   }
   resetPot(); renderTrays(); tutEvent('scoop');
+}
+function recalcTray0(){   // 料盤年糕可以混放：剛好的先用，偏硬的留到最後；焦的一律整盤倒掉
+  if(G.trays[0] <= 0){ G.tray0Quality = null; G.tray0Over = 0; return; }
+  if(G.tray0Quality === 'burnt') return;
+  G.tray0Over = Math.min(G.tray0Over||0, G.trays[0]);
+  G.tray0Quality = G.tray0Over >= G.trays[0] ? 'over' : 'perfect';
 }
 function actScoop(){ actLadle(); }   // 舊名稱保留給測試工具
 function actPot(){
@@ -3290,7 +3300,7 @@ function trashBurnt(i){
   if(!playing()) return;
   if(i===0){
     if(G.tray0Quality!=='burnt' || G.trays[0]<=0) return;
-    G.trays[0] = 0; G.tray0Quality = null;
+    G.trays[0] = 0; G.tray0Quality = null; G.tray0Over = 0;
     SFX.plop(); burst($('#tray0'), ['💨'], 6); renderTrays();
     floatText($('#tray0'),'焦年糕倒掉，重新煮','#2E2A55',20); wasteFine($('#tray0'), WASTE.tray);
     if(G.tutorial && G.tutorial.step <= 5){ G.tutorial.step = 0; updateTutorial(); }
@@ -3336,8 +3346,9 @@ function addIngredient(type, sourceEl){
     G.trays[type]--;
     if(type===0){
       if(G.tray0Quality==='burnt') burnt = true;
-      else if(G.tray0Quality==='over') over = true;
+      else if(G.tray0Quality==='over'){ over = true; G.tray0Over = Math.max(0,(G.tray0Over||0)-1); }
       if(G.trays[0]<=0) G.tray0Quality = null;
+      recalcTray0();
     }
     if(type===3 && G.burntInTray>0){ burnt = true; G.burntInTray--; }
   }else if(type===4){
@@ -5246,7 +5257,7 @@ function loop(ts){
     if(G.autoCookTimer>=1.2){
       G.autoCookTimer = 0;
       if(G.trays[0]<=1 && G.tray0Quality!=='burnt'){
-        G.trays[0] = Math.min(tteokTrayCap(), G.trays[0] + potBatchSize()); G.tray0Quality = 'perfect';
+        G.trays[0] = Math.min(tteokTrayCap(), G.trays[0] + potBatchSize()); recalcTray0();
         flyIcon($('#pot'), $('#tray0'), foodSVG(0,false,false), 420, ()=>burst($('#tray0'), ['❤','✦'], 4));
         renderTrays();
       }
