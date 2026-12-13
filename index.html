@@ -1817,7 +1817,7 @@ document.addEventListener('visibilitychange', ()=>{ if(document.hidden) persist(
 
 setInterval(()=>{ try{ document.body.classList.toggle('no-labels', !G.tutorial); }catch(e){} }, 250);
 /* ---------------- 自動更新：發現新版就換新（遊玩中等到休息畫面才換）---------------- */
-const BUILD_ID = '20261213115135';
+const BUILD_ID = '20261213120221';
 let updateReady = false;
 async function checkUpdate(){
   try{
@@ -3481,6 +3481,10 @@ function evaluateCup(fin, cust){
   else tier = 'perfect';
   return { tier, errors, burnt, soggy, over, price };
 }
+function wrongBowl(items, cust){
+  const ev = evaluateCup({items:items}, cust);
+  return ev.errors > 0;
+}
 function serveCup(fin, cust){
   if(cust.leaving || !cust.arrived) return;
   const ev = evaluateCup(fin, cust);
@@ -4008,6 +4012,11 @@ function dispatchDrop2(action, el, target){
     const slot = parseInt(el.dataset.slot,10);
     if(!G.asmSlots[slot] || !G.asmSlots[slot].items.length) return;
     G.asmActive = slot;
+    { const c0 = G.customers.find(c=>c.el===target);
+      if(c0 && c0.arrived && !c0.leaving && wrongBowl(G.asmSlots[slot].items, c0)){   // 裝錯的碗不能出餐
+        SFX.error(); shakeEl(c0.el); burst(c0.el, ['❌'], 3); shakeEl(asmEl());
+        return;
+      } }
     actSeal();
     const fin = G.finished[slot];
     if(!fin) return;
