@@ -114,7 +114,7 @@ const CONFIG = {
   upgrades: {
     bigPot:      { name:'大湯鍋',     icon:'🍲', desc:'年糕鍋一鍋煮 10 份', price:720 },
     doubleFryer: { name:'雙槽炸鍋',   icon:'🍳', desc:'一次炸 8 顆餃子',   price:1080, unlockDay:3 },
-    fastFryer:   { name:'快速炸鍋',   icon:'🔥', desc:'餃子炸得更快（3.6 秒）',   price:1350, unlockDay:5 },
+    fastFryer:   { name:'快速炸鍋',   icon:'🔥', desc:'餃子炸得更快（4.4 秒）',   price:1350, unlockDay:5 },
     bigTray:     { name:'加大料盤',   icon:'🧺', desc:'料盤裝 8 份',       price:900 },
     autoRefill:  { name:'自動補料箱', icon:'📦', desc:'魚板辣椒自動補',    price:1800, unlockDay:8 },
     autoCollect: { name:'自動收錢',   icon:'🧲', desc:'硬幣自己飛進金幣',  price:1620, unlockDay:5 },
@@ -135,16 +135,19 @@ const CONFIG = {
     premSauce2:  { name:'秘傳辣椒',   icon:'🔥', desc:'辣椒再升級，每杯再 +$2',    price:1710, unlockDay:5, requires:'premSauce1' },
     // —— 設備升級：越高級煮越快 ——
     fastPot1:    { name:'銅鍋',       icon:'🥘', desc:'年糕煮到剛好快 20%',        price:1080, unlockDay:3 },
-    fastPot2:    { name:'黃金鍋',     icon:'👑', desc:'年糕煮到剛好再快（約 3 秒）',      price:2520, unlockDay:12, requires:'fastPot1' },
+    fastPot2:    { name:'黃金鍋',     icon:'👑', desc:'年糕煮到剛好再快（約 4 秒）',      price:1800, unlockDay:7, requires:'fastPot1' },
+    fastPot3:    { name:'鑽石鍋',     icon:'💠', desc:'年糕煮到剛好更快（約 2.5 秒）', price:2700, unlockDay:12, requires:'fastPot2' },
+    fastPot4:    { name:'彩虹鍋',     icon:'🌈', desc:'年糕下鍋加醬馬上就剛好，不用等', price:3600, unlockDay:18, requires:'fastPot3' },
     // —— 進階等級：一階一階慢慢買，價格往上爬 ——
     bigTray2:    { name:'超大料盤',   icon:'🧺', desc:'料盤裝 11 份',        price:1530, unlockDay:5,  requires:'bigTray' },
     tipJar2:     { name:'金色小費罐', icon:'🫙', desc:'小費再 +20%',         price:1350, unlockDay:4,  requires:'tipJar' },
     tipJar3:     { name:'鑽石小費罐', icon:'💎', desc:'小費再 +20%',         price:2430, unlockDay:9,  requires:'tipJar2' },
     radio2:      { name:'立體聲收音機', icon:'🎶', desc:'客人耐心再慢 20%',  price:1800, unlockDay:6,  requires:'radio' },
     bigPot2:     { name:'特大湯鍋',   icon:'🍲', desc:'年糕鍋一鍋煮 14 份',  price:1620, unlockDay:6,  requires:'bigPot' },
-    fastFryer2:  { name:'極速炸鍋',   icon:'⚡', desc:'餃子一下就炸好，不用等',     price:2025, unlockDay:8,  requires:'fastFryer' },
+    fastFryer2:  { name:'高速炸鍋',   icon:'⚡', desc:'餃子再快一點（3.3 秒）',     price:1800, unlockDay:7,  requires:'fastFryer' },
+    fastFryer3:  { name:'渦輪炸鍋',   icon:'🌀', desc:'餃子更快（2 秒）',     price:2500, unlockDay:11, requires:'fastFryer2' },
+    fastFryer4:  { name:'極速炸鍋',   icon:'🚀', desc:'餃子一下就炸好，不用等',     price:3300, unlockDay:16, requires:'fastFryer3' },
     apron2:      { name:'金牌圍裙',   icon:'🏅', desc:'完美連擊每杯 +$12',   price:3150, unlockDay:10, requires:'apron' },
-    fastPot3:    { name:'鑽石鍋',     icon:'💠', desc:'年糕下鍋加醬馬上就剛好，不用等', price:3600, unlockDay:16, requires:'fastPot2' },
     autoCook:    { name:'全自動料理機', icon:'🤖', desc:'年糕、餃子、魚板、辣椒用完自動補，完美品質', price:5400, unlockDay:22, requires:'autoRefill' },
     luckyCat2:   { name:'黃金招財貓', icon:'😺', desc:'每天開店再送 $40',    price:4500, unlockDay:20, requires:'luckyCat' }
   },
@@ -1993,6 +1996,12 @@ try{
 save.upgrades = save.upgrades || {};
 if(save.upgrades.ladle && !save.upgrades.bigPot) save.upgrades.bigPot = true; // 舊版大湯勺 -> 大湯鍋
 delete save.upgrades.ladle;
+// 舊存檔升級：以前最後一階就是「不用等」，現在改成第 4 階，買過的人保留原本的速度（只做一次）
+if(!save.upMig4){
+  if(save.upgrades.fastFryer2){ save.upgrades.fastFryer3 = true; save.upgrades.fastFryer4 = true; }
+  if(save.upgrades.fastPot3){ save.upgrades.fastPot4 = true; }
+  save.upMig4 = true;
+}
 save.achievements = save.achievements || {};
 save.stats = Object.assign({servedCups:0,perfectCups:0,totalEarned:0,drinks:0,kimchi:0}, save.stats||{});
 save.settings = Object.assign({musicVol:0.5,sfxVol:0.9,vibrate:true}, save.settings||{});
@@ -2073,7 +2082,7 @@ document.addEventListener('DOMContentLoaded', ()=>{
   });
 });
 /* ---------------- 自動更新：發現新版就換新（遊玩中等到休息畫面才換）---------------- */
-const BUILD_ID = '20261213175008';
+const BUILD_ID = '20261213180101';
 let updateReady = false;
 async function checkUpdate(){
   try{
@@ -2439,9 +2448,9 @@ const hasUp = id => !!save.upgrades[id];
 const trayCap = () => Math.max(hasUp('bigTray2') ? 11 : hasUp('bigTray') ? CONFIG.trayCapUpgraded : CONFIG.trayCap, hasUp('doubleFryer') ? CONFIG.fryBatchUpgraded : CONFIG.fryBatch);   // 料盤至少裝得下一整鍋炸餃子
 const finishedCap = () => asmCap();
 const asmCap = () => 2 + (hasUp('slot3')?1:0) + (hasUp('slot4')?1:0);
-const tierLv = n => hasUp(n+'3') ? 3 : hasUp(n+'2') ? 2 : hasUp(n+'1') ? 1 : 0;
-const potHead = () => CONFIG.potGreenAt * [0,0.2,0.42,1][tierLv('fastPot')];   // 鍋子升級：直接少煮這段時間
-const fryTime = () => hasUp('fastFryer2') ? CONFIG.frySecondsFast2 : hasUp('fastFryer') ? CONFIG.frySecondsFast : CONFIG.frySeconds;
+const tierLv = n => hasUp(n+'4') ? 4 : hasUp(n+'3') ? 3 : hasUp(n+'2') ? 2 : hasUp(n+'1') ? 1 : 0;
+const potHead = () => CONFIG.potGreenAt * [0,0.2,0.45,0.7,1][tierLv('fastPot')];   // 鍋子升級：直接少煮這段時間
+const fryTime = () => hasUp('fastFryer4') ? 0.3 : hasUp('fastFryer3') ? 2 : hasUp('fastFryer2') ? 3.3 : hasUp('fastFryer') ? 4.4 : CONFIG.frySeconds;
 const fryBatchSize = () => hasUp('doubleFryer') ? CONFIG.fryBatchUpgraded : CONFIG.fryBatch;
 const potBatchSize = () => hasUp('bigPot2') ? 14 : hasUp('bigPot') ? CONFIG.potBatchUpgraded : CONFIG.potBatch;
 const tteokTrayCap = () => potBatchSize();   // 第 1 個料盤裝得下整鍋
@@ -2561,7 +2570,7 @@ function applyUpgradeVisuals(){
     el.classList.toggle('tier1', T[id]===1); el.classList.toggle('tier2', T[id]===2);
   });
   document.body.classList.toggle('pot-t1', tierLv('fastPot')===1);
-  document.body.classList.toggle('pot-t2', tierLv('fastPot')===2);
+  document.body.classList.toggle('pot-t2', tierLv('fastPot')>=2);
   renderUnlocks();
 }
 
