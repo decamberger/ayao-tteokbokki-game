@@ -1278,6 +1278,7 @@ html body #titleOverlay .title-logo{position:relative}
 html body #titleOverlay .title-logo::before{content:"";position:absolute;left:50%;top:47%;width:88%;padding-bottom:88%;transform:translate(-50%,-50%);border-radius:50%;background:#FFC83D;z-index:0}
 html body #titleOverlay .title-logo img{position:relative;z-index:1}
 html body #feedbackBtn{position:absolute;left:112px;bottom:36px;z-index:5;font-size:13px;padding:3px 10px;border:2.5px solid var(--brown);border-radius:14px;background:#fff;color:var(--brown);box-shadow:0 3px 0 rgba(59,36,24,.3);opacity:.9;font-family:inherit;font-weight:900;cursor:pointer}
+html body #tipBanner{top:40px!important;font-size:15px!important;padding:4px 16px!important;border-width:3px!important;border-radius:14px!important}
 </style>
 
 </head>
@@ -2136,7 +2137,7 @@ document.addEventListener('DOMContentLoaded', ()=>{
   });
 });
 /* ---------------- 自動更新：發現新版就換新（遊玩中等到休息畫面才換）---------------- */
-const BUILD_ID = '20261213183420';
+const BUILD_ID = '20261213184328';
 let updateReady = false;
 async function checkUpdate(){
   try{
@@ -4737,7 +4738,10 @@ function showFeatureTip(){
   }
   const done = ()=>{ box.classList.remove('show'); if(el) el.classList.remove('tip-pulse'); if(arrow){ arrow.remove(); arrow=null; } };
   if(el) el.addEventListener('pointerdown', ()=>setTimeout(done, 400), {once:true});
-  setTimeout(done, 14000);
+  const hideBox = ()=>{ box.classList.remove('show'); document.removeEventListener('pointerdown', hideBox, true); };
+  document.addEventListener('pointerdown', hideBox, true);   // 點畫面任何地方，說明文字就收起來
+  setTimeout(()=>{ hideBox(); }, 6000);
+  setTimeout(done, el ? 14000 : 7000);
 }
 function startDay(day){
   G = freshDayState(day);
