@@ -1182,6 +1182,15 @@ html body #pot{z-index:11!important}
 html body #pot .pot-chip{font-size:14px!important;padding:1px 10px!important}
 
 html body .kimchi-tag{position:absolute;left:50%;top:-16px;transform:translateX(-50%);background:#fff;color:#B92E1B;border:2px solid #2E2A55;border-radius:9px;padding:0 8px;font-size:14px;font-weight:800;line-height:18px;white-space:nowrap;pointer-events:none;z-index:7}
+
+html body .tray-name{position:absolute;left:50%;bottom:-9px;transform:translateX(-50%);background:#fff;color:#2E2A55;border:2px solid #2E2A55;border-radius:9px;padding:0 7px;font-size:13px;font-weight:800;line-height:17px;white-space:nowrap;pointer-events:none;z-index:9}
+html body #tray2 .tray-name{background:#FFE3D6;color:#B92E1B;border-color:#B92E1B}
+
+html body .tip-arrow{position:absolute;z-index:60;pointer-events:none;transform:translate(-50%,-100%);display:flex;flex-direction:column;align-items:center;animation:tipBob .6s ease-in-out infinite alternate}
+html body .tip-arrow.below{transform:translate(-50%,0);flex-direction:column-reverse}
+html body .tip-arrow b{background:#FFD23C;color:#2E2A55;border:2.5px solid #2E2A55;border-radius:11px;padding:1px 9px;font-size:15px;white-space:nowrap}
+html body .tip-arrow i{font-style:normal;font-size:26px;line-height:1}
+@keyframes tipBob{from{margin-top:0}to{margin-top:-8px}}
 </style>
 
 </head>
@@ -1525,11 +1534,10 @@ function foodSVG(type, burnt, over){
     <rect x="10" y="11" width="34" height="17" rx="8" fill="#F7D9AC" transform="rotate(7 27 19)"/>
     <path d="M18 19 q6 -6 12 0 q-6 5 -12 0" fill="#FF8FB1" stroke-width="2.2"/>
     <path d="M16 33 q6 -6 12 0 q-6 5 -12 0" fill="#FF8FB1" stroke-width="2.2"/></g></svg>`;
-  if(type===2) return `<svg viewBox="0 0 48 48"><g stroke="${B}" stroke-width="2.6">
-    <path d="M24 8 q15 8 14 20 q-1 13 -14 13 q-13 0 -14 -13 q-1 -12 14 -20" fill="#E8432E"/>
-    <path d="M24 8 q2 -5 8 -5" fill="none" stroke="#5DBB63" stroke-width="4" stroke-linecap="round"/>
-    <ellipse cx="18" cy="24" rx="4.5" ry="7" fill="#F47A5F" stroke="none" transform="rotate(-18 18 24)"/>
-    <circle cx="29" cy="31" r="2.2" fill="#FFC93C" stroke="none"/><circle cx="24" cy="36" r="2" fill="#FFC93C" stroke="none"/></g></svg>`;
+  if(type===2) return `<svg viewBox="0 0 48 48"><g stroke="${B}" stroke-width="2.6" stroke-linejoin="round">
+    <path d="M12 12 q22 -2 28 18 q3 10 -4 14 q-3 -14 -16 -18 q-8 -3 -8 -14 Z" fill="#E8432E"/>
+    <path d="M12 12 q-2 -5 -7 -6" fill="none" stroke="#3E9B4F" stroke-width="4.5" stroke-linecap="round"/>
+    <path d="M16 15 q12 1 18 12" fill="none" stroke="#F47A5F" stroke-width="3" stroke-linecap="round"/></g></svg>`;
   if(type===4) return `<svg viewBox="0 0 48 48"><g stroke="${B}" stroke-width="2.6">
     <path d="M8 14 h32 v20 q0 6 -8 6 q-4 8 -11 2 q-6 5 -10 -1 q-3 0 -3 -7 Z" fill="${burnt?'#6E4A1E':'#FFC93C'}"/>
     <circle cx="18" cy="23" r="3.4" fill="${burnt?'#4A2E12':'#F2A93B'}" stroke="none"/>
@@ -1974,7 +1982,7 @@ document.addEventListener('DOMContentLoaded', ()=>{
   });
 });
 /* ---------------- 自動更新：發現新版就換新（遊玩中等到休息畫面才換）---------------- */
-const BUILD_ID = '20261213131638';
+const BUILD_ID = '20261213132113';
 let updateReady = false;
 async function checkUpdate(){
   try{
@@ -2469,6 +2477,7 @@ function applyUpgradeVisuals(){
 /* ---------------- rendering: trays / fryer / stations ---------------- */
 const PILE_POS = [[4,16],[30,8],[52,18],[16,36],[42,34],[6,52],[34,52],[56,50],[0,34],[58,32]];
 function renderTrays(){
+  ['年糕','魚板','辣椒','餃子'].forEach((n,i)=>{const t=$('#tray'+i);if(t&&!t.querySelector('.tray-name')){const d=document.createElement('div');d.className='tray-name';d.textContent=n;t.appendChild(d);}});
   for(let i=0;i<5;i++){
     const tray = $('#tray'+i), pile = tray.querySelector('.pile');
     let html = '';
@@ -4372,12 +4381,12 @@ function teaserHTML(day){
     <div style="font-size:14px;background:#fff;border:2.5px solid var(--brown);border-radius:11px;padding:1px 4px;margin-top:-8px;position:relative">特別客人還有 ${left} 天</div>`;
 }
 const FEATURE_TIPS = [
-  { key:'drink',  day:3,  sel:'#fridge',      text:'🥤 新增飲料！點冰箱，直接把瓶子拖給客人' },
-  { key:'kimchi', day:4,  sel:'#kimchiJar',   text:'🥬 新增泡菜！點泡菜罐夾一份，再把小碟子拖給客人' },
-  { key:'cheese', day:7,  sel:'#oven',        text:'🧀 新增起司！點烤箱烤起司，烤好像其他料一樣拖進碗裡' },
-  { key:'noodle', day:10, sel:'#noodlePot',   text:'🍜 新增泡麵！點泡麵鍋煮，煮好拖進碗裡（煮太久會爛）' },
-  { key:'egg',    day:12, sel:'#eggPlate',    text:'🥚 新增水煮蛋！點蛋盤煮蛋，再拖進碗裡' },
-  { key:'spice',  day:5,  sel:'#tray2',       text:'🌶 新增辣度！訂單幾顆辣椒，就放幾份「辣椒」進碗；不要辣就別放（鍋裡醬汁不算）' },
+  { key:'drink', hint:'點冰箱',  day:3,  sel:'#fridge',      text:'🥤 新增飲料！點冰箱，直接把瓶子拖給客人' },
+  { key:'kimchi', hint:'點這裡夾泡菜', day:4,  sel:'#kimchiJar',   text:'🥬 新增泡菜！點泡菜罐夾一份，再把小碟子拖給客人' },
+  { key:'cheese', hint:'點這裡烤起司', day:7,  sel:'#oven',        text:'🧀 新增起司！點烤箱烤起司，烤好像其他料一樣拖進碗裡' },
+  { key:'noodle', hint:'點這裡煮泡麵', day:10, sel:'#noodlePot',   text:'🍜 新增泡麵！點泡麵鍋煮，煮好拖進碗裡（煮太久會爛）' },
+  { key:'egg', hint:'點這裡煮蛋',    day:12, sel:'#eggPlate',    text:'🥚 新增水煮蛋！點蛋盤煮蛋，再拖進碗裡' },
+  { key:'spice', hint:'辣椒盤',  day:5,  sel:'#tray2',       text:'🌶 新增辣度！訂單幾顆辣椒，就放幾份「辣椒」進碗；不要辣就別放（鍋裡醬汁不算）' },
   { key:'delivery', day:8, sel:null,          text:'🛵 今天會來外送員！很趕時間，一次要 3 杯，全做完美有獎勵' },
   { key:'grandma',  day:15, sel:null,          text:'👵 今天會有阿嬤光臨！讓她吃到完美的一杯會有驚喜' },
   { key:'thief',    day:20, sel:null,          text:'🦹 今天有小偷！檯面上的金幣沒收會被偷，看到他就點他嚇跑' },
@@ -4393,8 +4402,21 @@ function showFeatureTip(){
   let box = $('#tipBanner');
   if(!box){ box = document.createElement('div'); box.id='tipBanner'; $('#content').appendChild(box); }
   box.textContent = t.text; box.classList.add('show');
-  const el = $(t.sel); if(el) el.classList.add('tip-pulse');
-  setTimeout(()=>{ box.classList.remove('show'); if(el) el.classList.remove('tip-pulse'); }, 9000);
+  const el = t.sel ? $(t.sel) : null; if(el) el.classList.add('tip-pulse');
+  let arrow = null;
+  if(el){
+    const c = $('#content'), cr = c.getBoundingClientRect(), er = el.getBoundingClientRect();
+    const k = cr.width / c.offsetWidth || 1;
+    const below = (er.top - cr.top)/k < 150;       // 太靠上就從下面指
+    arrow = document.createElement('div'); arrow.className = 'tip-arrow' + (below?' below':'');
+    arrow.innerHTML = '<b>' + (t.hint||'點這裡') + '</b><i>' + (below?'👆':'👇') + '</i>';
+    arrow.style.left = ((er.left + er.width/2 - cr.left)/k) + 'px';
+    arrow.style.top = (((below ? er.bottom : er.top) - cr.top)/k) + 'px';
+    c.appendChild(arrow);
+  }
+  const done = ()=>{ box.classList.remove('show'); if(el) el.classList.remove('tip-pulse'); if(arrow){ arrow.remove(); arrow=null; } };
+  if(el) el.addEventListener('pointerdown', ()=>setTimeout(done, 400), {once:true});
+  setTimeout(done, 14000);
 }
 function startDay(day){
   G = freshDayState(day);
