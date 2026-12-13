@@ -1825,7 +1825,7 @@ document.addEventListener('visibilitychange', ()=>{ if(document.hidden) persist(
 
 setInterval(()=>{ try{ document.body.classList.toggle('no-labels', !G.tutorial); }catch(e){} }, 250);
 /* ---------------- 自動更新：發現新版就換新（遊玩中等到休息畫面才換）---------------- */
-const BUILD_ID = '20261213120243';
+const BUILD_ID = '20261213120603';
 let updateReady = false;
 async function checkUpdate(){
   try{
@@ -2464,7 +2464,7 @@ function renderAssembly(){
 function trashBowl(i){
   if(!G.asmSlots[i]) return;
   G.asmSlots[i] = null; renderAssembly(); SFX.click();
-  floatText($('#asm'+(i+1)), '倒掉了，重做', '#2E2A55', 20);
+  floatText($('#asm'+(i+1)), '倒掉了，重做', '#2E2A55', 20); wasteFine($('#asm'+(i+1)), WASTE.bowl);
 }
 function buySlot(n){          // n = 3 或 4（第幾個組裝位）
   const el = $('#asm'+n);
@@ -2769,7 +2769,7 @@ function actPot(){
     SFX.scrub(); shakeEl($('#pot'));
     burst($('#pot'), ['🫧','💦'], 7);
     if(p.scrub >= 1){
-      floatText($('#pot'), '焦年糕丟掉了！重新煮', '#3E9B4F', 23);
+      floatText($('#pot'), '焦年糕丟掉了！重新煮', '#3E9B4F', 23); wasteFine($('#pot'), WASTE.pot);
       burst($('#pot'), ['✦'], 8);
       const resetTut = G.tutorial && G.tutorial.step <= 5;
       resetPot();
@@ -2927,7 +2927,7 @@ function actFryer(){
   if(st==='burnt'){                         // 燒焦的直接在炸鍋丟掉，不進料盤
     G.fryer = { state:'idle', t:0, batch:0 };
     steamPuffs($('#fryer'), true, 4); SFX.plop && SFX.plop(); vibrate(40);
-    floatText($('#fryer'),'焦餃子丟掉了','#2E2A55',20);
+    floatText($('#fryer'),'焦餃子丟掉了','#2E2A55',20); wasteFine($('#fryer'), WASTE.fryer);
     renderFryer(); return;
   }
   if(false){
@@ -2940,20 +2940,28 @@ function actFryer(){
   G.fryer = { state:'idle', t:0, batch:0 };
   renderFryer(); renderTrays(); tutEvent('fryCollect');
 }
+const WASTE = { pot:6, fryer:8, tray:6, oven:8, bowl:5 };   // 丟掉燒焦／做錯的東西要扣錢
+function wasteFine(el, amt){
+  if(G.tutorial) return;
+  const a = Math.min(amt, save.coins);
+  if(a<=0) return;
+  save.coins -= a; persist(); renderHUD();
+  floatText(el, '-$'+a, '#E8432E', 24);
+}
 function trashBurnt(i){
   if(!playing()) return;
   if(i===0){
     if(G.tray0Quality!=='burnt' || G.trays[0]<=0) return;
     G.trays[0] = 0; G.tray0Quality = null;
     SFX.plop(); burst($('#tray0'), ['💨'], 6); renderTrays();
-    floatText($('#tray0'),'焦年糕倒掉，重新煮','#2E2A55',20);
+    floatText($('#tray0'),'焦年糕倒掉，重新煮','#2E2A55',20); wasteFine($('#tray0'), WASTE.tray);
     if(G.tutorial && G.tutorial.step <= 5){ G.tutorial.step = 0; updateTutorial(); }
     return;
   }
   if(G.burntInTray<=0) return;
   G.trays[3] = Math.max(0, G.trays[3] - G.burntInTray); G.burntInTray = 0;   // 只丟焦的，好的留著
   SFX.plop(); burst($('#tray3'), ['💨'], 6); renderTrays();
-  floatText($('#tray3'),'倒掉重炸','#2E2A55',20);
+  floatText($('#tray3'),'倒掉重炸','#2E2A55',20); wasteFine($('#tray3'), WASTE.fryer);
 }
 function actCup(){
   if(G.assembly || G.asmActive>=asmCap() || G.finished[G.asmActive]){
@@ -3045,7 +3053,7 @@ function actOven(){
     G.cheese.oven = G.cheese.oven.filter(s=>s.state!=='burnt');
     G.burntToday++;
     SFX.error(); steamPuffs($('#oven'), true, 3);
-    floatText($('#oven'),'起司焦了，倒掉','#E8432E',20);
+    floatText($('#oven'),'起司焦了，倒掉','#E8432E',20); wasteFine($('#oven'), WASTE.oven);
   }else{ shakeEl($('#oven')); return; }
   pressBounce($('#oven')); renderOven(); renderTrays();
 }
