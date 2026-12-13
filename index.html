@@ -1812,7 +1812,7 @@ addEventListener('pagehide', persist);
 document.addEventListener('visibilitychange', ()=>{ if(document.hidden) persist(); });
 
 /* ---------------- 自動更新：發現新版就換新（遊玩中等到休息畫面才換）---------------- */
-const BUILD_ID = '20261213051606';
+const BUILD_ID = '20261213113853';
 let updateReady = false;
 async function checkUpdate(){
   try{
@@ -2115,6 +2115,7 @@ function inkSpray(el){
   }
 }
 function floatText(el, text, color, size){
+  if(!G.tutorial && !/\d/.test(String(text))) return;   // 教學結束後不再跳文字提示，只留金額數字
   const c = elCenter(el);
   const t = document.createElement('div');
   t.className='float-text'; t.textContent = text;
@@ -3783,6 +3784,7 @@ function unlockAch(id){
   if(ach){ toastQueue.push(ach); showNextToast(); }
 }
 function showNextToast(){
+  if(!G.tutorial){ toastQueue.length = 0; return; }   // 教學結束後不跳成就文字
   if(toastBusy || toastQueue.length===0) return;
   toastBusy = true;
   const ach = toastQueue.shift();
