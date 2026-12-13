@@ -1301,6 +1301,16 @@ html body #asm3,html body #asm4{z-index:8!important}
 html,body,body *{touch-action:none!important;-webkit-tap-highlight-color:transparent}
 html body .ach-grid,html body .shop-grid,html body #levelGrid,html body .ach-grid *,html body .shop-grid *,html body #levelGrid *{touch-action:pan-y!important}
 html,body{overscroll-behavior:none}
+html body #aboutBtn{position:absolute;left:188px;bottom:36px;z-index:5;font-size:13px;padding:3px 10px;border:2.5px solid var(--brown);border-radius:14px;background:#fff;color:var(--brown);box-shadow:0 3px 0 rgba(59,36,24,.3);opacity:.9;font-family:inherit;font-weight:900;cursor:pointer}
+html body #aboutModal{display:none;position:absolute;inset:0;z-index:60;background:rgba(30,18,12,.72);align-items:center;justify-content:center}
+html body #aboutModal.show{display:flex}
+html body #aboutModal .about-card{width:560px;max-width:92%;max-height:86%;background:#FFF7E6;border:4px solid var(--brown);border-radius:18px;padding:14px 18px;box-shadow:0 6px 0 rgba(0,0,0,.35);display:flex;flex-direction:column;gap:8px;color:var(--brown)}
+html body #aboutModal h3{margin:0;font-size:20px;text-align:center}
+html body #aboutModal .about-body{overflow-y:auto;font-size:13.5px;line-height:1.55;text-align:left;touch-action:pan-y!important}
+html body #aboutModal .about-body *{touch-action:pan-y!important}
+html body #aboutModal .about-body p{margin:0 0 8px;font-weight:500}
+html body #aboutModal .about-body b{font-weight:900}
+html body #aboutModal #aboutClose{align-self:center;font-size:17px;padding:6px 26px;width:auto}
 </style>
 
 </head>
@@ -1445,6 +1455,19 @@ html,body{overscroll-behavior:none}
   <div class="overlay" id="titleOverlay">
     <button id="updateBtn" aria-label="更新到最新版">🔄 更新</button>
     <button id="feedbackBtn" aria-label="玩家回饋">💬 回饋</button>
+    <button id="aboutBtn" aria-label="關於與隱私">ℹ️ 關於</button>
+    <div id="aboutModal" role="dialog" aria-label="關於與隱私權說明">
+      <div class="about-card">
+        <h3>關於《阿姚辣炒年糕攤》</h3>
+        <div class="about-body">
+          <p><b>這是什麼</b><br>免費的朋友試玩小遊戲，不收費、沒有廣告、沒有內購。遊戲裡的金幣都是虛擬的，不能換成真的錢。</p>
+          <p><b>隱私權說明</b><br>遊戲<b>不需要註冊帳號</b>，也<b>不收集你的個人資料</b>：沒有 Cookie、沒有廣告或統計工具，也不會使用定位、相機或麥克風。你的進度只存在<b>這支手機的瀏覽器裡</b>，不會上傳；清除瀏覽器資料或刪掉主畫面圖示的網頁資料，進度就會消失。</p>
+          <p><b>會連到外部的地方</b><br>① 字型由 Google Fonts 提供，載入時 Google 會看到一般的網路連線資訊。② 按「回饋」會開啟 Google 表單，你填的內容只有作者看得到，請不要填寫你不想給人看的資料。</p>
+          <p><b>使用說明</b><br>遊戲內容、角色與音樂為作者自製或 AI 輔助製作，請不要轉載販售。遊戲照現況提供，可能有錯誤；有問題或想刪除你的回饋，請直接聯絡作者。</p>
+        </div>
+        <button id="aboutClose" class="menu-btn">我知道了</button>
+      </div>
+    </div>
     <div id="titleSignGlow">✦ ✦ ✦</div>
     <div class="menu-panel">
       <h1>阿姚辣炒年糕攤</h1>
@@ -2215,7 +2238,7 @@ document.addEventListener('DOMContentLoaded', ()=>{
   });
 });
 /* ---------------- 自動更新：發現新版就換新（遊玩中等到休息畫面才換）---------------- */
-const BUILD_ID = '20261214003932';
+const BUILD_ID = '20261214031030';
 let updateReady = false;
 async function checkUpdate(){
   try{
@@ -5436,6 +5459,8 @@ function wireUI(){
   const FEEDBACK_URL = 'https://docs.google.com/forms/d/e/1FAIpQLSfcU8Ab11J28LVcNxTd5xtz86avu53VYP6S7hN1ipf9OJEUpw/viewform';
   const openFeedback = ()=>{ SFX.click(); try{ window.open(FEEDBACK_URL, '_blank', 'noopener'); }catch(e){ location.href = FEEDBACK_URL; } };
   $('#feedbackBtn').addEventListener('click', openFeedback);
+  $('#aboutBtn').addEventListener('click', ()=>{ $('#aboutModal').classList.add('show'); SFX.click(); });
+  $('#aboutClose').addEventListener('click', ()=>{ $('#aboutModal').classList.remove('show'); SFX.click(); });
   $('#pauseFeedback').addEventListener('click', openFeedback);
   $('#titleShop').addEventListener('click', ()=>{   // 從標題直接進商店，看金幣夠不夠買
     ensureAudio(); startMusic(); SFX.click();
