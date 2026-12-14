@@ -1342,6 +1342,15 @@ html body #content #tray0 .quality-tag{left:0;top:-17px;border-width:2px;padding
 html body #content .asm-slot .lock-tag{max-width:100%;font-size:14px!important;line-height:1.1;padding:3px 4px;white-space:nowrap}
 html body #content .asm-slot.wide-picked{outline:4px solid #BD3621;outline-offset:3px}
 html body #content #pot .pot-bar:not(.on){visibility:hidden}
+html body.lay2x2 #content :is(#asm1,#asm2,#asm3,#asm4){top:263px!important;width:128px!important;height:64px!important}
+html body.lay2x2 #content :is(#asm1,#asm3){left:645px!important}
+html body.lay2x2 #content :is(#asm2,#asm4){left:818px!important}
+html body #content .asm-slot[hidden],html body #content #bowlPageBtn[hidden]{display:none!important}
+html body.lay2x2 #content .asm-slot .mat{height:61px!important}
+html body.lay2x2 #content .asm-slot .asm-cup{height:63px!important;width:87px!important;bottom:1px!important;animation:none!important}
+html body.lay2x2 #content .asm-slot .asm-trash{top:auto!important;bottom:-22px!important;left:50%!important;right:auto!important;width:48px!important;height:22px!important;margin:0!important;transform:translateX(-50%);font-size:15px!important}
+html body #content #bowlPageBtn{position:absolute;left:777px;top:272px;width:37px;height:43px;z-index:10;padding:1px;border:2px solid #775746;border-radius:7px;background:#fff3db;color:#50291b;font-size:14px;line-height:1.1;font-weight:900;cursor:pointer;touch-action:manipulation!important}
+
 /* Keep the panel and its frame inside the visible landscape area; scroll the contents, not the page. */
 html body #content>.overlay{box-sizing:border-box}
 html body #content>.overlay>:is(.panel,.story-panel,.rest-panel){box-sizing:border-box;max-height:100%;min-height:0;min-width:0;animation:none!important}
@@ -1411,6 +1420,7 @@ html body #upgradeOverlay #shopGrid .u-price{text-align:center;flex-shrink:0;pad
   <div id="radio">📻<span class="note">♪</span></div>
   <div id="luckyCat">🐱<span class="cat-arm">🐾</span></div>
   <div id="tipJar">🫙</div>
+  <button id="bowlPageBtn" type="button" hidden aria-label="切換備用碗">備用<br>碗位</button>
   <div id="warmRackFrame"></div>
   <div id="eggPlate" data-action="egg" aria-label="水煮蛋盤"></div>
   <div id="noodlePot" data-action="noodle" aria-label="泡麵鍋"></div>
@@ -2245,7 +2255,7 @@ document.addEventListener('DOMContentLoaded', ()=>{
   });
 });
 /* ---------------- 自動更新：發現新版就換新（遊玩中等到休息畫面才換）---------------- */
-const BUILD_ID = '20261215031900-large-print';
+const BUILD_ID = '20261215033000-large-print';
 let updateReady = false;
 async function checkUpdate(){
   try{
@@ -2323,7 +2333,7 @@ function freshDayState(day){
           stirTimer:0, prompt:false, promptT:0, scrub:0,
           lastPhase:'empty', warned:false, fxTimer:0 },
     fryer:{ state:'idle', t:0, batch:0 },   // idle|frying|ready|burnt
-    asmSlots:[null,null,null,null], asmActive:0,   // 檯面 4 個組裝位（一開始開 2 個）
+    asmSlots:[null,null,null,null], asmActive:0, bowlPage:0,   // 檯面 4 個組裝位（一開始開 2 個）
     get assembly(){ return this.asmSlots[this.asmActive]; },
     set assembly(v){ this.asmSlots[this.asmActive] = v; },
     finished:[null,null,null,null],           // {id,items,el} 保溫架 4 格
@@ -2863,15 +2873,29 @@ function cupHTML(items, sealed){
   return `<div class="cup-wrap">${layers}${cupSVG(sealed)}</div>`;
 }
 const asmEl = () => $('#asm'+(G.asmActive+1));
+const visibleBowls = () => (G.bowlPage===1 ? [2,3] : [0,1]).filter(i=>i<asmCap());
+function switchBowlPage(){
+  if(!playing() || asmCap()<3) return;
+  G.bowlPage = G.bowlPage===1 ? 0 : 1;
+  const shown=visibleBowls();
+  G.asmActive=shown.find(i=>G.asmSlots[i])??shown[0];
+  G.wideSelectedBowl=null;G.selectedId=null;
+  renderAssembly();renderFinished();SFX.click();
+}
 function ensureActive(){
   if(G.asmSlots[G.asmActive]) return;
-  const k = G.asmSlots.findIndex((c,i)=>c && i<asmCap());
-  if(k>=0) G.asmActive = k;
+  const k = visibleBowls().find(i=>G.asmSlots[i]);
+  if(k!=null) G.asmActive=k;
 }
 function renderAssembly(){
+  const shown=visibleBowls(), pageBtn=$('#bowlPageBtn');
+  pageBtn.hidden=asmCap()<3;
+  pageBtn.innerHTML=G.bowlPage===1?'主要<br>碗位':'備用<br>碗位';
+  pageBtn.setAttribute('aria-label',G.bowlPage===1?'顯示主要碗位':'顯示備用碗位');
   for(let i=0;i<4;i++){
     const el = $('#asm'+(i+1)), cupEl = el.querySelector('.asm-cup');
     const open = i < asmCap(), cup = G.asmSlots[i];
+    el.hidden=!shown.includes(i);
     el.classList.toggle('locked-obj', !open);
     el.classList.toggle('has-fin', !!G.finished[i]);
     el.dataset.action = (open && cup && cup.items.length>0) ? 'asmbowl' : 'asmslot';
@@ -2907,7 +2931,8 @@ function trashBowl(i){
   floatText($('#asm'+(i+1)), '倒掉了，重做', '#2E2A55', 20); wasteFine($('#asm'+(i+1)), WASTE.bowl);
 }
 function buySlot(n){          // n = 3 或 4（第幾個組裝位）
-  const el = $('#asm'+n);
+  const shopOpen=$('#upgradeOverlay').classList.contains('show');
+  const el=shopOpen ? $('#shopGrid [data-upgrade="slot'+n+'"]') : $('#asm'+n);
   if(n<=asmCap()) return;
   if(n>asmCap()+1){ shakeEl(el); floatText(el,'先解鎖前一格','#2E2A55',20); SFX.error(); return; }
   const price = CONFIG.slotPrice[n];
@@ -2915,6 +2940,7 @@ function buySlot(n){          // n = 3 或 4（第幾個組裝位）
   save.coins -= price; save.upgrades['slot'+n] = true; persist();
   SFX.buy(); vibrate(40); renderHUD(); renderAssembly();
   floatText(el,'解鎖！','#3E9B4F',26); burst(el,['✦','❤'],8);
+  if(shopOpen) renderShop();
 }
 function tapAsmSlot(i){
   if(i>=asmCap()){ buySlot(i+1); return; }
@@ -2934,7 +2960,7 @@ function renderFinished(){
   const layer = $('#finishedLayer');
   layer.innerHTML = '';
   G.finished.forEach((fin, slot)=>{
-    if(!fin) return;
+    if(!fin || !visibleBowls().includes(slot)) return;
     const asm = $('#asm'+(slot+1));
     const pos = { x: asm.offsetLeft + (asm.offsetWidth-76)/2, y: asm.offsetTop + asm.offsetHeight - 65 };
     const el = document.createElement('div');
@@ -3421,7 +3447,7 @@ function trashBurnt(i){
 }
 function actCup(){
   if(G.assembly || G.asmActive>=asmCap() || G.finished[G.asmActive]){
-    const k = G.asmSlots.findIndex((c,i)=>!c && i<asmCap() && !G.finished[i]);
+    const k = visibleBowls().find(i=>!G.asmSlots[i] && !G.finished[i]) ?? -1;
     if(k<0){ shakeEl(asmEl()); floatText(asmEl(),'檯面滿了','#E8432E',21); SFX.error(); return; }
     G.asmActive = k;
   }
@@ -3585,7 +3611,7 @@ function actKimchiJar(){
   if(G.kimchi.dish==='filled'){ shakeEl($('#kimchiDish')); floatText($('#kimchiDish'),'夾好了，給客人','#3E9B4F',19); return; }
   if(G.kimchi.jar<=0){
     shakeEl($('#kimchiJar')); shakeEl($('#ayao'));
-    floatText($('#kimchiJar'),'泡菜沒了，拖阿姚去補','#E8432E',20); SFX.error(); return;
+    floatText($('#kimchiJar'),'泡菜沒了，點阿姚補料','#E8432E',20); SFX.error(); return;
   }
   G.kimchi.jar = kimchiCap();   // 泡菜吃不完，不用補
   G.kimchi.dish = 'filled'; G.selectedKimchi = true;
@@ -4635,7 +4661,7 @@ function dragTargets(action, el){
   const custEls = G.customers.filter(c=>!c.leaving && c.arrived).map(c=>c.el);
   if(action==='finished' || action==='asmbowl') return custEls;
   if(action==='drink' || action==='kimchiDish') return custEls;
-  const slots = [0,1,2,3].filter(i=>i<asmCap() && (action==='lid' ? !!G.asmSlots[i] : !G.finished[i])).map(i=>$('#asm'+(i+1)));
+  const slots = visibleBowls().filter(i=> (action==='lid' ? !!G.asmSlots[i] : !G.finished[i])).map(i=>$('#asm'+(i+1)));
   if(action==='tray' && el.dataset.index==='4') return slots.concat([$('#oven')]);
   if(action==='tray' || action==='cup' || action==='lid') return slots;
   if(action==='ladle') return [$('#tray0')];
@@ -5189,6 +5215,11 @@ function renderShop(){
       <div class="u-ico">${u.icon}</div>
       <div class="u-info"><div class="u-name">${u.name}</div><div class="u-desc">${u.desc}</div></div>
       <div class="u-price">${price}</div></div>`;
+  }).join('') + [3,4].map(n=>{
+    const id='slot'+n, owned=hasUp(id), need=n===4&&!hasUp('slot3');
+    const price=owned?'已擁有 ✔':need?'先買第 3 個碗位':'$'+CONFIG.slotPrice[n];
+    return `<div class="shop-item ${owned?'owned':''} ${need?'need':''}" data-upgrade="${id}">
+      <div class="u-ico">🥣</div><div class="u-info"><div class="u-name">第 ${n} 個碗位</div><div class="u-desc">從檯面「備用碗位」切換</div></div><div class="u-price">${price}</div></div>`;
   }).join('');
 }
 function buyUpgrade(id){
@@ -5623,9 +5654,12 @@ function wireUI(){
     G.phase = 'settle';
   });
   $('#upgradeRest').addEventListener('click', ()=>{ SFX.click(); const t = shopFromTitle; shopFromTitle = false; $('#upgradeBack').textContent = '← 結算'; showRest(t ? (save.day||1) : nextDayNumber()); });
+  $('#bowlPageBtn').addEventListener('click',switchBowlPage);
   $('#shopGrid').addEventListener('click', e=>{
     const item = e.target.closest('[data-upgrade]');
-    if(item) buyUpgrade(item.dataset.upgrade);
+    if(!item) return;
+    if(/^slot[34]$/.test(item.dataset.upgrade)) buySlot(Number(item.dataset.upgrade.at(-1)));
+    else buyUpgrade(item.dataset.upgrade);
   });
   $('#endingBtn').addEventListener('click', ()=>{
     SFX.click();
