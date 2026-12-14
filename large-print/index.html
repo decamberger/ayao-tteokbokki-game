@@ -1326,6 +1326,13 @@ html body #content #ayao .ayao-tag{left:50%!important;transform:translateX(-50%)
 html body #content #ayao .ayao-body{height:121px!important;width:94px!important;bottom:0!important}
 </style>
 
+<style id="wide-title-fit">
+html body #titleOverlay .title-side{min-width:0}
+html body #titleOverlay .menu-btns{width:min(100%,400px)}
+html body #titleOverlay #titleStart{width:100%;max-width:100%}
+html body #titleOverlay .menu-btns>div{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px!important}
+html body #titleOverlay .menu-btns>div .menu-btn{width:100%!important;min-width:0!important;min-height:40px;height:auto!important;line-height:1.2!important;padding:6px 4px!important;white-space:normal!important;overflow-wrap:anywhere}
+</style>
 </head>
 <body>
 <div id="wrap">
@@ -2222,7 +2229,7 @@ document.addEventListener('DOMContentLoaded', ()=>{
   });
 });
 /* ---------------- 自動更新：發現新版就換新（遊玩中等到休息畫面才換）---------------- */
-const BUILD_ID = '20261215030800-large-print';
+const BUILD_ID = '20261215031300-large-print';
 let updateReady = false;
 async function checkUpdate(){
   try{
