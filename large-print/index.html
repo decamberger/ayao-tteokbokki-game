@@ -1318,6 +1318,13 @@ html body .overlay .rest-panel,html body .overlay .story-panel{justify-content:s
 html body #aboutModal{z-index:300}
 </style>
 <link rel="stylesheet" href="large-print.css?v=20261215024400-large-print">
+<style id="wide-full-body-layout">
+html body #content #customers :is(.cust-avatar,.regular-avatar){width:108px!important;height:67px!important;overflow:visible!important;border-radius:0!important}
+html body #content #customers .cust-avatar .char-img{top:0!important;width:100%!important;height:100%!important;max-width:100%!important;object-fit:contain!important;object-position:center bottom!important;clip-path:none!important;animation:none!important}
+html body #content #customers .customer .nameplate{left:calc(50% - 67px)!important;top:auto!important;bottom:10px!important;max-width:72px!important;font-size:14px!important;padding:1px 5px!important}
+html body #content #ayao .ayao-tag{left:50%!important;transform:translateX(-50%)!important;bottom:100%!important;white-space:nowrap!important}
+html body #content #ayao .ayao-body{height:121px!important;width:94px!important;bottom:0!important}
+</style>
 
 </head>
 <body>
@@ -2215,7 +2222,7 @@ document.addEventListener('DOMContentLoaded', ()=>{
   });
 });
 /* ---------------- 自動更新：發現新版就換新（遊玩中等到休息畫面才換）---------------- */
-const BUILD_ID = '20261215024400-large-print';
+const BUILD_ID = '20261215030800-large-print';
 let updateReady = false;
 async function checkUpdate(){
   try{
