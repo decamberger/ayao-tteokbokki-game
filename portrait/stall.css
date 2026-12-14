@@ -881,3 +881,9 @@ html body #stage #content #fryer .oil .food{
 html body #stage #content #fryer .oil .food svg{display:block;width:100%;height:100%}
 html body #stage #content #fryer .divider{top:7px!important;height:35px!important}
 html body #stage #content #fryer .knob{top:46px!important}
+
+/* Portrait order cards sit immediately beneath the customer; the old bubble tail intrudes on the sprite. */
+html body #stage #content .customer .bubble::after{display:none!important;content:none!important}
+/* Keep the glass and cooking timer as two separate rows inside the small oven. */
+html body #stage #content #oven .oven-win{top:6px!important;height:32px!important}
+html body #stage #content #oven .oven-bar{left:8px!important;right:8px!important;bottom:6px!important;height:10px!important;border-width:2px!important}
