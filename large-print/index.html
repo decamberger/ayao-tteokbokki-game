@@ -2245,7 +2245,7 @@ document.addEventListener('DOMContentLoaded', ()=>{
   });
 });
 /* ---------------- 自動更新：發現新版就換新（遊玩中等到休息畫面才換）---------------- */
-const BUILD_ID = '20261215031500-large-print';
+const BUILD_ID = '20261215031900-large-print';
 let updateReady = false;
 async function checkUpdate(){
   try{
@@ -5205,9 +5205,10 @@ function buyUpgrade(id){
   save.upgrades[id] = true;
   persist();
   SFX.buy(); vibrate(40);
-  applyUpgradeVisuals(); renderHUD(); renderShop(); renderPot(); renderTrays(); renderKimchi(); renderFryer();
+  applyUpgradeVisuals(); renderHUD(); renderPot(); renderTrays(); renderKimchi(); renderFryer();
   floatText(stage, u.icon + ' ' + u.name + ' 完成！', '#3E9B4F', 28);
   checkAchievements();
+  renderShop();  // Recalculate the displayed balance after any achievement reward.
 }
 function resetSaveAll(){
   try{ localStorage.removeItem(CONFIG.saveKey); localStorage.removeItem(CONFIG.saveKey+'-bak'); }catch(e){}
