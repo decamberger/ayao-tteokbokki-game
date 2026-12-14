@@ -135,3 +135,129 @@ html body #content #tray4 .pile .food:nth-child(n+5){display:none!important}
 html body #content #tray4 .pile .food svg{overflow:hidden}
 html body .toast,html body #toast{max-width:40%;white-space:normal}
 html body #toast.show{left:50%!important;top:auto!important;bottom:9px!important;transform:translateX(-50%)!important}
+
+/* Large-print landscape: work across the width instead of scaling a tall counter. */
+html body #content #wall{height:247px}
+html body #content #benchTop{top:239px;height:201px}
+html body #content #customers .customer{top:159px!important;height:74px!important}
+html body #content #customers :is(.cust-avatar,.regular-avatar){height:74px!important}
+html body #content #customers .customer .patience{top:15px!important;height:51px!important}
+html body #content #customers .customer .nameplate{bottom:-5px!important;line-height:18px;font-size:17px}
+html body #content #customers .customer .bubble{
+  top:auto!important;bottom:77px!important;width:241px!important;max-width:241px!important;min-height:51px;
+  padding:3px 6px!important;box-sizing:border-box;pointer-events:auto;
+}
+html body #content .bubble .cup-group{display:block;border:0!important;padding:0!important;background:transparent!important}
+html body #content .bubble .cup-head,html body #content .bubble .tick{display:none!important}
+html body #content .bubble .mini-row{
+ display:flex!important;justify-content:center;align-items:flex-start!important;gap:0!important;width:100%;
+}
+html body #content .bubble .mini-row .mini{width:34px!important;height:36px!important;flex:none}
+html body #content .bubble .mini-row .mini:has(.x2){height:54px!important}
+html body #content .bubble .mini-row .mini svg{width:34px!important;height:34px!important}
+html body #content .bubble .mini .x2{font-size:20px!important;line-height:20px!important}
+html body #content .bubble .extras-row{justify-content:center;height:32px;line-height:1}
+html body #content .bubble .extras-row .mini{width:32px!important;height:30px!important}
+html body #content .bubble .extras-row .mini svg{width:32px!important;height:30px!important}
+html body #content .bubble .extras-row span,html body #content .bubble .judge-label{font-size:17px!important}
+html body #content .bubble .judge-label{text-align:center;line-height:19px}
+.wide-cup-tabs{display:flex;justify-content:center;gap:7px}
+.wide-cup-tabs button{background:#FFF5DF;color:#572A16;border:2px solid #C19C69;border-radius:7px;font:900 18px/20px system-ui,sans-serif;min-width:51px;padding:1px 4px;touch-action:manipulation;cursor:pointer}
+.wide-cup-tabs button[aria-pressed=true]{background:#A83223;color:#fff;border-color:#A83223}
+.wide-cup-tabs button:disabled{opacity:.63;cursor:default}
+html body #content #ayao{left:20px!important;top:105px!important;width:144px!important;height:128px!important}
+html body #content #ayao .ayao-body{width:136px;height:124px}
+html body #content #xiaopang{left:866px!important;top:159px!important;width:75px!important;height:76px!important}
+html body #content #pot{left:15px!important;top:339px!important;width:150px!important;height:73px!important;transform:none!important}
+html body #content #pot .pot-bar{top:72px!important;width:132px}
+html body #content #pot .pot-chip{top:47px!important;font-size:16px!important}
+html body.lay2x2 #content :is(#tray0,#tray1,#tray2,#tray3,#tray4){top:266px!important;width:85px!important;height:58px!important;transform:none!important}
+html body.lay2x2 #content #tray0{left:302px!important}
+html body.lay2x2 #content #tray1{left:400px!important}
+html body.lay2x2 #content #tray2{left:498px!important}
+html body.lay2x2 #content #tray3{left:596px!important}
+html body.lay2x2 #content #tray4{top:350px!important;left:506px!important}
+html body #content .tray .pile .food{width:31px!important;height:31px!important}
+html body #content #tray4 .pile{display:grid;grid-template-columns:repeat(2,31px);overflow:hidden;inset:5px!important;align-content:start}
+html body #content #tray4 .pile .food:nth-child(n+3){display:none!important}
+html body.lay2x2 #content #cupStack{left:215px!important;top:260px!important;width:72px!important;height:66px!important}
+html body.lay2x2 #content .asm-slot{top:258px!important;width:84px!important;height:58px!important}
+html body.lay2x2 #content #asm1,html body.lay2x2 #content #asm3{left:731px!important}
+html body.lay2x2 #content #asm2,html body.lay2x2 #content #asm4{left:850px!important}
+html body.lay2x2 #content #asm3,html body.lay2x2 #content #asm4{top:352px!important}
+html body.lay2x2 #content .asm-slot .mat{height:50px!important}
+html body.lay2x2 #content .asm-slot .asm-cup{height:59px!important;width:68px!important}
+html body #content .asm-trash{height:30px!important;bottom:-30px!important}
+html body #content .finished{height:62px!important;width:76px!important}
+html body #content .finished .contents{top:0;bottom:auto}
+html body #content #rawBag{left:175px!important;top:347px!important;width:66px!important;height:62px!important}
+html body #content #sauceBucket{left:249px!important;top:347px!important;width:65px!important;height:62px!important}
+html body.lay2x2 #content #fryer{left:326px!important;top:343px!important;width:102px!important;height:76px!important;transform:none!important}
+html body #content #fryer .oil{top:7px;bottom:13px}
+html body #content #basket{left:438px!important;top:347px!important;width:61px!important;height:73px!important;transform:none!important}
+html body #content #basket .raw{width:29px;height:29px}
+html body.lay2x2 #content #oven{left:600px!important;top:343px!important;width:83px!important;height:73px!important;transform:none!important}
+html body #content #oven .oven-win{left:7px!important;right:7px!important;height:35px!important}
+html body #content #eggPlate{left:668px!important;top:371px!important;width:56px!important;height:49px!important;transform:none!important}
+html body #content #noodlePot{left:603px!important;top:338px!important;width:59px!important;height:41px!important;transform:none!important}
+html body.lay2x2 #content #fridge{left:15px!important;top:254px!important;width:139px!important;height:76px!important}
+html body #content #fridge .fridge-bottle svg{width:46px!important;height:49px!important}
+html body #content #fridge .fridge-door{gap:3px!important}
+html body.lay2x2 #content #drinkSpot{left:161px!important;top:264px!important;width:44px!important;height:59px!important}
+html body #content #drinkBottle{height:53px!important}
+html body #content #kimchiStation,html body.lay2x2 #content #kimchiStation{left:846px!important;top:87px!important;width:95px!important;transform:none!important}
+html body #content #kimchiDish{left:876px!important;top:141px!important;width:46px!important;height:33px!important}
+html body #content #tipJar{left:172px!important;top:190px!important;font-size:34px}
+html body #content #thief{top:210px!important}
+html body #content .counter-coin{width:34px;height:33px}
+html body #content .counter-coin .coin-ico{width:33px;height:33px}
+/* Four serving bowls in one row; the whole second row is a continuous prep line. */
+html body.lay2x2 #content #tray0{left:292px!important;width:80px!important}
+html body.lay2x2 #content #tray1{left:380px!important;width:80px!important}
+html body.lay2x2 #content #tray2{left:468px!important;width:80px!important}
+html body.lay2x2 #content #tray3{left:556px!important;width:80px!important}
+html body.lay2x2 #content .asm-slot{top:257px!important;width:71px!important}
+html body.lay2x2 #content #asm1{left:645px!important}
+html body.lay2x2 #content #asm2{left:722px!important}
+html body.lay2x2 #content #asm3{left:799px!important}
+html body.lay2x2 #content #asm4{left:876px!important}
+html body #content #xiaopang{left:170px!important;top:173px!important;width:48px!important;height:60px!important}
+html body #content #tipJar{left:115px!important;top:198px!important}
+html body.lay2x2 #content #tray4{left:502px!important}
+html body.lay2x2 #content #oven{left:593px!important;top:344px!important;width:81px!important}
+html body #content #noodlePot{left:680px!important;top:351px!important;width:79px!important;height:63px!important}
+html body #content #eggPlate{left:766px!important;top:357px!important;width:60px!important;height:54px!important;margin:0!important}
+html body #content #kimchiStation,html body.lay2x2 #content #kimchiStation{left:831px!important;top:350px!important;width:91px!important}
+html body #content #kimchiDish{left:914px!important;top:387px!important;width:37px!important;height:35px!important}
+html body #content #customers .customer{top:187px!important;height:70px!important}
+html body #content #customers :is(.cust-avatar,.regular-avatar){height:70px!important}
+html body #content #customers .customer .bubble{bottom:73px!important;width:246px!important;max-width:246px!important}
+html body #content .bubble .mini-row{flex-direction:row!important;flex-wrap:nowrap!important}
+html body #content .bubble .mini-row .mini{width:35px!important}
+html body #content .bubble .mini-row .mini svg{width:35px!important;height:35px!important}
+html body #content .bubble .mini-row:has(.mini:nth-child(7)) .mini,
+html body #content .bubble .mini-row:has(.mini:nth-child(7)) .mini svg{width:32px!important}
+html body #content #ayao .ayao-body{bottom:0!important}
+html body.lay2x2 #content :is(#asm1,#asm2,#asm3,#asm4){top:263px!important}
+html body #stage #benchTop{top:259px!important;height:176px}
+html body #stage #wall{height:265px!important}
+html body #restOverlay .rest-panel{padding:5px 18px;justify-content:center!important;overflow:hidden}
+html body #restOverlay .rest-panel h1{font-size:32px;margin:0;line-height:1.15}
+html body #restOverlay #restChars{height:111px!important;margin:2px 0!important;min-height:0}
+html body #restOverlay #restChars :is(svg,img){max-height:111px!important;width:auto}
+html body #restOverlay #restMeta,html body #restOverlay #restGoal{margin:5px auto!important;padding:4px 8px}
+html body #restOverlay #startBtn{padding:6px 25px!important}
+html body #restOverlay #restMenuBtn{font-size:19px!important}
+html body #upgradeOverlay .panel{overflow:hidden!important}
+html body #upgradeOverlay #shopGrid{min-height:0!important;flex:1 1 0!important;margin:0!important}
+html body #upgradeOverlay #upgradeBtns{flex:0 0 auto}
+/* Dedicate a bounded row to the shop actions at every viewport height. */
+html body #upgradeOverlay .panel{display:grid!important;grid-template-rows:auto minmax(0,1fr) auto;gap:7px;max-height:calc(100% - 24px)!important}
+html body #upgradeOverlay .panel h2{margin:0!important;line-height:1.12}
+html body #upgradeOverlay #shopGrid{height:auto!important;max-height:none!important;overflow-y:auto;overscroll-behavior:contain}
+html body #upgradeOverlay #upgradeBtns{position:relative!important;inset:auto!important;margin:0!important;transform:none!important;justify-content:center}
+html body #upgradeOverlay #upgradeBtns .big-btn{padding:5px 22px!important}
+html body.lay2x2 #content #cupStack{top:272px!important}
+html body #content #kimchiDish{left:924px!important;width:28px!important}
+html body #content > .overlay{top:calc(0px - var(--game-y,0px))!important;bottom:auto!important;height:var(--game-view-height,100%)}
+html body #upgradeOverlay .panel{animation:none!important;box-sizing:border-box}

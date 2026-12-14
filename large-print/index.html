@@ -17,7 +17,7 @@
    CONFIG：所有遊戲數值都在這裡，調整只要改這個物件。
    ============================================================ */
 const CONFIG = {
-  canvasWidth: 960, canvasHeight: 604, baseHeight: 604,       // 橫式畫布，等比縮放置中
+  canvasWidth: 960, canvasHeight: 440, baseHeight: 440,       // 橫式畫布，等比縮放置中
   saveKey: 'ayao-tteok-wide-read-v1',
   musicSrc: '../portrait/assets/e0e43b1fbe69f1fd.mp3', musicVolume: 0.5,
 
@@ -1317,7 +1317,7 @@ html body .overlay .panel{justify-content:flex-start}
 html body .overlay .rest-panel,html body .overlay .story-panel{justify-content:safe center}
 html body #aboutModal{z-index:300}
 </style>
-<link rel="stylesheet" href="large-print.css?v=20261215023500-large-print">
+<link rel="stylesheet" href="large-print.css?v=20261215024400-large-print">
 
 </head>
 <body>
@@ -1598,14 +1598,15 @@ let _fitVW = 0, _fitVH = 0, _fitTimer = 0;
 function fitStage(){
   const safe=safeInsets(); const vw=document.documentElement.clientWidth, vh=Math.floor(Math.min(innerHeight,window.visualViewport?.height||innerHeight));
   if(!vw||!vh)return;
-  stageScale = Math.min((vw-safe.left-safe.right-20)/960, (vh-safe.top-safe.bottom-8)/604);
+  stageScale = Math.min((vw-safe.left-safe.right-20)/960, (vh-safe.top-safe.bottom-8)/440);
   if(stageScale<=0)return;
   const w=vw/stageScale,h=vh/stageScale;
   const ox=(safe.left+(vw-safe.left-safe.right-960*stageScale)/2)/stageScale;
-  const oy=(safe.top+(vh-safe.top-safe.bottom-604*stageScale)/2)/stageScale;
+  const oy=(safe.top+(vh-safe.top-safe.bottom-440*stageScale)/2)/stageScale;
   stage.style.width=w+'px';stage.style.height=h+'px';stage.style.transform='scale('+stageScale+')';
   stage.style.setProperty('--ox',ox+'px');stage.style.setProperty('--ex','0px');stage.style.setProperty('--ey','0px');
   document.getElementById('content').style.setProperty('top',Math.max(0,oy)+'px','important');
+  stage.style.setProperty('--game-y',Math.max(0,oy)+'px');stage.style.setProperty('--game-view-height',h+'px');
   const wrap=$('#wrap');wrap.style.width=vw+'px';wrap.style.height=vh+'px';wrap.style.setProperty('--ss',stageScale);
   $('#rotateOverlay').classList.toggle('show', vh>vw);
 }
@@ -2214,7 +2215,7 @@ document.addEventListener('DOMContentLoaded', ()=>{
   });
 });
 /* ---------------- 自動更新：發現新版就換新（遊玩中等到休息畫面才換）---------------- */
-const BUILD_ID = '20261215023500-large-print';
+const BUILD_ID = '20261215024400-large-print';
 let updateReady = false;
 async function checkUpdate(){
   try{
@@ -2893,7 +2894,7 @@ function renderFinished(){
   G.finished.forEach((fin, slot)=>{
     if(!fin) return;
     const asm = $('#asm'+(slot+1));
-    const pos = { x: asm.offsetLeft + (asm.offsetWidth-76)/2, y: asm.offsetTop + asm.offsetHeight - 98 };
+    const pos = { x: asm.offsetLeft + (asm.offsetWidth-76)/2, y: asm.offsetTop + asm.offsetHeight - 65 };
     const el = document.createElement('div');
     el.className = 'finished' + (G.selectedId===fin.id ? ' selected' : '');
     el.dataset.action = 'finished'; el.dataset.id = fin.id;
@@ -3874,7 +3875,16 @@ function renderBubble(cust){
     if(combo.drink && !cust.judgeDrinks?.[idx])
       judgeLabel += `<div class="extras-row"><div class="mini drink-mini">${drinkSVG(combo.drink)}</div><span style="font-size:13px">飲料</span></div>`;
   }else{
-    groups = o.cupsList.map((cup,i)=>cupGroupHTML(cup, i, cust)).join('');
+    const stillDue = i => cust.doneCups ? !cust.doneCups[i] : i >= cust.served;
+    const defaultCup = o.cupsList.findIndex((_,i)=>stillDue(i));
+    const focus = Number.isInteger(cust.wideCupPreview) && stillDue(cust.wideCupPreview)
+      ? cust.wideCupPreview : Math.max(0,defaultCup);
+    groups = cupGroupHTML(o.cupsList[focus], focus, cust);
+    if(o.cupsList.length > 1){
+      groups = '<div class="wide-cup-tabs" role="group" aria-label="訂單杯數">'
+        + o.cupsList.map((_,i)=> '<button type="button" data-wide-cup="'+i+'" aria-pressed="'+(i===focus)+'" '+(stillDue(i)?'':'disabled')+'>'+(stillDue(i)?(i+1)+'杯':'✓'+(i+1))+'</button>').join('')
+        + '</div>' + groups;
+    }
   }
   let extras = '';
   if(cust.special!=='judge'){
@@ -3889,6 +3899,15 @@ function renderBubble(cust){
     + (extras ? `<div class="extras-row">${extras}</div>` : '')
     + judgeLabel;
 }
+$('#customers').addEventListener('click', e=>{
+  const tab=e.target.closest('[data-wide-cup]');
+  if(!tab || tab.disabled || !playing()) return;
+  const cust=G.customers.find(c=>c.el===tab.closest('.customer'));
+  if(!cust || !cust.arrived || cust.leaving) return;
+  cust.wideCupPreview=Number(tab.dataset.wideCup);
+  renderBubble(cust);
+  cust.el.querySelector('[data-wide-cup="'+cust.wideCupPreview+'"]')?.focus({preventScroll:true});
+});
 function customerLeave(cust, mood){
   if(cust.leaving) return;
   cust.leaving = true;
@@ -4170,7 +4189,7 @@ function spawnCoin(amount, slot){
   el.className = 'counter-coin';
   el.dataset.action = 'coin';
   el.setAttribute('role','button'); el.setAttribute('aria-label','櫃台上的硬幣');
-  el.style.left = spreadX(x); el.style.top = spreadY(264);   // 放在客人腳邊、櫃台上緣之上，不蓋住食材和碗
+  el.style.left = spreadX(x); el.style.top = spreadY(214);   // 放在客人腳邊、櫃台上緣之上，不蓋住食材和碗
   el.innerHTML = `<div class="amt">$${amount}</div><div class="coin-ico">$</div>`;
   $('#coinsLayer').appendChild(el);
   const coin = { id:G.nextId++, amount, el, autoTimer: hasUp('autoCollect') ? 0.7 : -1 };
