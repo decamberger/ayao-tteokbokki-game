@@ -1,0 +1,883 @@
+html,body{background:#4d2116!important;overflow:hidden!important}
+html body #rotateOverlay{display:none!important}
+html body #content{left:0!important;width:480px!important;height:930px!important;overflow:visible}
+html body #stage{background:#ffdfab}
+html body #stage #wall{inset:0 0 570px!important;background:linear-gradient(#fbe5b7,#f4bd82)!important}
+html body #stage #awning{inset:0 0 auto!important;height:34px!important;opacity:.9;pointer-events:none}
+html body #stage #bulbs{display:none!important}
+html body #stage #content #sign{display:flex!important;position:absolute!important;left:128px!important;right:auto!important;top:5px!important;width:213px!important;height:59px!important;padding:2px!important;transform:none!important;background:#fff3d3!important;border:3px solid #773a20!important}
+html body #stage #content #sign img{width:100%!important;height:100%!important;object-fit:contain!important}
+html body #stage #benchTop{top:359px!important;width:100%!important;height:566px!important;background:linear-gradient(90deg,rgba(255,239,202,.13),rgba(255,239,202,.13)),repeating-linear-gradient(0deg,#d59961 0 27px,#d0935d 28px 30px)!important;border-radius:21px 21px 0 0!important}
+html body #stage #benchFront{display:none!important}
+html body #content .rivet{display:none!important}
+html body #stage .stall-zone{position:absolute;z-index:4;left:12px;right:12px;font-size:18px;font-weight:950;color:#4a2719;pointer-events:none;line-height:23px}
+html body #stage .zone-order{top:123px;text-align:center;opacity:.8}
+html body #stage .zone-cook{top:364px}
+html body #stage .zone-prep{top:582px}
+html body #stage .zone-bowl{top:794px}
+html body #stage #content #calendar .cal-top,html body #stage #content #calendar .cal-sub{display:none!important}
+html body #stage #content #calendar .cal-day{font-size:20px!important;white-space:nowrap;line-height:43px}
+html body #stage #content #clockBox{transform:none!important;padding:0!important;display:flex!important;justify-content:center!important;align-items:center!important}
+html body #stage #content #clockFace{display:none!important}
+html body #stage #content #clockText{font-size:25px!important;line-height:42px}
+html body #stage #content #coinBox{min-width:0!important;max-width:100px!important;padding:0 5px!important;font-size:20px!important}
+html body #stage #content #coinBox .coin-ico{width:26px!important;height:26px!important;font-size:17px!important}
+html body #stage #content #goalBar{margin:0!important;transform:none!important}
+html body #stage #content #goalTxt{font-size:19px!important;color:#2b211a!important}
+html body #stage #content #starsBox{display:none!important}
+html body #stage #content #tutPill{left:12px!important;right:12px!important;top:112px!important;transform:none!important;width:auto!important;max-width:none!important;z-index:64!important;font-size:19px!important;line-height:1.28;padding:6px 8px!important}
+html body #stage #content #tutPill .tut-ayao{width:43px!important;height:43px!important}
+html body #stage #content #tutPill #tutSkip{font-size:17px!important;padding:6px!important}
+html body #stage #content #tipBanner,html body #stage #content #goalBanner,html body #stage #content #peakBanner{left:50%!important;top:105px!important;min-width:0!important;width:max-content!important;max-width:434px!important;white-space:normal!important;text-align:center;font-size:17px!important;z-index:58!important}
+html body #stage #content #goalBanner{top:14px!important}
+html body #stage #content #combo{left:auto!important;right:8px!important;top:126px!important;transform:none!important;font-size:16px!important}
+html body #stage #content #toast{top:106px!important;max-width:425px!important}
+html body #stage #content .customer{top:135px!important;width:220px!important;height:205px!important}
+html body #stage #content .customer .cust-avatar,html body #stage #content .customer .regular-avatar{top:0!important;bottom:auto!important;left:50%!important;width:120px!important;height:110px!important;scale:1!important;translate:none!important;transform:translateX(-50%)!important}
+html body #stage #content .customer .cust-avatar .char-img{width:100%!important;height:100%!important;object-fit:contain}
+html body #stage #content .customer .patience{top:17px!important;right:14px!important;left:auto!important;height:82px!important;width:20px!important;transform:none!important}
+html body #stage #content .customer .special-badge,html body #stage #content .customer .nameplate{top:0!important;left:0!important;right:auto!important;transform:none!important;max-width:86px!important;font-size:16px!important;white-space:normal!important;z-index:3}
+html body #stage #content .customer .bubble{top:108px!important;left:5px!important;right:5px!important;bottom:auto!important;width:auto!important;max-width:none!important;padding:4px 5px!important;transform:none!important;visibility:hidden!important;box-sizing:border-box;z-index:16!important}
+html body #stage #content .customer.arrived .bubble{visibility:visible!important}
+html body #stage #content .customer .bubble::after{bottom:auto!important;top:-12px!important;border-top-color:transparent!important;border-bottom:8px solid var(--brown)!important}
+html body #stage #content .customer .bubble .cup-groups{width:100%;display:flex;justify-content:center;gap:3px!important}
+html body #stage #content .customer .bubble .cup-group{min-width:0;width:auto;flex:1;padding:2px!important}
+html body #stage #content .customer .bubble .mini-row{display:grid!important;grid-template-columns:repeat(2,24px);gap:2px!important;justify-content:center!important}
+html body #stage #content .customer .bubble .mini-row .mini{width:24px!important;height:24px!important}
+html body #stage #content .customer .bubble .mini .mark{font-size:14px!important;right:-5px!important;top:-5px!important;width:16px!important;height:16px!important}
+html body #stage #content .customer .bubble .extras-row{justify-content:center!important;margin:1px 0 0!important;gap:4px!important}
+html body #stage #content .customer .bubble .extras-row .mini{width:22px!important;height:19px!important}
+html body #stage #content .customer .bubble .extras-row span,html body #stage #content .customer .bubble .judge-label{font-size:15px!important;color:#41261a}
+html body #stage #content .counter-coin{z-index:22!important}
+html body #stage #content #coinsLayer{z-index:22!important}
+html body #stage #content #dragLayer{z-index:90!important}
+html body #stage #content #thief{top:278px!important;width:84px!important;height:94px!important;z-index:38!important}
+html body #stage #content .tray{background:#fff1c8!important;transform:none!important;translate:none!important;border-color:#6d3e24!important}
+html body #stage #content .tray .pile{top:0!important;bottom:14px!important;overflow:hidden}
+html body #stage #content .tray .pile .food{width:36px!important;height:37px!important}
+html body #stage #content .tray .tray-name{font-size:17px!important;line-height:22px!important;bottom:-10px!important;color:#392419!important}
+html body #stage #content [data-plabel]>.obj-label{display:none!important}
+html body #stage #content [data-plabel]::after{content:attr(data-plabel)!important;display:block!important;position:absolute!important;left:50%!important;right:auto!important;bottom:-3px!important;top:auto!important;transform:translateX(-50%)!important;min-width:max-content!important;margin:0!important;border:2px solid #633b24!important;border-radius:9px!important;background:#fff5d8!important;color:#422418!important;font-size:15px!important;line-height:21px!important;font-weight:900!important;padding:0 3px!important;pointer-events:none!important;z-index:8!important;white-space:nowrap!important}
+html body #stage #content #pot .pot-chip{font-size:18px!important;top:86px!important}
+html body #stage #content #fridge .fridge-bottle svg{width:28px!important;height:43px!important}
+html body #stage #content #kimchiStation{flex-direction:row!important;align-items:flex-end!important;gap:4px!important;pointer-events:none!important;transform:none!important}
+/* The kimchi graphic is clear on its own; retain accessible labels and the unlock tutorial. */
+html body #stage #content #kimchiStation :is(.kimchi-tag,#kimchiJar .obj-label){display:none!important}
+html body #stage #content #kimchiStation #kimchiDishStack{margin:0!important}
+html body #stage #content #kimchiJar::before{inset:-5px!important}
+html body #stage #content .asm-slot .mat{height:63px!important}
+html body #stage #content .asm-slot .asm-cup{width:64px!important;height:80px!important}
+html body #stage #content .asm-slot .mat-label{display:block!important;font-size:17px!important}
+html body #stage #content .asm-slot .asm-trash{bottom:-13px!important}
+html body #stage #content .finished-slot,html body #stage #content #recipeCard,html body #stage #content #warmRackFrame,html body #stage #content #drinkSpot,html body #stage #content #stirPrompt,html body #stage #content #spatulaHang,html body #stage #content #potSpot{display:none!important}
+html body #stage #content #ayao .ayao-tag{font-size:14px!important;white-space:nowrap!important;bottom:-5px!important;padding:1px 2px!important}
+html body #stage #content #ayao .ayao-body{width:100%!important;height:100%!important;left:0!important;transform:none!important}
+html body #stage #content #ayao .ayao-body img{width:100%!important;height:100%!important;object-fit:contain!important}
+html body #stage #content #ayao::before{display:none!important}
+html body #stage #content #tips,#luckyCat,#radio,#tipJar{pointer-events:none!important}
+
+html body #stage #content #calendar{left:8px!important;top:11px!important;width:109px!important;height:47px!important;right:auto!important;bottom:auto!important;transform:none!important;translate:none!important;}
+html body #stage #content #clockBox{left:11px!important;top:63px!important;width:69px!important;height:42px!important;right:auto!important;bottom:auto!important;transform:none!important;translate:none!important;}
+html body #stage #content #coinBox{left:85px!important;top:63px!important;width:100px!important;height:42px!important;right:auto!important;bottom:auto!important;transform:none!important;translate:none!important;}
+html body #stage #content #goalBar{left:190px!important;top:70px!important;width:277px!important;height:31px!important;right:auto!important;bottom:auto!important;transform:none!important;translate:none!important;}
+html body #stage #content #pauseBtn{left:417px!important;top:10px!important;width:53px!important;height:48px!important;right:auto!important;bottom:auto!important;transform:none!important;translate:none!important;}
+html body #stage #content #musicBtn{left:350px!important;top:10px!important;width:53px!important;height:48px!important;right:auto!important;bottom:auto!important;transform:none!important;translate:none!important;}
+html body #stage #content #sfxBtn{left:290px!important;top:104px!important;width:48px!important;height:43px!important;right:auto!important;bottom:auto!important;transform:none!important;translate:none!important;}
+html body #stage #content #pot{left:12px!important;top:391px!important;width:186px!important;height:144px!important;right:auto!important;bottom:auto!important;transform:none!important;translate:none!important;}
+html body #stage #content #ladleBtn{left:210px!important;top:394px!important;width:48px!important;height:101px!important;right:auto!important;bottom:auto!important;transform:rotate(12deg)!important;translate:none!important;}
+html body #stage #content #fryer{left:274px!important;top:391px!important;width:119px!important;height:120px!important;right:auto!important;bottom:auto!important;transform:none!important;translate:none!important;}
+html body #stage #content #basket{left:400px!important;top:397px!important;width:72px!important;height:119px!important;right:auto!important;bottom:auto!important;transform:none!important;translate:none!important;}
+html body #stage #content #rawBag{left:14px!important;top:511px!important;width:83px!important;height:61px!important;right:auto!important;bottom:auto!important;transform:none!important;translate:none!important;}
+html body #stage #content #sauceBucket{left:107px!important;top:511px!important;width:84px!important;height:61px!important;right:auto!important;bottom:auto!important;transform:none!important;translate:none!important;}
+html body #stage #content #eggPlate{left:203px!important;top:507px!important;width:76px!important;height:69px!important;right:auto!important;bottom:auto!important;transform:none!important;translate:none!important;}
+html body #stage #content #noodlePot{left:288px!important;top:507px!important;width:78px!important;height:69px!important;right:auto!important;bottom:auto!important;transform:none!important;translate:none!important;}
+html body #stage #content #oven{left:380px!important;top:513px!important;width:88px!important;height:61px!important;right:auto!important;bottom:auto!important;transform:none!important;translate:none!important;}
+html body #stage #content #tray0{left:9px!important;top:606px!important;width:85px!important;height:92px!important;right:auto!important;bottom:auto!important;transform:none!important;translate:none!important;}
+html body #stage #content #tray1{left:103px!important;top:606px!important;width:85px!important;height:92px!important;right:auto!important;bottom:auto!important;transform:none!important;translate:none!important;}
+html body #stage #content #tray2{left:197px!important;top:606px!important;width:85px!important;height:92px!important;right:auto!important;bottom:auto!important;transform:none!important;translate:none!important;}
+html body #stage #content #tray3{left:291px!important;top:606px!important;width:85px!important;height:92px!important;right:auto!important;bottom:auto!important;transform:none!important;translate:none!important;}
+html body #stage #content #tray4{left:385px!important;top:606px!important;width:85px!important;height:92px!important;right:auto!important;bottom:auto!important;transform:none!important;translate:none!important;}
+html body #stage #content #fridge{left:10px!important;top:719px!important;width:100px!important;height:68px!important;right:auto!important;bottom:auto!important;transform:none!important;translate:none!important;}
+html body #stage #content #drinkBottle{left:117px!important;top:718px!important;width:51px!important;height:69px!important;right:auto!important;bottom:auto!important;transform:none!important;translate:none!important;}
+html body #stage #content #kimchiStation{left:173px!important;top:712px!important;width:105px!important;height:67px!important;right:auto!important;bottom:auto!important;transform:none!important;translate:none!important;}
+html body #stage #content #kimchiDish{left:277px!important;top:715px!important;width:50px!important;height:67px!important;right:auto!important;bottom:auto!important;transform:none!important;translate:none!important;}
+html body #stage #content #ayao{left:332px!important;top:708px!important;width:67px!important;height:81px!important;right:auto!important;bottom:auto!important;transform:none!important;translate:none!important;}
+html body #stage #content #xiaopang{left:404px!important;top:711px!important;width:64px!important;height:78px!important;right:auto!important;bottom:auto!important;transform:none!important;translate:none!important;}
+html body #stage #content #refillBox{left:317px!important;top:717px!important;width:91px!important;height:65px!important;right:auto!important;bottom:auto!important;transform:none!important;translate:none!important;}
+html body #stage #content #cupStack{left:5px!important;top:820px!important;width:63px!important;height:81px!important;right:auto!important;bottom:auto!important;transform:none!important;translate:none!important;}
+html body #stage #content #asm1{left:70px!important;top:822px!important;width:75px!important;height:85px!important;right:auto!important;bottom:auto!important;transform:none!important;translate:none!important;}
+html body #stage #content #asm2{left:151px!important;top:822px!important;width:75px!important;height:85px!important;right:auto!important;bottom:auto!important;transform:none!important;translate:none!important;}
+html body #stage #content #asm3{left:232px!important;top:822px!important;width:75px!important;height:85px!important;right:auto!important;bottom:auto!important;transform:none!important;translate:none!important;}
+html body #stage #content #asm4{left:313px!important;top:822px!important;width:75px!important;height:85px!important;right:auto!important;bottom:auto!important;transform:none!important;translate:none!important;}
+html body #stage #content #lidStack{left:398px!important;top:820px!important;width:75px!important;height:80px!important;right:auto!important;bottom:auto!important;transform:none!important;translate:none!important;}
+html body #stage #content #radio{left:95px!important;top:111px!important;width:42px!important;height:40px!important;right:auto!important;bottom:auto!important;transform:none!important;translate:none!important;}
+html body #stage #content #luckyCat{left:115px!important;top:8px!important;width:49px!important;height:48px!important;right:auto!important;bottom:auto!important;transform:none!important;translate:none!important;}
+html body #stage #content #tipJar{left:253px!important;top:124px!important;width:38px!important;height:36px!important;right:auto!important;bottom:auto!important;transform:none!important;translate:none!important;}
+#easyDialogs .overlay:not(.show){display:none!important}
+#easyDialogs .overlay.show{position:fixed!important;inset:0!important;z-index:1000!important;display:block!important;overflow:auto!important;overscroll-behavior:contain!important;padding:max(14px,env(safe-area-inset-top)) 12px max(20px,env(safe-area-inset-bottom))!important;background:#ffeecb!important}
+#easyDialogs .overlay.show > div:first-of-type{position:relative!important;left:auto!important;right:auto!important;top:auto!important;bottom:auto!important;transform:none!important;margin:12px auto!important;width:100%!important;max-width:510px!important;min-width:0!important;height:auto!important;max-height:none!important;box-sizing:border-box!important}
+#easyDialogs .overlay.show button,#easyDialogs .overlay.show a{min-height:48px;font-size:18px!important}
+#easyDialogs .overlay.show button{white-space:normal!important}
+#easyDialogs .overlay.show h1,#easyDialogs .overlay.show h2{font-size:clamp(23px,7vw,31px)!important}
+#easyDialogs #titleOverlay .title-actions,#easyDialogs .shop-grid,#easyDialogs .ach-grid,#easyDialogs #levelGrid{max-height:none!important;height:auto!important;max-width:100%!important}
+#easyDialogs .shop-grid,#easyDialogs .ach-grid{grid-template-columns:1fr!important}
+#easyDialogs #levelGrid{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+#easyDialogs .title-logo img{max-width:100%!important;height:auto!important;max-height:200px;object-fit:contain}
+#easyDialogs #titleTeaser,#easyDialogs #teaser,#easyDialogs #resetSave,#easyDialogs #updateBanner,#easyDialogs #updateTopBtn,#easyDialogs #titleUpdate{display:none!important}
+#easyDialogs #setCodeArea,#easyDialogs textarea{max-width:100%!important}
+#easyDialogs #storyPanel img{max-height:200px!important;max-width:100%!important}
+#easyDialogs #slotsOverlay .slot-row{flex-wrap:wrap}
+#easyDialogs .overlay.show{box-sizing:border-box}
+#easyDialogs #titleOverlay .menu-panel{width:100%!important;max-width:510px!important;height:auto!important;display:flex!important;flex-direction:column;gap:10px;padding:16px}
+#easyDialogs .title-logo,#easyDialogs .title-side{flex:0 0 auto;width:100%}
+#easyDialogs #titleSignGlow,#easyDialogs #updateBtn,#easyDialogs #pauseFullscreen{display:none!important}
+#easyDialogs #feedbackBtn{position:relative!important;left:auto!important;right:auto!important;top:auto!important;bottom:auto!important;min-width:100px}
+#easyDialogs .menu-btns{width:100%}
+#easyDialogs .menu-btns>div{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));width:100%}
+#easyDialogs .menu-btns button{width:100%!important;letter-spacing:0!important}
+#easyDialogs .rest-panel,#easyDialogs .panel,#easyDialogs .story-panel{padding:14px!important}
+#easyDialogs .rest-chars{max-width:100%;overflow:hidden}
+#easyDialogs .rest-chars img{max-height:95px;max-width:22%;object-fit:contain}
+#easyDialogs .settle-flex,#easyDialogs .settle-btns{flex-wrap:wrap;max-width:100%}
+#easyDialogs .set-row{flex-wrap:wrap}
+#easyDialogs .set-label{flex-basis:auto;min-width:0}
+#easyDialogs{color:#382418;font-family:system-ui,-apple-system,sans-serif;font-size:19px;line-height:1.45}
+#easyDialogs .portrait-note{color:#632818;font-size:19px;font-weight:850;margin:7px 0}
+#easyDialogs #titleOverlay .menu-panel{display:flex!important;flex-direction:column!important;transform:none!important;margin:8px auto!important}
+#easyDialogs #titleOverlay .menu-btns>div .menu-btn{font-size:18px!important;min-height:52px!important}
+#easyDialogs #titleOverlay.show{padding:14px!important}
+#easyDialogs #feedbackBtn{display:block!important;margin:2px auto}
+#easyDialogs #titleOverlay .title-logo::before{width:55%;padding-bottom:55%}
+#easyDialogs #restGoal,#easyDialogs .rest-meta{font-size:19px!important}
+#easyDialogs #pauseFullscreen{display:none!important}
+html body #easyDialogs .overlay.show{overflow:auto!important;touch-action:pan-y!important}
+html body #easyDialogs .overlay.show *{touch-action:pan-y!important}
+html body #stage #content #fryer .fry-bar,html body #stage #content #oven .oven-bar{bottom:16px!important}
+html body #stage #content #cupStack .stack-cup{width:50px!important}
+html body #stage #content #lidStack .lid{width:55px!important}
+html body #stage #content #fryer .knob{width:25px!important;height:25px!important}
+html body #stage #content .bubble .mini-row .mini.only-count{width:29px!important}
+html body #stage #content #musicBtn{display:flex!important;align-items:center;justify-content:center!important;z-index:23!important;box-shadow:0 4px 0 #68351b!important;margin:0!important;font-size:28px!important;background:#fff0c7!important}
+html body #stage #content #musicBtn.off{opacity:.6;text-decoration:line-through}
+html body #stage #content #ayao{z-index:12!important}
+html body #stage #content #ayao .ayao-body{top:0!important;bottom:auto!important;left:50%!important;transform:translateX(-50%)!important}
+html body #stage #content #tutRing{box-shadow:0 0 0 3px #7b4d21!important}
+html body #stage #content #tutPill{background:#352953!important}
+html body #stage #content #combo:not(.show){visibility:hidden!important}
+html body #stage #content .stall-zone{z-index:6}
+html body #stage #content .customer .bubble .cup-group:only-child .mini-row{grid-template-columns:repeat(4,33px)!important;gap:5px!important}
+html body #stage #content .customer .bubble .cup-group:only-child .mini-row .mini{width:33px!important;height:33px!important}
+html body #stage #content .customer .bubble .cup-group:not(:only-child) .cup-head{display:flex!important;justify-content:center;font-size:14px!important;color:#482c1b!important;line-height:20px!important}
+html body #stage #content .customer .bubble .cup-group:not(:only-child) .order-cup{display:none!important}
+html body #stage #content .customer .bubble .mini .x2{font-size:13px!important;background:#fff6d4!important;color:#611d1a!important;line-height:16px!important;right:-4px!important;bottom:-3px!important}
+html body #stage #content .customer{width:150px!important}
+html body #stage #content .customer .cust-avatar,html body #stage #content .customer .regular-avatar{width:95px!important;height:108px!important}
+html body #stage #content .customer .patience{right:3px!important}
+html body #stage #content .customer .bubble{left:2px!important;right:2px!important;cursor:zoom-in!important;pointer-events:auto!important}
+html body #stage #content .customer .bubble .cup-group:only-child .mini-row{grid-template-columns:repeat(3,33px)!important}
+html body #stage #content .customer .bubble .cup-group:not(:only-child) .mini-row{grid-template-columns:repeat(2,17px)!important}
+html body #stage #content .customer .bubble .cup-group:not(:only-child) .mini-row .mini{width:18px!important;height:20px!important}
+html body #stage #content .customer .bubble .cup-group:not(:only-child) .cup-head{font-size:11px!important;line-height:14px!important}
+html body #stage #content .customer .special-badge,html body #stage #content .customer .nameplate{max-width:70px!important;font-size:13px!important}
+html body #stage #content #sign{width:165px!important;left:122px!important}
+html body #stage #content #musicBtn{left:302px!important;width:44px!important}
+html body #stage #content #sfxBtn{left:358px!important;top:10px!important;width:44px!important;height:48px!important;display:flex!important;align-items:center!important;justify-content:center!important;z-index:23!important;font-size:23px!important}
+html body #easyDialogs #titleOverlay #updateBtn,html body #easyDialogs #titleOverlay #feedbackBtn{display:inline-flex!important;position:static!important;align-items:center!important;justify-content:center!important;margin:0 4px 8px!important;font-size:16px!important}
+html body #easyDialogs #titleOverlay,html body #easyDialogs #restOverlay{text-align:center}
+html body #easyDialogs #titleOverlay #titleTeaser,html body #easyDialogs #restOverlay #teaser{display:block!important;position:static!important;transform:none!important;text-align:center!important;width:auto!important;max-width:230px!important;margin:0 auto!important}
+html body #easyDialogs #titleOverlay #titleTeaser svg,html body #easyDialogs #restOverlay #teaser svg{display:none!important}
+html body #easyDialogs #restOverlay #resetSave{display:inline-block!important;position:static!important;margin:10px auto!important;font-size:15px!important}
+html body #easyDialogs #slotList{width:100%!important}
+html body #easyDialogs #slotList > div > div:last-child{display:flex!important;flex-wrap:wrap!important;gap:5px}
+html body #easyDialogs .shop-item{min-height:70px!important;padding:7px!important;gap:6px!important}
+html body #easyDialogs .shop-item .u-ico{width:37px!important;flex:0 0 37px!important;font-size:24px!important}
+html body #easyDialogs .shop-item .u-name{font-size:19px!important}
+html body #easyDialogs .shop-item .u-desc{font-size:16px!important}
+html body #easyDialogs .shop-item .u-price{white-space:normal!important;text-align:right}
+html body #easyDialogs #porOrderPanel{padding:16px!important;background:#fff6de;border:3px solid #603821;border-radius:20px}
+html body #easyDialogs #porOrderPanel h2{margin:0 0 6px}
+html body #easyDialogs #porOrderContent .por-cup{padding:7px 0;border-bottom:1px solid #805433}
+html body #easyDialogs #porOrderContent .por-cup.done{opacity:.6}
+html body #easyDialogs #porOrderContent .por-ingredients{display:flex;gap:8px;flex-wrap:wrap}
+html body #easyDialogs #porOrderContent .por-food{display:inline-flex;gap:4px;align-items:center;font-size:18px;color:#382418}
+html body #easyDialogs #porOrderContent .por-food svg{width:30px;height:30px}
+html body #easyDialogs #porOrderClose{margin-top:10px;width:100%}
+
+/* Extend storefront surfaces edge to edge instead of continuing the landscape backdrop. */
+html body #wrap{background:#dfab75!important}
+html body #backdrop{background:
+  repeating-linear-gradient(90deg,#e4432e 0 calc(56px*var(--ss,1)),#fff6e5 calc(56px*var(--ss,1)) calc(112px*var(--ss,1))) var(--shell-x,0px) 0/100% var(--shell-canopy,34px) no-repeat,
+  linear-gradient(to bottom,#f9d6a0 0,#f2bc81 var(--shell-wood,316px),#d89b64 var(--shell-wood,316px),#e5b983 100%)!important}
+html body #stage{background:transparent!important}
+html body #content{height:824px!important}
+html body #stage #wall{inset:0 0 auto!important;height:316px!important;background:linear-gradient(#f9d6a0,#f2bc81)!important}
+html body #stage #benchTop{left:0!important;top:316px!important;height:508px!important;border-radius:0!important;background:linear-gradient(#d89b64,#e5b983)!important;box-shadow:inset 0 4px #995d35!important}
+html body #stage #content .zone-order{top:105px!important}
+html body #stage #content .zone-bowl{top:330px!important}
+html body #stage #content .zone-prep{top:424px!important}
+html body #stage #content .zone-cook{top:531px!important}
+html body #stage #content .customer{top:113px!important;height:181px!important}
+html body #stage #content .customer .cust-avatar,html body #stage #content .customer .regular-avatar{height:95px!important}
+html body #stage #content .customer .bubble{top:94px!important;z-index:16!important}
+html body #stage #content .customer .bubble .cup-group:only-child .mini-row{gap:4px!important;grid-template-columns:repeat(4,27px)!important}
+html body #stage #content .customer .bubble .cup-group:only-child .mini-row .mini{width:27px!important;height:27px!important}
+html body #stage #content #combo{top:107px!important}
+html body #stage #content .counter-coin,html body #stage #content .counter-coin .coin-ico{width:34px!important;height:34px!important;font-size:19px!important}
+html body #stage #content .counter-coin .amt{top:-12px!important;font-size:13px!important}
+html body #stage #content .tray .pile{left:4px!important;right:4px!important;top:1px!important;bottom:13px!important;overflow:visible!important}
+html body #stage #content .tray .pile .food{width:40px!important;height:40px!important}
+html body #stage #content .tray .portrait-stock{position:absolute;right:-6px;top:-8px;z-index:7;border:2px solid #61351e;border-radius:9px;background:#fff5d5;color:#522717;padding:1px 4px;font-size:16px;line-height:18px;pointer-events:none}
+html body #stage #content #pot::after{display:none!important}
+html body #stage #content #pot .pot-chip{top:82px!important}
+html body #stage #content #fryer .oil .food{width:25px!important;height:25px!important}
+html body #stage #content #fryer .oil{left:10px!important;right:10px!important}
+html body #stage #content #ayao .ayao-body{transform:translateX(-50%)!important}
+html body #stage #content #ayao .ayao-tag{max-width:none!important;bottom:0!important;font-size:16px!important;left:50%!important;transform:translateX(-50%)!important;padding:2px 8px!important}
+html body #stage #content #ayao .ayao-fx{top:-5px!important}
+html body #stage #content #ayao .ayao-body img{object-position:center bottom!important}
+html body #stage #content #thief{top:233px!important}
+html body #stage #content #cupStack::after{bottom:-4px!important}
+html body #stage #content .asm-slot .mat{height:56px!important}
+html body #stage #content .asm-slot .asm-cup{height:75px!important}
+html body #stage #content #eggPlate::after,html body #stage #content #noodlePot::after,html body #stage #content #oven::after{font-size:14px!important}
+
+html body #stage #content #cupStack{left:8px!important;top:352px!important;width:62px!important;height:69px!important;}
+html body #stage #content #asm1{left:76px!important;top:352px!important;width:87px!important;height:69px!important;}
+html body #stage #content #asm2{left:176px!important;top:352px!important;width:87px!important;height:69px!important;}
+html body #stage #content #asm3{left:276px!important;top:352px!important;width:87px!important;height:69px!important;}
+html body #stage #content #asm4{left:375px!important;top:352px!important;width:87px!important;height:69px!important;}
+html body #stage #content #tray0{left:9px!important;top:448px!important;width:85px!important;height:77px!important;}
+html body #stage #content #tray1{left:103px!important;top:448px!important;width:85px!important;height:77px!important;}
+html body #stage #content #tray2{left:197px!important;top:448px!important;width:85px!important;height:77px!important;}
+html body #stage #content #tray3{left:291px!important;top:448px!important;width:85px!important;height:77px!important;}
+html body #stage #content #tray4{left:385px!important;top:448px!important;width:85px!important;height:77px!important;}
+html body #stage #content #pot{left:13px!important;top:550px!important;width:185px!important;height:130px!important;}
+html body #stage #content #ladleBtn{left:208px!important;top:557px!important;width:44px!important;height:91px!important;}
+html body #stage #content #fryer{left:273px!important;top:552px!important;width:120px!important;height:119px!important;}
+html body #stage #content #basket{left:405px!important;top:552px!important;width:65px!important;height:111px!important;}
+html body #stage #content #rawBag{left:11px!important;top:685px!important;width:81px!important;height:56px!important;}
+html body #stage #content #sauceBucket{left:103px!important;top:685px!important;width:77px!important;height:56px!important;}
+html body #stage #content #oven{left:190px!important;top:682px!important;width:80px!important;height:55px!important;}
+html body #stage #content #noodlePot{left:279px!important;top:681px!important;width:73px!important;height:61px!important;}
+html body #stage #content #eggPlate{left:279px!important;top:757px!important;width:67px!important;height:59px!important;}
+html body #stage #content #fridge{left:8px!important;top:751px!important;width:100px!important;height:64px!important;}
+html body #stage #content #drinkBottle{left:111px!important;top:751px!important;width:50px!important;height:62px!important;}
+html body #stage #content #kimchiStation{left:163px!important;top:751px!important;width:98px!important;height:58px!important;}
+html body #stage #content #kimchiDish{left:257px!important;top:754px!important;width:43px!important;height:59px!important;}
+html body #stage #content #ayao{left:366px!important;top:676px!important;width:110px!important;height:143px!important;}
+html body #stage #content #xiaopang{left:321px!important;top:750px!important;width:45px!important;height:63px!important;}
+html body #stage #content #refillBox{left:362px!important;top:727px!important;width:98px!important;height:75px!important;}
+/* The title screen is one viewport. Only the logo occupies the center;
+   all actions, including update and player feedback, sit underneath it. */
+html body #easyDialogs #titleOverlay.show{
+  display:grid!important;place-items:center!important;
+  padding:max(10px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))!important;
+  overflow:hidden!important;
+  background:radial-gradient(ellipse at center,#ffdc9f 0,#ffefcc 57%,#fff4d9 100%)!important;
+}
+html body #easyDialogs #titleOverlay .menu-panel{
+  display:grid!important;grid-template-rows:minmax(0,1fr) auto!important;
+  width:100%!important;max-width:440px!important;
+  height:min(100%,590px)!important;min-height:0!important;max-height:100%!important;
+  justify-content:stretch!important;gap:clamp(8px,2dvh,17px)!important;
+  padding:clamp(12px,2.7dvh,24px) clamp(12px,4vw,22px)!important;
+  margin:0!important;overflow:visible!important;
+  border:3px solid #905235!important;border-radius:24px!important;
+  box-shadow:0 5px 0 #cb9764!important;background:#fff5d9!important;
+}
+html body #easyDialogs #titleOverlay .title-logo{
+  width:100%!important;height:100%!important;min-height:0!important;
+  display:grid!important;place-items:center!important;isolation:isolate;
+}
+html body #easyDialogs #titleOverlay .title-logo::before{width:58%;padding-bottom:58%;max-width:230px;background:#ffc957!important}
+html body #easyDialogs #titleOverlay .title-logo img{
+  width:min(100%,340px)!important;
+  height:100%!important;max-height:100%!important;min-height:0!important;
+  object-fit:contain!important;margin:0!important;
+}
+html body #easyDialogs #titleOverlay #titleChars,html body #easyDialogs #titleOverlay #titleTeaser,html body #easyDialogs #titleOverlay .portrait-note{display:none!important}
+html body #easyDialogs #titleOverlay .title-side{min-height:0!important;padding:0!important;gap:10px!important}
+html body #easyDialogs #titleOverlay .menu-btns{width:100%!important;gap:8px!important;margin:0!important}
+html body #easyDialogs #titleOverlay #titleStart{min-height:52px!important;font-size:24px!important;line-height:1.12!important;padding:7px!important}
+html body #easyDialogs #titleOverlay .menu-btns>div{gap:7px!important}
+html body #easyDialogs #titleOverlay .menu-btns>div .menu-btn{height:auto!important;min-height:45px!important;line-height:1.15!important}
+html body #easyDialogs #titleOverlay .home-utility{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%}
+html body #easyDialogs #titleOverlay .home-utility button{
+  position:static!important;display:flex!important;justify-content:center!important;align-items:center!important;
+  min-width:0!important;min-height:42px!important;margin:0!important;
+  padding:3px 6px!important;border-radius:13px!important;
+  border:2px solid #b37847;background:#fff7e3;color:#522917;font-size:16px!important;
+  line-height:1.1!important;box-shadow:none!important;white-space:normal!important;opacity:1!important;
+}
+@media(max-height:500px){
+  html body #easyDialogs #titleOverlay .menu-panel{gap:5px!important;padding:10px!important}
+  html body #easyDialogs #titleOverlay .title-side,html body #easyDialogs #titleOverlay .menu-btns{gap:6px!important}
+  html body #easyDialogs #titleOverlay .menu-btns>div{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:4px!important}
+  html body #easyDialogs #titleOverlay .menu-btns>div .menu-btn{font-size:14px!important;min-height:36px!important;border-width:2px!important}
+  html body #easyDialogs #titleOverlay #titleStart{font-size:20px!important;min-height:43px!important}
+  html body #easyDialogs #titleOverlay .home-utility button{min-height:35px!important;font-size:14px!important}
+}
+@media(orientation:landscape) and (max-height:500px) and (min-width:560px){
+  html body #easyDialogs #titleOverlay .menu-panel{
+    max-width:590px!important;height:min(100%,355px)!important;
+    grid-template-columns:1fr 1fr!important;grid-template-rows:minmax(0,1fr)!important;align-items:center!important
+  }
+  html body #easyDialogs #titleOverlay .menu-btns>div{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
+/* Full-bleed scenery; interactive lanes are inset independently. */
+html body #stage #content #ladleBtn{display:none!important}
+html body #stage #content #pauseBtn{left:406px!important;width:48px!important}
+html body #stage #content #dayBadge,html body #stage #content #calendar{left:28px!important}
+html body #stage #content #clockBox{left:28px!important}
+html body #stage #content #coinBox{left:105px!important}
+html body #stage #content #goalBar{left:213px!important;width:240px!important}
+html body #stage #content #sfxBtn{left:351px!important;width:45px!important}
+html body #stage #content #musicBtn{left:299px!important;width:43px!important}
+html body #stage #content #sign{left:144px!important;width:144px!important}
+html body #stage #content .customer{width:138px!important;height:182px!important;top:120px!important}
+html body #stage #content .customer .cust-avatar,html body #stage #content .customer .regular-avatar{height:76px!important}
+html body #stage #content .customer .patience{top:8px!important;height:58px!important}
+html body #stage #content .customer .bubble{
+  top:77px!important;left:0!important;right:0!important;padding:4px 4px 3px!important;
+  border-color:#603821!important;background:#fffdf4!important;
+}
+html body #stage #content .customer .bubble::after{left:calc(50% - 10px)!important;right:auto!important}
+html body #stage #content .customer .bubble .cup-group:only-child .mini-row{
+  grid-template-columns:repeat(3,35px)!important;gap:1px 3px!important
+}
+html body #stage #content .customer .bubble .cup-group:only-child .mini-row .mini{
+  width:35px!important;height:34px!important;border-radius:8px!important
+}
+html body #stage #content .customer .bubble .mini[data-ingredient] svg{width:100%!important;height:100%!important}
+html body #stage #content .customer .bubble .mini .x2{
+  color:#fff!important;background:#702921!important;font-family:system-ui,sans-serif!important;
+  font-size:17px!important;border:1px solid #fff!important;line-height:19px!important;
+  right:-1px!important;bottom:-1px!important;padding:0 2px!important
+}
+html body #stage #content .customer .bubble .cup-group:not(:only-child) .mini .x2{font-size:13px!important;line-height:15px!important;padding:0 1px!important}
+html body #stage #content .customer .bubble .cup-group:not(:only-child) .mini-row{
+  grid-template-columns:repeat(2,18px)!important;gap:1px!important
+}
+html body #stage #content .customer .bubble .extras-row{font-weight:900!important;flex-wrap:wrap}
+html body #stage #content .customer .bubble .extras-row span{font-size:16px!important}
+html body #stage #content #zoneStatus{
+  position:absolute;left:26px;right:26px;top:425px;z-index:25;text-align:center;
+  pointer-events:none;font-size:18px;line-height:1.15;color:#4b2517;font-weight:900
+}
+html body #stage #content .stall-zone{
+  left:28px!important;right:28px!important;font-size:19px!important;
+  line-height:26px!important;color:#4b2517!important;opacity:1!important
+}
+html body #stage #content .zone-bowl{top:317px!important}
+html body #stage #content .zone-prep{top:448px!important}
+html body #stage #content .zone-cook{top:553px!important}
+html body #stage #content #cupStack{left:27px!important;top:349px!important;width:57px!important}
+html body #stage #content .asm-slot{top:350px!important;width:77px!important}
+html body #stage #content #asm1{left:98px!important}
+html body #stage #content #asm2{left:188px!important}
+html body #stage #content #asm3{left:278px!important}
+html body #stage #content #asm4{left:368px!important}
+html body #stage #content .asm-slot.por-picked .mat{
+  background:#fff4ab!important;outline:4px solid #8e4126!important
+}
+html body #stage #content .asm-slot .asm-trash{left:auto!important;right:0!important;bottom:1px!important}
+html body #stage #content .tray{top:477px!important;width:78px!important;height:70px!important}
+html body #stage #content #tray0{left:26px!important}
+html body #stage #content #tray1{left:113px!important}
+html body #stage #content #tray2{left:201px!important}
+html body #stage #content #tray3{left:289px!important}
+html body #stage #content #tray4{left:377px!important}
+html body #stage #content .tray .pile .food{width:36px!important;height:36px!important}
+html body #stage #content #pot{left:28px!important;top:580px!important;width:204px!important;height:102px!important}
+html body #stage #content #pot .pot-chip{top:68px!important}
+html body #stage #content #fryer{left:249px!important;top:580px!important;width:126px!important;height:105px!important}
+html body #stage #content #basket{left:388px!important;top:585px!important;width:62px!important;height:94px!important}
+html body #stage #content #rawBag{left:29px!important;top:691px!important}
+html body #stage #content #sauceBucket{left:120px!important;top:691px!important}
+html body #stage #content #oven{left:208px!important;top:687px!important;width:70px!important}
+html body #stage #content #noodlePot{left:282px!important;top:686px!important;width:69px!important}
+html body #stage #content #fridge{left:27px!important;top:749px!important;width:83px!important;height:54px!important}
+html body #stage #content #drinkBottle{left:114px!important;top:749px!important}
+html body #stage #content #kimchiStation{left:171px!important;top:749px!important;width:87px!important}
+html body #stage #content #kimchiDish{left:255px!important;top:750px!important}
+html body #stage #content #eggPlate{left:291px!important;top:751px!important;width:50px!important;height:54px!important}
+html body #stage #content #xiaopang{left:337px!important;top:749px!important;width:34px!important;height:54px!important}
+html body #stage #content #refillBox{left:367px!important;top:729px!important;width:85px!important;height:65px!important}
+html body #stage #content #ayao{left:350px!important;top:673px!important;width:105px!important;height:130px!important}
+html body #easyDialogs #porOrderContent .por-food{font-size:23px;font-weight:850}
+html body #easyDialogs #porOrderContent .por-food svg{width:35px;height:35px}
+html body #easyDialogs #porOrderPanel{padding:18px!important}
+
+/* Open-shop card: use the original landscape sprites and relative heights,
+   with actual image width following the portrait frame, not 22% of each slot. */
+html body #easyDialogs #restOverlay .rest-panel{
+  padding:clamp(12px,2.4dvh,20px) clamp(12px,4vw,21px)!important;
+  gap:clamp(4px,1dvh,10px);
+}
+html body #easyDialogs #restOverlay h1{margin:0;letter-spacing:clamp(1px,.55vw,3px)}
+html body #easyDialogs #restOverlay #restChars{
+  height:clamp(82px,24dvh,166px);gap:clamp(16px,6vw,38px);
+  align-items:flex-end;margin:0;box-sizing:border-box;padding:3px 0 7px;
+}
+html body #easyDialogs #restOverlay #restChars .ayao-pic{
+  flex:0 0 clamp(75px,25vw,136px);height:100%!important;
+}
+html body #easyDialogs #restOverlay #restChars .ayao-pic + .ayao-pic{height:85%!important}
+html body #easyDialogs #restOverlay #restChars .ayao-pic :is(img,svg){
+  display:block;width:100%!important;height:100%!important;max-height:none!important;max-width:100%!important;object-fit:contain;
+}
+html body #easyDialogs #restOverlay #restMeta{margin:0 0 3px}
+html body #easyDialogs #restOverlay #restGoal{margin:0}
+html body #easyDialogs #restOverlay #restMenuBtn{margin-top:0!important}
+html body #easyDialogs #restOverlay #teaser div{margin-top:0}
+
+/* Each quantity owns a separate row. Counts of any value stay outside
+   the ingredient image; the food SVG is never covered by a numeral. */
+html body #stage #content .customer .bubble .mini-row .mini[data-ingredient]{
+  display:grid!important;grid-template-rows:24px 17px;justify-items:center;align-items:center;
+  align-self:start;overflow:visible!important;box-sizing:border-box;
+}
+html body #stage #content .customer .bubble .cup-group:only-child .mini-row{
+  grid-template-columns:repeat(4,27px)!important;gap:1px 3px!important;
+}
+html body #stage #content .customer .bubble .cup-group:only-child .mini-row .mini[data-ingredient]{
+  width:27px!important;height:41px!important;
+}
+html body #stage #content .customer .bubble .mini-row .mini[data-ingredient] svg{
+  position:static!important;width:24px!important;height:24px!important;grid-row:1;
+}
+html body #stage #content .customer .bubble .mini-row .mini[data-ingredient] .order-qty{
+  display:block;font:900 15px/16px system-ui,sans-serif;color:#702921;
+  white-space:nowrap;grid-row:2;text-align:center;justify-self:center;
+}
+html body #stage #content .customer .bubble .cup-group:not(:only-child) .mini-row{
+  grid-template-columns:repeat(2,16px)!important;gap:1px 1px!important;
+}
+html body #stage #content .customer .bubble .cup-group:first-child:nth-last-child(2) .mini-row,
+html body #stage #content .customer .bubble .cup-group:nth-child(2):last-child .mini-row{
+  grid-template-columns:repeat(3,16px)!important;
+}
+html body #stage #content .customer .bubble .cup-group:not(:only-child) .mini-row .mini[data-ingredient]{
+  width:16px!important;height:27px!important;grid-template-rows:15px 12px;
+}
+html body #stage #content .customer .bubble .cup-group:not(:only-child) .mini-row .mini[data-ingredient] svg{
+  width:15px!important;height:15px!important;
+}
+html body #stage #content .customer .bubble .cup-group:not(:only-child) .mini-row .mini[data-ingredient] .order-qty{
+  font-size:11px;line-height:12px;
+}
+
+/* One large recipe at a time for any number of cups; no miniature multi-cup grids. */
+html body #stage #content .customer .cust-avatar,html body #stage #content .customer .regular-avatar{height:62px!important}
+html body #stage #content .customer .bubble{top:64px!important;padding:3px 3px 4px!important}
+html body #stage #content .customer .bubble .large-cups{display:block!important}
+html body #stage #content .customer .bubble .large-cups .cup-group{
+  width:100%!important;box-sizing:border-box!important;padding:1px!important;margin:0!important;
+  border:none!important;background:transparent!important;
+}
+html body #stage #content .customer .bubble .large-cups .cup-group .cup-head{display:none!important}
+html body #stage #content .customer .bubble .large-cups .cup-group .mini-row{
+  grid-template-columns:repeat(3,35px)!important;gap:2px!important;justify-content:center!important;align-items:start!important
+}
+html body #stage #content .customer .bubble .large-cups .cup-group[data-foods="7"] .mini-row{
+  grid-template-columns:repeat(4,28px)!important
+}
+html body #stage #content .customer .bubble .large-cups .cup-group .mini-row .mini[data-ingredient]{
+  width:35px!important;height:32px!important;grid-template-rows:32px auto!important;
+}
+html body #stage #content .customer .bubble .large-cups .cup-group .mini-row .mini:has(.order-qty){
+  height:50px!important;
+}
+html body #stage #content .customer .bubble .large-cups .cup-group .mini-row .mini[data-ingredient] svg{
+  width:32px!important;height:32px!important;
+}
+html body #stage #content .customer .bubble .large-cups .cup-group[data-foods="7"] .mini-row .mini[data-ingredient],
+html body #stage #content .customer .bubble .large-cups .cup-group[data-foods="7"] .mini-row .mini[data-ingredient] svg{
+  width:28px!important;
+}
+html body #stage #content .customer .bubble .large-cups .cup-group .mini-row .mini[data-ingredient] .order-qty{
+  font:950 18px/18px system-ui,sans-serif!important;color:#681b13!important;
+}
+html body #stage #content .customer .bubble .por-cup-select{
+  display:flex;align-items:center;justify-content:center;gap:2px;margin:0 0 3px;
+  font:900 16px/1.1 system-ui,sans-serif;color:#552713;
+}
+html body #stage #content .customer .bubble .por-cup-tab{
+  cursor:pointer;flex:0 1 33px;min-width:0;min-height:32px;padding:0;margin:0;
+  background:#fff1cb;color:#572619;border:2px solid #8e5b36;border-radius:7px;font:900 19px/1 system-ui,sans-serif;
+}
+html body #stage #content .customer .bubble .por-cup-tab[aria-pressed=true]{background:#7b2f20;color:#fff9ec;border-color:#7b2f20}
+html body #stage #content .customer .bubble .por-cup-tab:disabled{background:#e8ecd9;color:#425233;border-color:#829064}
+html body #stage #content .customer .bubble .por-order-done{font-size:16px;font-weight:900;text-align:center;color:#41602e}
+html body #stage #content .customer .bubble .judge-label{
+  font-size:16px!important;line-height:1.15!important;font-weight:900!important;white-space:normal!important
+}
+html body #stage #content .customer .bubble .extras-row span{font-size:17px!important;font-weight:900!important}
+html body #stage #content .tray .tray-name{
+  background:#fffdf5!important;color:#392317!important;font-size:19px!important;padding:0 6px!important
+}
+html body #stage #content .tray .portrait-stock{font-size:19px!important;color:#4a2417!important;right:0!important}
+html body #stage #content :is(#eggPlate,#noodlePot,#oven)::after{
+  color:#422418!important;font-size:16px!important
+}
+html body #stage #content #tutPill,html body #stage #content :is(#tipBanner,#goalBanner,#peakBanner){
+  font-size:20px!important;line-height:1.22!important
+}
+html body #easyDialogs #porOrderContent .por-food{
+  font-size:clamp(19px,6vw,23px)!important;padding:3px;
+}
+/* Pin explicit column widths; the former compact selectors must never win. */
+html body #stage #content #customers .customer .bubble .large-cups .cup-group[data-foods] .mini-row{
+  grid-template-columns:repeat(3,36px)!important;gap:2px 3px!important
+}
+html body #stage #content #customers .customer .bubble .large-cups .cup-group[data-foods="7"] .mini-row{
+  grid-template-columns:repeat(4,28px)!important;gap:1px 2px!important
+}
+html body #stage #content .customer .bubble{top:57px!important}
+html body #stage #content .customer .cust-avatar,html body #stage #content .customer .regular-avatar{height:55px!important}
+html body #stage #content #cupStack,html body #stage #content .asm-slot{top:357px!important}
+html body #stage #content #zoneStatus{top:432px!important}
+html body #stage #content .zone-prep{top:451px!important}
+html body #stage #content #fridge{top:756px!important}
+html body #stage #content :is(#drinkBottle,#eggPlate,#kimchiStation,#kimchiDish){margin-top:4px!important}
+html body #stage #content #customers .customer .special-badge,
+html body #stage #content #customers .customer .nameplate{
+  bottom:auto!important;min-height:0!important;max-width:none!important;
+  top:0!important;left:0!important;padding:1px 4px!important;
+  font-size:16px!important;line-height:1.1!important;white-space:nowrap!important;
+}
+
+/* Keep the basket just above the refill helper without touching either hitbox. */
+html body #stage #content #basket{top:578px!important}
+html body #stage #content #ayao .ayao-tag{font-size:17px!important;max-width:none!important}
+html body.need-refill #stage #content #ayao .ayao-tag{left:50%!important;font-size:17px!important}
+
+/* Put discard in its own strip, outside the bowl and ingredient hitboxes. */
+html body #stage #content #zoneStatus{top:322px!important}
+html body #stage #content .zone-bowl{display:none!important}
+html body #stage #content .zone-prep{top:481px!important}
+html body #stage #content .zone-cook{top:560px!important}
+html body #stage #content :is(#tray0,#tray1,#tray2,#tray3,#tray4){top:505px!important;height:56px!important}
+html body #stage #content #portraitTrashStrip{
+  position:absolute;left:26px;right:26px;top:427px;z-index:31;
+  display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;pointer-events:none;
+}
+#portraitTrashStrip button{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;
+  box-sizing:border-box;height:54px;padding:1px;pointer-events:auto;touch-action:manipulation;
+  border:2px solid #854230;border-radius:9px;background:#fff1dc;color:#68291f;
+  font:900 17px/1.1 system-ui,sans-serif;white-space:nowrap;cursor:pointer;
+}
+#portraitTrashStrip button[hidden]{display:none}
+#portraitTrashStrip button:nth-child(1){grid-column:1}
+#portraitTrashStrip button:nth-child(2){grid-column:2}
+#portraitTrashStrip button:nth-child(3){grid-column:3}
+#portraitTrashStrip button:nth-child(4){grid-column:4}
+#portraitTrashStrip button:nth-child(5){grid-column:5}
+#portraitTrashStrip button:nth-child(6){grid-column:6}
+#portraitTrashStrip button{grid-row:1}
+#portraitTrashStrip button span:first-child{font-size:21px}
+#portraitTrashStrip button:focus-visible{outline:3px solid #1d5575;outline-offset:1px}
+
+/* Keep the full food icons visible in the compact tray band. */
+html body #stage #content .tray .pile{bottom:8px!important}
+html body #stage #content .tray .pile .food{top:10px!important}
+html body #stage #content .tray .pile .food:first-child{top:1px!important}
+html body #stage #content .tray .pile .food:nth-child(2){top:7px!important}
+
+/* Drinks occupy their own lower shelf, outside the busy prep and order areas. */
+html body #stage #content #fridge{
+  box-sizing:border-box!important;left:30px!important;top:825px!important;width:262px!important;height:88px!important;
+  border:3px solid #4d6265!important;border-radius:13px!important;background:#d5edf0!important;
+  box-shadow:0 4px 0 #638d91!important;
+}
+html body #stage #content #fridge::after{content:none!important;display:none!important}
+html body #stage #content #fridge::before{content:none!important}
+html body #stage #content #fridge .fridge-door{
+  inset:4px!important;padding:0!important;border:0!important;background:none!important;
+  display:grid!important;grid-template-columns:1fr 1fr!important;gap:12px!important;
+}
+html body #stage #content #fridge .fridge-bottle{
+  box-sizing:border-box;min-width:0;min-height:0;display:flex!important;flex-direction:column;
+  align-items:center!important;justify-content:center!important;gap:1px;border-radius:9px;
+  border:2px solid #75898a;background:#fffdf3;color:#291a13;
+}
+html body #stage #content #fridge .fridge-bottle::before{content:none!important}
+html body #stage #content #fridge .fridge-bottle svg{width:52px!important;height:53px!important;flex:none}
+html body #stage #content #fridge .drink-name{font:950 20px/1 system-ui,sans-serif;pointer-events:none;white-space:nowrap}
+html body #stage #content #drinkBottle{
+  left:313px!important;top:821px!important;margin-top:0!important;width:65px!important;height:79px!important;
+}
+html body #stage #content #zoneStatus:empty{display:none!important}
+
+html body #content{height:916px!important}
+
+/* The standalone shell paints all the way into the phone's safe areas.
+   Only the interactive stage uses the inset values. */
+html,body{background:#e5b983!important}
+html:has(#titleOverlay.show),body:has(#titleOverlay.show){background:#fff4d9!important}
+html body #wrap,
+html body #easyDialogs .overlay.show{
+  bottom:auto!important;
+  width:100%!important;
+  height:100vh!important;
+  height:100dvh!important;
+  height:var(--game-screen-height,100dvh)!important;
+}
+
+/* Center the open-shop group as a unit.  If the viewport is short, scrolling
+   begins at the top rather than cutting off the top of the panel. */
+html:has(#restOverlay.show),body:has(#restOverlay.show){background:#ffeecb!important}
+html body #easyDialogs #restOverlay.show{display:flex!important;flex-direction:column!important}
+html body #easyDialogs #restOverlay.show > .portrait-rest-center{
+  display:flex!important;flex:0 0 auto;flex-direction:column;align-items:center;
+  gap:10px;margin:auto!important;width:100%!important;max-width:510px!important;
+}
+html body #easyDialogs #restOverlay .portrait-rest-center > .rest-panel{
+  position:relative!important;inset:auto!important;transform:none!important;
+  width:100%!important;max-width:none!important;min-width:0!important;margin:0!important;
+}
+html body #easyDialogs #restOverlay #resetSave{margin:0 auto!important}
+/* Give status, customers, cups, coins and ingredients their own bands. */
+html body #stage #content #combo{
+  left:50%!important;right:auto!important;top:108px!important;
+  transform:translateX(-50%)!important;padding:1px 12px!important;
+  font-size:18px!important;line-height:21px!important;max-width:424px;
+  white-space:nowrap;pointer-events:none;
+}
+html body #stage #content #customers .customer{top:143px!important}
+html body #stage #content .counter-coin,
+html body #stage #content .counter-coin .coin-ico{width:34px!important;height:34px!important}
+html body #stage #content .counter-coin[hidden]{display:none!important}
+html body #stage #content #thief{left:0;top:402px!important;width:62px!important;height:76px!important}
+html body #stage #content #thief .thief-img{height:55px!important}
+html body #stage #content :is(#tray0,#tray1,#tray2,#tray3,#tray4){top:524px!important;height:51px!important}
+html body #stage #content .tray .quality-tag.show{
+  left:0!important;top:-4px!important;padding:0 3px!important;
+  font-size:12px!important;line-height:15px!important;border-width:2px!important;
+}
+html body #stage #content .tray .portrait-stock{top:-4px!important;font-size:16px!important}
+html body #stage #content #pot{top:586px!important;height:94px!important}
+html body #stage #content #fridge{top:809px!important}
+html body #stage #content #drinkBottle{top:812px!important}
+html body #stage #content #kimchiStation{left:144px!important}
+html body #stage #content #kimchiDish{left:247px!important;width:34px!important}
+html body #stage #content #eggPlate{left:284px!important}
+html body #stage #content #xiaopang{left:397px!important;top:823px!important}
+html body #stage #content #refillBox{left:27px!important;top:751px!important;width:101px!important;height:48px!important}
+html body #stage #content :is(#tipBanner,#goalBanner,#peakBanner,#toast){
+  left:50%!important;right:auto!important;top:106px!important;
+  font-size:16px!important;line-height:1.14!important;padding:2px 8px!important;
+  max-width:426px!important;white-space:normal!important;text-align:center;
+}
+html body #stage #content:has(:is(#tipBanner,#goalBanner,#peakBanner,#toast).show) #combo,
+html body #stage #content:has(#tutPill.show) :is(#combo,#tipBanner,#goalBanner,#peakBanner,#toast){visibility:hidden!important}
+html body #stage #content:has(#tipBanner.show) :is(#goalBanner,#peakBanner,#toast),
+html body #stage #content:has(#goalBanner.show) :is(#peakBanner,#toast),
+html body #stage #content:has(#peakBanner.show) #toast{visibility:hidden!important}
+html body #easyDialogs #restOverlay.show{justify-content:flex-start!important}
+html body #stage #content #ayao{top:690px!important;height:118px!important}
+html body #stage #content #kimchiStation{left:144px!important;top:749px!important;gap:8px!important}
+html body #stage #content #kimchiStation :is(#kimchiJar,#kimchiDishStack){height:55px!important;margin:0!important}
+@media (max-height:620px){
+  html body #easyDialogs #restOverlay #restChars{height:clamp(74px,17dvh,100px)!important}
+  html body #easyDialogs #restOverlay .portrait-rest-center{gap:5px!important}
+}
+html body #stage #content #kimchiStation #kimchiJar{position:absolute!important;left:0!important;top:0!important}
+html body #stage #content #kimchiStation #kimchiDishStack{position:absolute!important;left:61px!important;top:0!important}
+html body #stage #content #kimchiDish{left:250px!important;width:32px!important}
+html body #stage #content #eggPlate{left:290px!important}
+
+/* Portrait workbench: customer cards end before the serving rail; stock
+   labels have their own baseline; tools and their ingredients stay together. */
+html body #stage #content .customer .bubble{top:57px!important}
+html body #stage #content #customers .customer .bubble .large-cups .cup-group:is([data-foods="5"],[data-foods="6"],[data-foods="7"]) .mini-row{
+  grid-template-columns:repeat(4,28px)!important;gap:2px!important
+}
+html body #stage #content #customers .customer .bubble .large-cups .cup-group:is([data-foods="5"],[data-foods="6"],[data-foods="7"]) .mini[data-ingredient],
+html body #stage #content #customers .customer .bubble .large-cups .cup-group:is([data-foods="5"],[data-foods="6"],[data-foods="7"]) .mini[data-ingredient] svg{width:28px!important}
+html body #stage #content .customer .bubble .extras-row{
+  display:grid!important;grid-template-columns:24px minmax(0,max-content)!important;
+  justify-content:center!important;align-items:center!important;column-gap:4px!important;row-gap:0!important
+}
+html body #stage #content .customer .bubble .extras-row span{line-height:21px!important}
+html body #stage #content #benchTop{top:382px!important;height:534px!important}
+html body #stage #content #wall{height:382px!important}
+html body #stage #content :is(#cupStack,.asm-slot){top:399px!important;height:55px!important}
+html body #stage #content .asm-slot .mat{height:52px!important}
+html body #stage #content .asm-slot .asm-cup{height:57px!important}
+html body #stage #content #cupStack .stack-cup{height:50px!important}
+html body #stage #content #portraitTrashStrip{top:464px!important}
+html body #stage #content #portraitTrashStrip button{height:38px;flex-direction:row;gap:2px;font-size:14px}
+html body #stage #content #portraitTrashStrip button span:first-child{font-size:15px}
+html body #stage #content #zoneStatus{top:378px!important}
+html body #stage #content #thief{top:500px!important;width:57px!important;height:36px!important}
+html body #stage #content #thief .thief-img{height:34px!important}
+html body #stage #content #thief .thief-tag{display:none!important}
+html body #stage #content #tray0,html body #stage #content #tray1,html body #stage #content #tray2,
+html body #stage #content #tray3,html body #stage #content #tray4{
+ top:546px!important;height:48px!important;width:78px!important;
+}
+html body #stage #content .tray .pile{
+ inset:1px 3px 1px!important;overflow:visible!important
+}
+html body #stage #content .tray .pile .food{
+ width:31px!important;height:31px!important
+}
+html body #stage #content .tray .tray-name{
+  bottom:auto!important;top:calc(100% + 3px)!important;line-height:22px!important;
+}
+html body #stage #content .tray :is(.portrait-stock,.quality-tag.show,.melted-badge.show){
+ top:auto!important;bottom:calc(100% + 2px)!important;margin:0!important;
+}
+html body #stage #content #pot{left:27px!important;top:630px!important;width:150px!important;height:73px!important}
+html body #stage #content #pot .pot-chip{top:52px!important;font-size:15px!important;max-width:142px;white-space:nowrap}
+html body #stage #content #pot .pot-bar{top:80px!important;left:9px!important;width:132px!important;height:12px!important}
+html body #stage #content #fryer{left:191px!important;top:629px!important;width:98px!important;height:73px!important}
+html body #stage #content #fryer .oil{left:7px!important;right:7px!important;top:7px!important;bottom:13px!important}
+html body #stage #content #basket{left:303px!important;top:630px!important;width:63px!important;height:71px!important}
+html body #stage #content #basket .raw{width:29px!important;height:29px!important}
+html body #stage #content #oven{left:377px!important;top:629px!important;width:78px!important;height:72px!important}
+html body #stage #content #oven .oven-win{left:6px!important;right:6px!important;height:34px!important}
+html body #stage #content :is(#fryer,#oven,#basket,#noodlePot,#eggPlate)::after{
+ bottom:auto!important;top:calc(100% + 2px)!important;
+}
+html body #stage #content #rawBag{left:27px!important;top:738px!important;width:65px!important;height:57px!important}
+html body #stage #content #sauceBucket{left:107px!important;top:738px!important;width:67px!important;height:57px!important}
+html body #stage #content #noodlePot{left:201px!important;top:738px!important;width:82px!important;height:56px!important}
+html body #stage #content #eggPlate{left:296px!important;top:738px!important;width:58px!important;height:56px!important;margin:0!important}
+html body #stage #content #eggPlate .egg{width:24px!important;height:31px!important}
+html body #stage #content #ayao{left:374px!important;top:720px!important;width:82px!important;height:128px!important}
+html body #stage #content #ayao .ayao-tag{left:50%!important;bottom:0!important}
+html body #stage #content #fridge{left:27px!important;top:824px!important;width:213px!important;height:78px!important}
+html body #stage #content #fridge .fridge-door{gap:7px!important}
+html body #stage #content #fridge .fridge-bottle svg{width:47px!important;height:46px!important}
+html body #stage #content #fridge .drink-name{font-size:19px}
+html body #stage #content #drinkBottle{left:248px!important;top:825px!important;width:45px!important;height:66px!important}
+html body #stage #content #kimchiStation{left:303px!important;top:831px!important;width:83px!important;margin:0!important}
+html body #stage #content #kimchiStation #kimchiDishStack{left:48px!important}
+html body #stage #content #kimchiStation #kimchiJar{width:42px!important;min-width:42px!important}
+html body #stage #content #kimchiDish{left:402px!important;top:856px!important;width:41px!important;height:43px!important;margin:0!important}
+html body #stage #content #xiaopang{left:402px!important;top:855px!important}
+html body #stage #content #refillBox{left:27px!important;top:779px!important;width:101px!important;height:39px!important;display:none!important}
+html body #stage #content .finished{width:66px!important;height:61px!important}
+html body #stage #content .finished .contents{bottom:auto!important;top:0!important}
+html body #stage #content #refillBox{display:flex!important;left:377px!important;top:861px!important;width:51px!important;height:38px!important}
+html body #stage #content #refillBox .cell svg{width:20px;height:20px}
+html body #stage #content #refillBox .cell span{display:none}
+html body #stage #content #kimchiDish{left:434px!important;width:25px!important}
+html body #stage #content #xiaopang{left:337px!important;top:871px!important;width:31px!important;height:37px!important}
+html body #stage #content .customer .bubble .large-cups .cup-group .mini-row .mini:has(.order-qty){
+  height:43px!important;grid-template-rows:27px 16px!important;
+}
+html body #stage #content .customer .bubble .large-cups .cup-group .mini-row .mini:has(.order-qty) svg{
+  height:26px!important
+}
+html body #stage #content .customer .bubble .large-cups .cup-group .mini-row .mini[data-ingredient] .order-qty{
+  font-size:17px!important;line-height:16px!important;
+}
+html body #stage #content :is(#cupStack,.asm-slot){top:405px!important}
+html body #stage #content #kimchiStation{left:297px!important}
+html body #stage #content #kimchiStation #kimchiDishStack{left:43px!important;width:32px!important}
+html body #stage .tip-arrow{display:none!important}
+html body #stage #toast{left:50%!important;right:auto!important;top:106px!important;font-size:16px!important;line-height:1.15!important;max-width:426px!important;padding:3px 8px!important;white-space:normal!important;pointer-events:none}
+html body #stage:has(#toast.show) #content #combo,
+html body #stage:has(#content :is(#tipBanner,#goalBanner,#peakBanner,#tutPill).show) #toast{visibility:hidden!important;opacity:0!important}
+html body #stage #content .counter-coin,
+html body #stage #content .counter-coin .coin-ico{width:30px!important;height:30px!important}
+html body #stage #content .tray :is(.portrait-stock,.quality-tag.show,.melted-badge.show){
+ bottom:calc(100% + 1px)!important;
+ box-shadow:none!important;
+}
+html body #stage #content #kimchiDish{left:392px!important;top:853px!important;width:63px!important;height:48px!important}
+html body #stage #content #refillBox{left:303px!important;top:891px!important;width:83px!important;height:23px!important}
+
+/* Discard controls have fixed columns directly beneath the matching bowls. */
+html body #stage #content #portraitTrashStrip{left:27px!important;right:35px!important;display:block!important;height:38px!important}
+html body #stage #content #portraitTrashStrip button{position:absolute!important;top:0!important;width:87px!important}
+html body #stage #content #portraitTrashStrip button:nth-child(1){left:71px!important}
+html body #stage #content #portraitTrashStrip button:nth-child(2){left:161px!important}
+html body #stage #content #portraitTrashStrip button:nth-child(3){left:251px!important}
+html body #stage #content #portraitTrashStrip button:nth-child(4){left:341px!important}
+html body #stage #content #portraitTrashStrip button:nth-child(n+5){width:31px!important;font-size:11px!important;white-space:normal!important;line-height:1!important}
+html body #stage #content #portraitTrashStrip button:nth-child(n+5) span:first-child{display:none!important}
+html body #stage #content #portraitTrashStrip button:nth-child(5){left:0!important}
+html body #stage #content #portraitTrashStrip button:nth-child(6){left:35px!important}
+
+/* One viewport shell for all portrait views; only game controls use the
+   scaled stage. Dialog chrome stays outside the shop's scrollable list. */
+html body #easyDialogs .overlay.show{
+  inset:0!important;height:auto!important;width:auto!important;
+  --pg:clamp(12px,4vw,20px);--panel-w:460px;
+  padding:calc(env(safe-area-inset-top) + 12px) max(var(--pg),env(safe-area-inset-right))
+          calc(env(safe-area-inset-bottom) + 12px) max(var(--pg),env(safe-area-inset-left))!important;
+}
+html body #easyDialogs :is(#titleOverlay,#restOverlay,#settleOverlay,#upgradeOverlay).show{
+  background:#ffeecb!important;
+}
+html:has(#easyDialogs .overlay.show),body:has(#easyDialogs .overlay.show){background:#ffeecb!important}
+html body #easyDialogs .overlay.show > div:first-of-type{max-width:var(--panel-w)!important}
+html body #easyDialogs #restOverlay.show{justify-content:flex-start!important;overflow-y:auto!important}
+html body #easyDialogs #restOverlay.show > .portrait-rest-center{margin-block:auto!important;gap:8px}
+html body #easyDialogs #restOverlay #restChars{height:clamp(80px,20dvh,146px)!important}
+html body #easyDialogs #restOverlay .rest-panel{gap:clamp(4px,.85dvh,8px)!important}
+html body #easyDialogs #upgradeOverlay.show{
+  display:grid!important;grid-template-rows:minmax(0,1fr);justify-items:center;
+  overflow:hidden!important;
+}
+html body #easyDialogs #upgradeOverlay.show > .panel{
+  display:grid!important;grid-template-rows:auto minmax(0,1fr) auto;
+  height:100%!important;min-height:0!important;margin:0 auto!important;gap:8px;
+}
+html body #easyDialogs #upgradeOverlay #shopGrid{
+  height:100%!important;min-height:0;overflow:auto!important;overscroll-behavior:contain;
+  scrollbar-width:thin;align-content:start;padding-inline:1px 4px;
+}
+html body #easyDialogs #upgradeOverlay #upgradeBtns{
+  display:flex!important;justify-content:center;flex-wrap:nowrap;gap:8px;
+  border-top:1px solid #dbc3a0;margin-top:0!important;padding-top:8px;
+}
+html body #easyDialogs #upgradeOverlay #upgradeBtns > button{
+  flex:1 1 0;min-width:0;padding-inline:5px;font-size:clamp(15px,4.4vw,20px)!important;
+}
+html body #easyDialogs #upgradeOverlay h2{line-height:1.1;margin:0!important}
+html body #easyDialogs #upgradeOverlay h2 img{height:34px!important;vertical-align:middle!important}
+/* A single full-bleed storefront, rather than stacking a second counter
+   and a second awning on top of the body backdrop. */
+html body #stage :is(#wall,#benchTop,#awning,#benchFront){display:none!important}
+html body #backdrop{
+  position:fixed!important;inset:0!important;width:auto!important;height:auto!important;
+  background:
+    repeating-linear-gradient(90deg,#e6533f 0 calc(56px*var(--ss,1)),#ffe1b4 calc(56px*var(--ss,1)) calc(112px*var(--ss,1))) center top/100% var(--shell-canopy,34px) no-repeat,
+    linear-gradient(#f9d6a0 0,#f2bc81 var(--shell-wood,316px),#9b6039 var(--shell-wood,316px),#9b6039 calc(var(--shell-wood,316px) + 3px),#d89b64 calc(var(--shell-wood,316px) + 3px),#e5b983 100%)!important;
+}
+html body #stage #content #kimchiCount{display:none!important}
+/* Controls belong to the lower face, not over the oil/basket. */
+html body #stage #content #fryer .oil{top:6px!important;bottom:auto!important;height:32px!important}
+html body #stage #content #fryer .divider{top:7px!important;height:30px!important}
+html body #stage #content #fryer .fry-light{left:8px!important;top:47px!important;bottom:auto!important;width:13px!important;height:13px!important}
+html body #stage #content #fryer .knob{right:8px!important;top:43px!important;bottom:auto!important;width:17px!important;height:17px!important}
+html body #stage #content #fryer .knob::after{height:6px!important;top:1px!important;transform-origin:50% 7px!important}
+html body #stage #content #fryer .fry-bar{left:27px!important;right:29px!important;top:50px!important;bottom:auto!important;height:10px!important}
+html body #easyDialogs #restOverlay.show{scrollbar-width:none!important}
+html body #easyDialogs #restOverlay.show::-webkit-scrollbar{display:none}
+@media(max-height:640px){
+ html body #easyDialogs #restOverlay #restChars{height:clamp(66px,15dvh,88px)!important}
+ html body #easyDialogs #restOverlay.show > .portrait-rest-center{gap:6px}
+ html body #easyDialogs #restOverlay .rest-panel{padding-block:10px!important}
+}
+
+html body #stage #content .tray > .obj-label{display:none!important}
+html body #easyDialogs #restOverlay #restMeta > span{display:inline-block;white-space:nowrap}
+html body #easyDialogs #restOverlay #restMeta{display:flex;justify-content:center;gap:2px 10px;flex-wrap:wrap}
+html body #stage #content #fryer .oil{
+  height:37px!important;display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));
+  grid-template-rows:repeat(2,minmax(0,1fr));gap:0;align-items:center;justify-items:center;
+}
+html body #stage #content #fryer .oil .food{
+  position:relative!important;inset:auto!important;width:100%!important;height:100%!important;
+  min-height:0;min-width:0;animation:none!important;display:grid;place-items:center;
+}
+html body #stage #content #fryer .oil .food svg{display:block;width:100%;height:100%}
+html body #stage #content #fryer .divider{top:7px!important;height:35px!important}
+html body #stage #content #fryer .knob{top:46px!important}
