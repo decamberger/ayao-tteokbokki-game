@@ -1322,7 +1322,7 @@ html body #aboutModal{z-index:300}
 html body #content #customers :is(.cust-avatar,.regular-avatar){width:108px!important;height:67px!important;overflow:visible!important;border-radius:0!important}
 html body #content #customers .cust-avatar .char-img{top:0!important;width:100%!important;height:100%!important;max-width:100%!important;object-fit:contain!important;object-position:center bottom!important;clip-path:none!important;animation:none!important}
 html body #content #customers .customer .nameplate{left:calc(50% - 67px)!important;top:auto!important;bottom:10px!important;max-width:72px!important;font-size:14px!important;padding:1px 5px!important}
-html body #content #ayao .ayao-tag{left:50%!important;transform:translateX(-50%)!important;bottom:100%!important;white-space:nowrap!important}
+html body #content #ayao .ayao-tag{cursor:pointer;pointer-events:auto;left:50%!important;transform:translateX(-50%)!important;bottom:100%!important;white-space:nowrap!important}
 html body #content #ayao .ayao-body{height:121px!important;width:94px!important;bottom:0!important}
 </style>
 
@@ -1332,6 +1332,24 @@ html body #titleOverlay .menu-btns{width:min(100%,400px)}
 html body #titleOverlay #titleStart{width:100%;max-width:100%}
 html body #titleOverlay .menu-btns>div{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px!important}
 html body #titleOverlay .menu-btns>div .menu-btn{width:100%!important;min-width:0!important;min-height:40px;height:auto!important;line-height:1.2!important;padding:6px 4px!important;white-space:normal!important;overflow-wrap:anywhere}
+</style>
+<style id="wide-gameplay-fit">
+html body #content :is(#tray0,#tray1,#tray2,#tray3) .pile{inset:4px!important;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:21px;justify-items:center;align-content:center;overflow:hidden;pointer-events:none}
+html body #content :is(#tray0,#tray1,#tray2,#tray3) .pile .food{position:relative!important;inset:auto!important;width:24px!important;height:22px!important;filter:none!important}
+html body #content .wide-tray-stock{position:absolute;right:0;top:-15px;z-index:5;background:#fff;color:#3b2418;font-size:14px;font-weight:900;line-height:15px;padding:0 3px;border:1.5px solid #5e4536;border-radius:7px;pointer-events:none}
+html body #content .wide-tray-stock[hidden]{display:none!important}
+html body #content #tray0 .quality-tag{left:0;top:-17px;border-width:2px;padding:0 5px;font-size:13px;line-height:16px;box-shadow:none;pointer-events:none}
+html body #content .asm-slot .lock-tag{max-width:100%;font-size:14px!important;line-height:1.1;padding:3px 4px;white-space:nowrap}
+html body #content .asm-slot.wide-picked{outline:4px solid #BD3621;outline-offset:3px}
+html body #content #pot .pot-bar:not(.on){visibility:hidden}
+/* Keep the panel and its frame inside the visible landscape area; scroll the contents, not the page. */
+html body #content>.overlay{box-sizing:border-box}
+html body #content>.overlay>:is(.panel,.story-panel,.rest-panel){box-sizing:border-box;max-height:100%;min-height:0;min-width:0;animation:none!important}
+html body #content>.overlay>:is(.panel,.story-panel,.rest-panel)>*{flex-shrink:0}
+html body #content>.overlay>.panel>:is(.shop-grid,.ach-grid,#levelGrid){flex:1 1 auto;min-height:0}
+html body #upgradeOverlay #shopGrid .u-info :is(.u-desc,.u-name){white-space:normal;overflow-wrap:anywhere;word-break:break-all;padding-right:1px}
+html body #upgradeOverlay #shopGrid .u-price{text-align:center;flex-shrink:0;padding-inline:7px}
+
 </style>
 </head>
 <body>
@@ -1360,7 +1378,7 @@ html body #titleOverlay .menu-btns>div .menu-btn{width:100%!important;min-width:
 
   <div id="customers"></div>
 
-  <div id="ayao" data-action="ayao" aria-label="阿姚，點一下補料">
+  <div id="ayao" data-action="ayao" aria-label="阿姚，點一下補料" role="button" tabindex="0">
     <div class="ayao-body"><img src="../portrait/assets/2590fc0494a90677.png" alt="阿姚"></div>
     <div class="ayao-fx" id="ayaoFx"></div>
     <div class="ayao-tag">阿姚·補料</div>
@@ -1642,9 +1660,7 @@ if(window.visualViewport){ visualViewport.addEventListener('scroll', pinView); v
 document.addEventListener('touchmove', e=>{ if(e.touches && e.touches.length>1) e.preventDefault(); }, {passive:false});
 document.addEventListener('gesturestart', e=>e.preventDefault());
 document.addEventListener('gesturechange', e=>e.preventDefault());
-// iPhone Safari 網頁會無視 user-scalable=no，連點兩下就「雙擊放大」把整個畫面放大／推走：攔掉第二下
-let _lastTE = 0;
-document.addEventListener('touchend', e=>{ const n = Date.now(); if(n - _lastTE < 420 && e.cancelable) e.preventDefault(); _lastTE = n; }, {passive:false});
+// touch-action 設定限制雙擊縮放，不取消正常的連續點擊。
 document.addEventListener('dblclick', e=>e.preventDefault(), {passive:false});
 // 萬一已經被放大了，改一下 viewport 讓瀏覽器縮回 1 倍
 let _zoomFix = 0;
@@ -2229,7 +2245,7 @@ document.addEventListener('DOMContentLoaded', ()=>{
   });
 });
 /* ---------------- 自動更新：發現新版就換新（遊玩中等到休息畫面才換）---------------- */
-const BUILD_ID = '20261215031300-large-print';
+const BUILD_ID = '20261215031500-large-print';
 let updateReady = false;
 async function checkUpdate(){
   try{
@@ -2741,8 +2757,8 @@ function renderTrays(){
       const burntN = i===3 ? Math.min(G.burntInTray, count)
         : i===0 && G.tray0Quality==='burnt' ? count : 0;
       const overN = i===0 ? (G.tray0Quality==='over' ? count : Math.min(G.tray0Over||0, count)) : 0;
-      for(let k=0;k<Math.min(count,10);k++)
-        html += `<div class="food" style="left:${PILE_POS[k][0]}px;top:${PILE_POS[k][1]}px">${foodSVG(i, k<burntN, i===0 && k>=count-overN)}</div>`;
+      for(let k=0;k<Math.min(count,6);k++)
+        html += `<div class="food" style="left:${PILE_POS[k][0]}px;top:${PILE_POS[k][1]}px">${foodSVG(i, k<burntN, i===0 && k>=Math.min(count,6)-overN)}</div>`;
       tray.classList.toggle('empty', count===0 && G.phase==='playing');
       if(i===2) document.body.classList.toggle('need-refill', G.phase==='playing' && (G.trays[1]<=0 || G.trays[2]<=0));
       tray.classList.toggle('has-burnt',
@@ -2755,6 +2771,11 @@ function renderTrays(){
       }else qtag.className = 'quality-tag';
     }
     pile.innerHTML = html;
+    let stock = tray.querySelector('.wide-tray-stock');
+    if(!stock){stock=document.createElement('span');stock.className='wide-tray-stock';tray.appendChild(stock);}
+    const remaining = i === 4 ? 0 : G.trays[i];
+    stock.hidden = remaining <= 6;
+    stock.textContent = '×' + remaining;
   }
   const needRefill = G.phase==='playing' && (G.trays[1]===0 || G.trays[2]===0);
   $('#refillBox').classList.toggle('need', needRefill);
@@ -2855,6 +2876,7 @@ function renderAssembly(){
     el.classList.toggle('has-fin', !!G.finished[i]);
     el.dataset.action = (open && cup && cup.items.length>0) ? 'asmbowl' : 'asmslot';
     el.classList.toggle('active', open && !!cup && i===G.asmActive);
+    el.classList.toggle('wide-picked', open && !!cup?.items.length && i===G.wideSelectedBowl);
     let tag = el.querySelector(':scope > .lock-tag');
     if(!open){
       if(!tag){ tag = document.createElement('div'); tag.className='lock-tag'; el.appendChild(tag); }
@@ -2880,6 +2902,7 @@ function renderAssembly(){
 }
 function trashBowl(i){
   if(!G.asmSlots[i]) return;
+  if(G.wideSelectedBowl===i) G.wideSelectedBowl=null;
   G.asmSlots[i] = null; renderAssembly(); SFX.click();
   floatText($('#asm'+(i+1)), '倒掉了，重做', '#2E2A55', 20); wasteFine($('#asm'+(i+1)), WASTE.bowl);
 }
@@ -2896,6 +2919,11 @@ function buySlot(n){          // n = 3 或 4（第幾個組裝位）
 function tapAsmSlot(i){
   if(i>=asmCap()){ buySlot(i+1); return; }
   if(G.finished[i]){ floatText($('#asm'+(i+1)), '把碗拖給客人', '#2E2A55', 19); return; }
+  if(G.asmSlots[i]?.items.length){
+    G.asmActive=i; G.wideSelectedBowl=G.wideSelectedBowl===i?null:i;
+    G.selectedId=null; G.selectedDrink=false; G.selectedKimchi=false;
+    renderAssembly(); renderDrink(); renderKimchi(); SFX.click(); return;
+  }
   if(G.asmSlots[i]){ G.asmActive = i; renderAssembly(); SFX.click(); if(G.asmSlots[i].items.length) floatText($('#asm'+(i+1)), '把碗拖給客人 👆', '#2E2A55', 19); return; }
   G.asmActive = i; floatText($('#asm'+(i+1)), '把紙杯拖進來', '#2E2A55', 19);
 }
@@ -3995,11 +4023,26 @@ function wrongBowl(items, cust){
   const ev = evaluateCup({items:items}, cust);
   return ev.errors > 0;
 }
+function serveWideBowl(slot,cust){
+  const bowl=G.asmSlots[slot];
+  if(!bowl?.items.length || !cust?.arrived || cust.leaving) return false;
+  if(cust.special==='judge' && cust.judgeWaitingDrink){SFX.error();floatText(cust.el,'先送這杯的飲料','#B92E1B',19);return false;}
+  if(wrongBowl(bowl.items,cust)){
+    SFX.error(); shakeEl(cust.el); burst(cust.el,['❌'],3);
+    floatText(cust.el,'餐點跟訂單不一樣','#B92E1B',19);return false;
+  }
+  G.wideSelectedBowl=null;G.asmActive=slot;
+  const fin={id:G.nextId++,items:bowl.items,el:$('#asm'+(slot+1)).querySelector('.asm-cup')};
+  G.asmSlots[slot]=null;
+  serveCup(fin,cust);
+  return true;
+}
 function serveCup(fin, cust){
   if(cust.leaving || !cust.arrived) return;
   if(cust.order && cust.order.cups && cust.served >= cust.order.cups){ SFX.error(); shakeEl(cust.el); return; }   // 已收滿，成品留在原處
   if(cust.special==="judge" && cust.judgeWaitingDrink){SFX.error();floatText(cust.el,"先送這杯的飲料", "#B92E1B", 19);return;}
   const ev = evaluateCup(fin, cust);
+  if(ev.errors>0){ SFX.error(); shakeEl(cust.el); floatText(cust.el,"餐點跟訂單不一樣","#B92E1B",19); return; }
   flyIcon(fin.el || asmEl(), cust.el, cupSVG(true), 460);
   removeFinished(fin);
   if(cust.doneCups && ev.cupIndex>=0) cust.doneCups[ev.cupIndex] = true;
@@ -4499,7 +4542,7 @@ function tutSteps(){
     { event:'fryStart',  text:'點生餃子籃，自動下炸鍋', target:()=>$('#basket') },
     { event:'scoop',     text:'計時環變綠就剛好，點一下鍋子，年糕自動進料盤', target:()=>$('#pot') },
     { event:'fryCollect',text:'餃子炸好了，點一下炸鍋，自動進餃子盤', target:()=>$('#fryer') },
-    { event:'refill',    text:'點一下阿姚，補魚板和辣椒', target:()=>$('#ayao') },
+    { event:'refill',    text:'點一下阿姚，自動補滿魚板和辣椒', target:()=>$('#ayao') },
     { event:'cup',       text:'看客人泡泡點單！把紙杯拖到放碗處', target:()=>$('#cupStack') }
   ];
   [0,1,2,3].forEach(t=>{
@@ -4602,14 +4645,14 @@ function dragTargets(action, el){
   if(action==='fryer') return [$('#tray3')];
   return [];
 }
-const DRAGGABLE = ['finished','asmbowl','drink','kimchiDish','tray','cup','lid','ladle','rawBag','sauceBucket','basket','refill','ayao','fryer'];
+const DRAGGABLE = ['finished','asmbowl','drink','kimchiDish','tray','cup','lid','ladle','rawBag','sauceBucket','basket','fryer'];
 function dispatchClick(action, el){
   if(G) G.lastActionAt = performance.now();
   const DRAG_ONLY = {
-    cup:'把紙杯拖到放碗處', lid:'把杯蓋拖到碗上', tray:'拖到碗裡', refill:'把阿姚拖到魚板/辣椒盤', ayao:'把阿姚拖到魚板/辣椒盤',
+    cup:'把紙杯拖到放碗處', lid:'把杯蓋拖到碗上', tray:'拖到碗裡',
     };
   if(DRAG_ONLY[action] && !(action==='tray' && (el.dataset.index==='4')) ){
-    { floatText(el, DRAG_ONLY[action]+' 👆', '#2E2A55', 19); SFX.click(); return; }
+    { if(G.tutorial) floatText(el, DRAG_ONLY[action]+' 👆', '#2E2A55', 19); SFX.click(); return; }
   }
   if(action==='pot'){
     const st = G.pot.state;
@@ -4662,9 +4705,10 @@ function dispatchClick(action, el){
     if(!cust) return;
     if(G.selectedKimchi && G.kimchi.dish==='filled'){ giveKimchi(cust); return; }
     if(G.selectedDrink && G.drinkBottle){ giveDrink(cust); return; }
-    let fin = G.finished.find(f=>f && f.id===G.selectedId);
-    shakeEl(el); SFX.click();
-    floatText(el, '把成品拖過來', '#2E2A55', 19);
+    if(G.wideSelectedBowl!=null){ serveWideBowl(G.wideSelectedBowl,cust); return; }
+    const fin = G.finished.find(f=>f && f.id===G.selectedId);
+    if(fin){ serveCup(fin,cust); return; }
+    if(G.tutorial) floatText(el, '先選一碗，再點客人', '#2E2A55', 19);
   }
   else if(action==='coin'){
     const coin = G.coinsOnCounter.find(c=>c.el===el);
@@ -4681,17 +4725,9 @@ function dispatchDrop2(action, el, target){
     const slot = parseInt(el.dataset.slot,10);
     if(!G.asmSlots[slot] || !G.asmSlots[slot].items.length) return;
     G.asmActive = slot;
-    { const c0 = G.customers.find(c=>c.el===target);
-      if(c0 && c0.arrived && !c0.leaving && wrongBowl(G.asmSlots[slot].items, c0)){   // 裝錯的碗不能出餐
-        SFX.error(); shakeEl(c0.el); burst(c0.el, ['❌'], 3); shakeEl(asmEl());
-        return;
-      } }
-    actSeal();
-    const fin = G.finished[slot];
-    if(!fin) return;
-    if(target.id==='xiaopang'){ feedXiaopang(fin); return; }
-    const cust = G.customers.find(c=>c.el===target);
-    if(cust) serveCup(fin, cust); else { /* 不是客人：把碗還原 */ G.assembly = {items:fin.items}; G.finished[slot]=null; renderFinished(); renderAssembly(); }
+    const cust=G.customers.find(c=>c.el===target);
+    if(cust) { serveWideBowl(slot,cust); return; }
+    if(target.id==='xiaopang'){ actSeal(); if(G.finished[slot]) feedXiaopang(G.finished[slot]); }
     return;
   }
   if(action==='finished'){
@@ -4739,6 +4775,30 @@ stage.addEventListener('pointerdown', e=>{
   drag = { action, el, startX:e.clientX, startY:e.clientY,
            active:false, ghost:null, target:null, pointerId:e.pointerId };
 });
+$('#ayao').addEventListener('keydown', e=>{
+  if(!playing() || (e.key!=='Enter' && e.key!==' ')) return;
+  e.preventDefault(); actRefill(false);
+});
+function wideDropTarget(d,e){
+  const serving=['finished','asmbowl','drink','kimchiDish'].includes(d.action);
+  const candidates=dragTargets(d.action,d.el).filter(t=>t?.offsetWidth&&t?.offsetHeight);
+  const hit=serving ? document.elementFromPoint(e.clientX,e.clientY)?.closest('.customer') : null;
+  if(candidates.includes(hit)) return hit;
+  let best=null,score=Infinity;
+  for(const t of candidates){
+    const areas=[t];
+    if(serving && t.matches('.customer')){ const bubble=t.querySelector('.bubble'); if(bubble) areas.push(bubble); }
+    for(const area of areas){
+      const r=area.getBoundingClientRect();
+      const dx=Math.max(0,r.left-e.clientX,e.clientX-r.right),dy=Math.max(0,r.top-e.clientY,e.clientY-r.bottom);
+      const d=Math.hypot(dx,dy);
+      if(d>(serving?18:12)*stageScale) continue;
+      const v=d*10+Math.abs(e.clientX-(r.left+r.right)/2)*.02;
+      if(v<score){score=v;best=t;}
+    }
+  }
+  return best;
+}
 addEventListener('pointermove', e=>{
   if(!drag || e.pointerId!==drag.pointerId) return;
   // swipe left/right on the pot = stir
@@ -4751,7 +4811,7 @@ addEventListener('pointermove', e=>{
     }
   }
   const dist = Math.hypot(e.clientX-drag.startX, e.clientY-drag.startY);
-  if(!drag.active && dist>14 && DRAGGABLE.includes(drag.action)){
+  if(!drag.active && dist>8 && DRAGGABLE.includes(drag.action)){
     drag.active = true;
     const g = document.createElement('div');
     g.className = 'drag-ghost';
@@ -4767,24 +4827,7 @@ addEventListener('pointermove', e=>{
   if(drag.active && drag.ghost){
     const p = stagePoint(e);
     drag.ghost.style.left = p.x+'px'; drag.ghost.style.top = p.y+'px';
-    let best = null, bestDist = 1e9;
-    dragTargets(drag.action, drag.el).forEach(t=>{
-      const c = elCenter(t);
-      const d = Math.hypot(c.x-p.x, c.y-p.y);
-      if(d < bestDist){ bestDist = d; best = t; }
-    });
-    let snap=null, smallest=Infinity;
-    for(const t of dragTargets(drag.action,drag.el)){
-      const card=t.classList.contains('customer') ? t.querySelector('.bubble') : null;
-      const areas=[t,card].filter(n=>n && n.offsetWidth);
-      const slop=7*stageScale;
-      for(const area of areas){
-        const r=area.getBoundingClientRect(); if(!r.width||!r.height)continue;
-        if(e.clientX<r.left-slop||e.clientX>r.right+slop||e.clientY<r.top-slop||e.clientY>r.bottom+slop)continue;
-        const distance=Math.hypot(e.clientX-(r.left+r.right)/2,e.clientY-(r.top+r.bottom)/2);
-        if(distance<smallest){smallest=distance;snap=t;}
-      }
-    }
+    const snap=wideDropTarget(drag,e);
     if(drag.target && drag.target!==snap) drag.target.classList.remove('drop-glow');
     drag.target = snap;
     if(snap) snap.classList.add('drop-glow');
@@ -4796,9 +4839,10 @@ addEventListener('pointerup', e=>{
   if(d.target) d.target.classList.remove('drop-glow');
   if(d.active && d.ghost){
     const ghost = d.ghost;
-    if(d.target){
+    const hit=wideDropTarget(d,e);
+    if(hit){
       ghost.remove();
-      dispatchDrop(d.action, d.el, d.target);
+      dispatchDrop(d.action, d.el, hit);
     }else{
       const c = elCenter(d.el);
       const p = stagePoint(e);
@@ -4808,7 +4852,7 @@ addEventListener('pointerup', e=>{
       ], { duration:300, easing:'cubic-bezier(.34,1.4,.5,1)' }).onfinish = ()=>ghost.remove();
       SFX.error();
     }
-  }else if(playing() && !d.swiped){
+  }else if(playing() && !d.swiped && !d.fromFridge){
     dispatchClick(d.action, d.el);
   }
 });
@@ -4826,12 +4870,13 @@ $('#thief').addEventListener('pointerdown', e=>{
 $('#fridge').addEventListener('pointerdown', e=>{          // 冰箱門開著：直接從瓶子拖給客人
   const btn = e.target.closest('.fridge-bottle') || [...document.querySelectorAll('#fridge .fridge-bottle')].find(b=>{   // 用座標判斷（冰箱外圈有一層加大的點擊範圍會蓋住瓶子）
     const r = b.getBoundingClientRect();
-    return e.clientX>=r.left && e.clientX<=r.right && e.clientY>=r.top && e.clientY<=r.bottom; });
+    return e.clientX>=r.left-5 && e.clientX<=r.right+5 && e.clientY>=r.top-8 && e.clientY<=r.bottom+8; });
   if(!btn || !playing() || !unlocked('drink')) return;
   e.stopPropagation(); ensureAudio();
   G.drinkBottle = { kind: btn.dataset.drink }; G.selectedDrink = true;
-  SFX.cup(); renderDrink();
-  drag = { action:'drink', el:$('#drinkBottle'), startX:e.clientX, startY:e.clientY,
+  G.selectedId=null; G.selectedKimchi=false; G.wideSelectedBowl=null;
+  SFX.cup(); renderDrink(); renderKimchi(); renderFinished(); renderAssembly();
+  drag = { action:'drink', fromFridge:true, el:$('#drinkBottle'), startX:e.clientX, startY:e.clientY,
            active:false, ghost:null, target:null, pointerId:e.pointerId };
 });
 $('#drinkPopup').addEventListener('pointerdown', e=>{      // 直接從冰箱的瓶子拖給客人
@@ -4863,6 +4908,7 @@ function clearSceneLayers(){
   $('#tutRing').style.display = 'none';
 }
 function hideOverlays(){
+  if(G) G.wideSelectedBowl=null;
   ['#restOverlay','#settleOverlay','#upgradeOverlay','#pauseOverlay',
    '#titleOverlay','#storyOverlay','#settingsOverlay','#slotsOverlay','#achOverlay','#levelOverlay','#endingOverlay']
    .forEach(s=>$(s).classList.remove('show'));
